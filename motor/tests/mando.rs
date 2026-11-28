@@ -13,11 +13,20 @@ fn sim() -> Simulador {
     Simulador::nuevo(&ejemplo()).expect("el ejemplo debe poder simularse")
 }
 
+/// Tiempo que el operador mantiene o espera entre acciones.
+const PAUSA: u64 = 100;
+
 fn presionar(s: &mut Simulador, n: &str) {
     s.accionar(&Accion::Presionar { nombre: n.into() }).unwrap();
+    s.avanzar(PAUSA);
 }
 fn soltar(s: &mut Simulador, n: &str) {
     s.accionar(&Accion::Soltar { nombre: n.into() }).unwrap();
+    s.avanzar(PAUSA);
+}
+fn accion(s: &mut Simulador, a: Accion) {
+    s.accionar(&a).unwrap();
+    s.avanzar(PAUSA);
 }
 fn pulsar(s: &mut Simulador, n: &str) {
     presionar(s, n);
@@ -36,6 +45,7 @@ fn componente(id: &str, tipo: TipoComponente, nombre: &str) -> Componente {
         x: 0.0,
         y: 0.0,
         rotacion: 0,
+        parametros: Default::default(),
     }
 }
 
@@ -245,7 +255,8 @@ fn bobina_con_su_propio_nc_oscila_y_no_cuelga() {
             cable("c", "k", "A2", "r", "N"),
         ],
     };
-    let s = Simulador::nuevo(&esq).unwrap();
+    let mut s = Simulador::nuevo(&esq).unwrap();
+    s.avanzar(1000);
     assert_eq!(
         s.estado().fallas,
         vec![Falla::Oscilacion {
@@ -268,7 +279,8 @@ fn bobina_de_220_entre_dos_fases_advierte() {
             cable("b", "k", "A2", "r", "L2"),
         ],
     };
-    let s = Simulador::nuevo(&esq).unwrap();
+    let mut s = Simulador::nuevo(&esq).unwrap();
+    s.avanzar(PAUSA);
     assert!(energizado(&s, "KM1"));
     assert_eq!(
         s.estado().advertencias,

@@ -29,6 +29,7 @@ proptest! {
         for a in &acciones {
             // Algunas acciones no aplican (p. ej. disparar un pulsador): deben dar error, no romper.
             let _ = s.accionar(a);
+            s.avanzar(100);
             let km1 = s.aparato("KM1").unwrap();
             let s0 = s.aparato("S0").unwrap();
             let f1 = s.aparato("F1").unwrap();
