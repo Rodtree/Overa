@@ -20,13 +20,13 @@ https://claude.ai/artifact/7F4Ek2GjsozDwYhWVcZ8Rf
 | --- | --- |
 | 0. Esqueleto | Hecho y confirmado por Rodrigo |
 | 1. Motor: red y mando | Hecho y confirmado por Rodrigo |
-| 2. Motor: tiempo | En curso |
+| 2. Motor: tiempo | Hecho y publicado; falta que Rodrigo lo pruebe |
 | 3. Motor: potencia y fallas | Pendiente |
 | 4–8. Interfaz, guardado, publicación | Pendiente |
 
 ### Paso actual
 
-Bloque 2 en curso. Diseño:
+Bloque 2 publicado (motor + página con velocidades y paso a paso). Esperando confirmación de Rodrigo para empezar el bloque 3. Diseño del bloque 2:
 - `Componente.parametros` (opcional): `retardoMs` (temporizadores), `vincula` (enclavamiento: 2 contactores).
 - Reloj en ms + cola de eventos; contactores cierran a 20 ms y abren a 15 ms.
 - Temporizadores: contactos temporizados x5-x6 NC y x7-x8 NA (o conmutado x5-x6/x5-x8).

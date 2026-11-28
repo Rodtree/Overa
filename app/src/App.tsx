@@ -1,31 +1,83 @@
-import { useEffect, useRef, useState } from 'react'
-import ejemplo from './ejemplos/arranque-directo.json'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import arranqueDirecto from './ejemplos/arranque-directo.json'
+import estrellaTriangulo from './ejemplos/estrella-triangulo.json'
 import { cargarMotor, type Accion, type Esquema, type EstadoSimulacion } from './motor'
 import type { Simulacion } from './motor-pkg/motor.js'
 
-type Carga =
-  | { fase: 'cargando' }
-  | { fase: 'listo'; version: string }
-  | { fase: 'error'; mensaje: string }
+type EstadoDispositivo = EstadoSimulacion['dispositivos'][number]
+
+const EJEMPLOS: { id: string; esquema: Esquema; ayuda: string }[] = [
+  {
+    id: 'arranque-directo',
+    esquema: arranqueDirecto as Esquema,
+    ayuda:
+      'Mantené apretado S1: KM1 cierra y se retiene por 13-14. S0 detiene. Disparar F1 abre 95-96 y enciende H2 por 97-98.',
+  },
+  {
+    id: 'estrella-triangulo',
+    esquema: estrellaTriangulo as Esquema,
+    ayuda:
+      'Pulsá S1: arranca en estrella (KM1 + KM2). A los 4 s, KT1 pasa a triángulo (KM1 + KM3). El enclavamiento eléctrico y el mecánico impiden que KM2 y KM3 cierren juntos. Probá la cámara lenta para ver la transición.',
+  },
+]
+
+const VELOCIDADES = [
+  { valor: 1, rotulo: 'Normal' },
+  { valor: 0.1, rotulo: 'Lenta ×0,1' },
+  { valor: 0.01, rotulo: 'Muy lenta ×0,01' },
+  { valor: 0, rotulo: 'Pausa' },
+]
+
+type Carga = { fase: 'cargando' } | { fase: 'listo'; version: string } | { fase: 'error'; mensaje: string }
 
 export default function App() {
   const [carga, setCarga] = useState<Carga>({ fase: 'cargando' })
+  const [ejemplo, setEjemplo] = useState(EJEMPLOS[0])
   const [estado, setEstado] = useState<EstadoSimulacion | null>(null)
+  const [velocidad, setVelocidad] = useState(1)
   const [aviso, setAviso] = useState<string | null>(null)
   const sim = useRef<Simulacion | null>(null)
-
+  const velocidadRef = useRef(velocidad)
   useEffect(() => {
+    velocidadRef.current = velocidad
+  }, [velocidad])
+
+  // Crear la simulación del ejemplo elegido.
+  useEffect(() => {
+    let cancelado = false
     cargarMotor()
       .then((motor) => {
-        sim.current = motor.simular(ejemplo as Esquema)
+        if (cancelado) return
+        sim.current?.free()
+        sim.current = motor.simular(ejemplo.esquema)
         setEstado(sim.current.estado())
+        setAviso(null)
         setCarga({ fase: 'listo', version: motor.version })
       })
       .catch((e: unknown) => setCarga({ fase: 'error', mensaje: String(e) }))
-    return () => sim.current?.free()
+    return () => {
+      cancelado = true
+    }
+  }, [ejemplo])
+
+  useEffect(() => () => sim.current?.free(), [])
+
+  // El tiempo de simulación avanza con el reloj real, escalado por la velocidad.
+  useEffect(() => {
+    let ultimo = performance.now()
+    let resto = 0
+    let id = requestAnimationFrame(function cuadro(ahora) {
+      const ms = (ahora - ultimo) * velocidadRef.current + resto
+      ultimo = ahora
+      const enteros = Math.floor(ms)
+      resto = ms - enteros
+      if (enteros > 0 && sim.current) setEstado(sim.current.avanzar(Math.min(enteros, 1000)))
+      id = requestAnimationFrame(cuadro)
+    })
+    return () => cancelAnimationFrame(id)
   }, [])
 
-  const accionar = (accion: Accion) => {
+  const accionar = useCallback((accion: Accion) => {
     if (!sim.current) return
     try {
       setEstado(sim.current.accionar(accion))
@@ -33,14 +85,21 @@ export default function App() {
     } catch (e) {
       setAviso(String(e))
     }
+  }, [])
+
+  const pasoAPaso = () => {
+    const ms = sim.current?.msHastaProximoEvento()
+    if (sim.current && ms !== undefined) setEstado(sim.current.avanzar(ms))
   }
 
-  const disp = (nombre: string) => estado?.dispositivos.find((d) => d.nombre === nombre)
+  const reiniciar = () => setEjemplo({ ...ejemplo })
+
+  const grupo = (tipos: string[]) => estado?.dispositivos.filter((d) => tipos.includes(d.tipo)) ?? []
 
   return (
     <main>
       <h1>Overá</h1>
-      <p className="sub">Bloque 1 · arranque directo simulado por el motor en Rust</p>
+      <p className="sub">Bloque 2 · tiempo real, temporizadores y enclavamientos</p>
 
       {carga.fase === 'cargando' && <p>Cargando motor…</p>}
       {carga.fase === 'error' && (
@@ -51,35 +110,50 @@ export default function App() {
 
       {carga.fase === 'listo' && estado && (
         <section data-testid="resultado">
-          <p className="sub">Motor v{carga.version}</p>
+          <div className="fila barra">
+            <select value={ejemplo.id} onChange={(e) => setEjemplo(EJEMPLOS.find((x) => x.id === e.target.value)!)}>
+              {EJEMPLOS.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.esquema.titulo}
+                </option>
+              ))}
+            </select>
+            <button onClick={reiniciar}>Reiniciar</button>
+          </div>
+
+          <div className="fila barra">
+            <span className="reloj">t = {(estado.tiempoMs / 1000).toFixed(3)} s</span>
+            {VELOCIDADES.map((v) => (
+              <button key={v.valor} className={velocidad === v.valor ? 'elegido' : ''} onClick={() => setVelocidad(v.valor)}>
+                {v.rotulo}
+              </button>
+            ))}
+            {velocidad === 0 && <button onClick={pasoAPaso}>Siguiente cambio ▸</button>}
+          </div>
+
+          <p className="sub ayuda">{ejemplo.ayuda}</p>
 
           <h2>Mando</h2>
           <div className="fila">
-            <Pulsador
-              nombre="S1"
-              rotulo="S1 · marcha (NA)"
-              apretado={disp('S1')?.activo ?? false}
-              accionar={accionar}
-            />
-            <Pulsador
-              nombre="S0"
-              rotulo="S0 · parada (NC)"
-              apretado={disp('S0')?.activo ?? false}
-              accionar={accionar}
-            />
+            {grupo(['pulsador_na', 'pulsador_nc', 'pulsador_emergencia', 'selector']).map((d) => (
+              <Mando key={d.nombre} d={d} accionar={accionar} />
+            ))}
           </div>
 
           <h2>Protecciones</h2>
           <div className="fila">
-            <Proteccion nombre="F1" rotulo="F1 · relé térmico" disparado={disp('F1')?.disparado ?? false} accionar={accionar} />
-            <Proteccion nombre="F2" rotulo="F2 · fusible de mando" disparado={disp('F2')?.disparado ?? false} accionar={accionar} />
+            {grupo(['rele_termico', 'fusible', 'guardamotor', 'interruptor_termomagnetico']).map((d) => (
+              <Proteccion key={d.nombre} d={d} accionar={accionar} />
+            ))}
           </div>
 
-          <h2>Estado</h2>
+          <h2>Aparatos</h2>
           <div className="fila">
-            <Indicador rotulo="KM1 · contactor" encendido={disp('KM1')?.energizado ?? false} texto={disp('KM1')?.activo ? 'atraído' : 'en reposo'} />
-            <Indicador rotulo="H1 · marcha" encendido={disp('H1')?.energizado ?? false} color="verde" />
-            <Indicador rotulo="H2 · falla térmico" encendido={disp('H2')?.energizado ?? false} color="rojo" />
+            {grupo(['contactor', 'rele_auxiliar', 'temporizador_conexion', 'temporizador_desconexion', 'luz_piloto']).map(
+              (d) => (
+                <Indicador key={d.nombre} d={d} />
+              ),
+            )}
           </div>
 
           {estado.mensajesFallas.map((m) => (
@@ -88,28 +162,49 @@ export default function App() {
             </p>
           ))}
           {estado.mensajesAdvertencias.map((m) => (
-            <p key={m} className="sub">
+            <p key={m} className="advertencia">
               {m}
             </p>
           ))}
           {aviso && <p className="error">{aviso}</p>}
-
-          <p className="sub ayuda">
-            Mantené apretado S1 para arrancar: al soltarlo, KM1 se retiene por su contacto 13-14. S0 detiene.
-            Disparar F1 abre 95-96 y enciende H2 por 97-98.
-          </p>
+          <p className="sub pie">Motor v{carga.version}</p>
         </section>
       )}
     </main>
   )
 }
 
-function Pulsador(props: { nombre: string; rotulo: string; apretado: boolean; accionar: (a: Accion) => void }) {
-  const { nombre, accionar } = props
-  const soltar = () => props.apretado && accionar({ tipo: 'soltar', nombre })
+const NOMBRE_TIPO: Record<string, string> = {
+  pulsador_na: 'pulsador NA',
+  pulsador_nc: 'pulsador NC',
+  pulsador_emergencia: 'emergencia',
+  selector: 'selector',
+  rele_termico: 'relé térmico',
+  fusible: 'fusible',
+  guardamotor: 'guardamotor',
+  interruptor_termomagnetico: 'termomagnética',
+  contactor: 'contactor',
+  rele_auxiliar: 'relé auxiliar',
+  temporizador_conexion: 'temporizador a la conexión',
+  temporizador_desconexion: 'temporizador a la desconexión',
+  luz_piloto: 'luz piloto',
+}
+
+function Mando({ d, accionar }: { d: EstadoDispositivo; accionar: (a: Accion) => void }) {
+  const nombre = d.nombre
+  const rotulo = `${nombre} · ${NOMBRE_TIPO[d.tipo]}`
+  if (d.tipo === 'selector' || d.tipo === 'pulsador_emergencia') {
+    return (
+      <button className={`pulsador ${d.activo ? 'apretado' : ''}`} onClick={() => accionar({ tipo: 'alternar', nombre })}>
+        {rotulo}
+        <small>{d.activo ? 'accionado' : 'reposo'}</small>
+      </button>
+    )
+  }
+  const soltar = () => d.activo && accionar({ tipo: 'soltar', nombre })
   return (
     <button
-      className={`pulsador ${props.apretado ? 'apretado' : ''}`}
+      className={`pulsador ${d.activo ? 'apretado' : ''}`}
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId)
         accionar({ tipo: 'presionar', nombre })
@@ -117,30 +212,55 @@ function Pulsador(props: { nombre: string; rotulo: string; apretado: boolean; ac
       onPointerUp={soltar}
       onPointerCancel={soltar}
     >
-      {props.rotulo}
+      {rotulo}
+      <small>mantener apretado</small>
     </button>
   )
 }
 
-function Proteccion(props: { nombre: string; rotulo: string; disparado: boolean; accionar: (a: Accion) => void }) {
-  const { nombre } = props
+function Proteccion({ d, accionar }: { d: EstadoDispositivo; accionar: (a: Accion) => void }) {
+  const nombre = d.nombre
+  const esInterruptor = d.tipo === 'interruptor_termomagnetico' || d.tipo === 'guardamotor'
+  const estado = d.disparado ? 'disparado' : esInterruptor ? (d.activo ? 'cerrado' : 'abierto') : 'normal'
   return (
     <div className="caja">
-      <span>{props.rotulo}</span>
-      <strong className={props.disparado ? 'mal' : 'bien'}>{props.disparado ? 'disparado' : 'normal'}</strong>
-      <button onClick={() => props.accionar({ tipo: props.disparado ? 'rearmar' : 'disparar', nombre })}>
-        {props.disparado ? 'Rearmar' : 'Disparar'}
-      </button>
+      <span>
+        {nombre} · {NOMBRE_TIPO[d.tipo]}
+      </span>
+      <strong className={d.disparado || (esInterruptor && !d.activo) ? 'mal' : 'bien'}>{estado}</strong>
+      <div className="fila chica">
+        <button onClick={() => accionar({ tipo: d.disparado ? 'rearmar' : 'disparar', nombre })}>
+          {d.disparado ? (d.tipo === 'fusible' ? 'Reponer' : 'Rearmar') : 'Disparar'}
+        </button>
+        {esInterruptor && !d.disparado && (
+          <button onClick={() => accionar({ tipo: 'alternar', nombre })}>{d.activo ? 'Abrir' : 'Cerrar'}</button>
+        )}
+      </div>
     </div>
   )
 }
 
-function Indicador(props: { rotulo: string; encendido: boolean; color?: 'verde' | 'rojo'; texto?: string }) {
+function Indicador({ d }: { d: EstadoDispositivo }) {
+  const esPiloto = d.tipo === 'luz_piloto'
+  const esTemporizador = d.tipo.startsWith('temporizador')
+  let texto: string
+  if (esPiloto) texto = d.energizado ? 'encendido' : 'apagado'
+  else if (esTemporizador) texto = d.activo ? 'vencido' : d.progreso !== undefined ? 'contando…' : 'en reposo'
+  else texto = d.bloqueado ? 'bloqueado' : d.activo ? 'cerrado' : d.energizado ? 'cerrando…' : 'en reposo'
+  const encendido = esPiloto ? d.energizado : d.activo
   return (
     <div className="caja">
-      <span className={`luz ${props.encendido ? `on ${props.color ?? 'verde'}` : ''}`} aria-hidden />
-      <span>{props.rotulo}</span>
-      <strong>{props.texto ?? (props.encendido ? 'encendido' : 'apagado')}</strong>
+      <span className={`luz ${encendido ? 'on verde' : ''} ${d.bloqueado ? 'on rojo' : ''}`} aria-hidden />
+      <span>
+        {d.nombre} · {NOMBRE_TIPO[d.tipo]}
+      </span>
+      <strong>{texto}</strong>
+      {!esPiloto && <small className="sub">bobina {d.energizado ? 'con tensión' : 'sin tensión'}</small>}
+      {esTemporizador && (
+        <div className="progreso" aria-hidden>
+          <div style={{ width: `${(d.activo ? 1 : (d.progreso ?? 0)) * 100}%` }} />
+        </div>
+      )}
     </div>
   )
 }

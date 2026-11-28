@@ -25,7 +25,7 @@ body {
 }
 
 main {
-  max-width: 640px;
+  max-width: 760px;
   margin: 0 auto;
   padding: 48px 16px;
   line-height: 1.5;
@@ -120,4 +120,70 @@ button {
 
 .ayuda {
   margin-top: 28px;
+}
+
+.barra {
+  align-items: center;
+  margin-top: 16px;
+}
+
+.reloj {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  min-width: 120px;
+}
+
+select {
+  font: inherit;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--suave);
+  background: var(--fondo);
+  color: var(--texto);
+}
+
+button.elegido {
+  background: var(--texto);
+  color: var(--fondo);
+}
+
+.pulsador {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+
+.pulsador small {
+  opacity: 0.7;
+}
+
+.fila.chica {
+  gap: 8px;
+}
+
+.advertencia {
+  color: #b26a00;
+}
+
+@media (prefers-color-scheme: dark) {
+  .advertencia {
+    color: #f0b44c;
+  }
+}
+
+.progreso {
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--suave) 30%, transparent);
+  overflow: hidden;
+}
+
+.progreso div {
+  height: 100%;
+  background: var(--ok);
+}
+
+.pie {
+  margin-top: 32px;
 }

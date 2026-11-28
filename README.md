@@ -3,7 +3,7 @@
 Simulador web de circuitos de mando y potencia bajo norma IRAM 2010 / IEC 60617.
 Corre en el navegador, sin instalar nada.
 
-**Estado:** bloque 1. El motor simula circuitos de mando (fuentes, pulsadores, contactores, relé térmico, fusibles, pilotos) y detecta cortocircuitos y circuitos oscilantes. La página permite probar un arranque directo.
+**Estado:** bloque 2. El motor simula circuitos de mando (fuentes, pulsadores, contactores, relé térmico, fusibles, pilotos) en tiempo real: retardos de contactores, temporizadores a la conexión y a la desconexión, enclavamiento mecánico, cortocircuitos y circuitos oscilantes. La página permite probar un arranque directo y un estrella-triángulo, con cámara lenta y paso a paso.
 
 ## Cómo está armado
 
