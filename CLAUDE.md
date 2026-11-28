@@ -20,16 +20,20 @@ https://claude.ai/artifact/7F4Ek2GjsozDwYhWVcZ8Rf
 | --- | --- |
 | 0. Esqueleto | Hecho y confirmado por Rodrigo |
 | 1. Motor: red y mando | Hecho y confirmado por Rodrigo |
-| 2. Motor: tiempo | Hecho y publicado; falta que Rodrigo lo pruebe |
-| 3. Motor: potencia y fallas | Pendiente |
+| 2. Motor: tiempo | Hecho y confirmado por Rodrigo |
+| 3. Motor: potencia y fallas | En curso |
 | 4–8. Interfaz, guardado, publicación | Pendiente |
 
 ### Paso actual
 
-Bloque 2 publicado (motor + página con velocidades y paso a paso). Esperando confirmación de Rodrigo para empezar el bloque 3. Diseño del bloque 2:
-- `Componente.parametros` (opcional): `retardoMs` (temporizadores), `vincula` (enclavamiento: 2 contactores).
-- Reloj en ms + cola de eventos; contactores cierran a 20 ms y abren a 15 ms.
-- Temporizadores: contactos temporizados x5-x6 NC y x7-x8 NA (o conmutado x5-x6/x5-x8).
-- Enclavamiento mecánico: un contactor no cierra si su vinculado está cerrado.
-- Oscilación: más de 10 conmutaciones en 500 ms de un aparato → falla.
-- API: `avanzar(ms)`; estado incluye `tiempoMs`, `progreso` de temporizadores y `bloqueado`.
+Bloque 3 en curso. Diseño:
+- Motores: 3 bornes (U1 V1 W1 PE, estrella interna), 6 bornes (U1-U2, V1-V2, W1-W2, PE), monofásico (U1-U2, PE).
+- Trifásicos con fasores: tensión de cada devanado; un nodo flotante (centro de estrella) vale el promedio
+  de los extremos opuestos conocidos. Secuencia directa → horario, inversa → antihorario, desequilibrio → falta de fase.
+  6 bornes: devanado ≈220 V → estrella, ≈380 V → triángulo.
+- Falta de fase: el relé térmico o guardamotor cuyos polos tocan los nodos del motor dispara a los 4 s (`RETARDO_FALTA_DE_FASE_MS`).
+- Cortocircuito: se prueba abrir cada fusible / termomagnética / guardamotor que conduce; dispara el que elimina
+  el corto dejando más bornes con tensión (el más cercano a la falla). Sin ninguno → falla que detiene, como antes.
+- Advertencias nuevas: `disparo {nombre, motivo}` y `falta_de_fase {nombre}`. Estado del dispositivo: `motor {marcha, conexion?}`.
+- Fusible acepta polos 1-2, 3-4, 5-6.
+- Después: ejemplos con circuito de potencia (estrella-triángulo completo, inversión de giro) y panel de motores en la página.
