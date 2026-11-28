@@ -66,7 +66,7 @@ dejes por las dudas.
 | 0. Esqueleto | Hecho y confirmado por Rodrigo |
 | 1. Motor: red y mando | Hecho y confirmado por Rodrigo |
 | 2. Motor: tiempo | Hecho y confirmado por Rodrigo |
-| 3. Motor: potencia y fallas | Hecho y publicado; falta que Rodrigo lo pruebe |
+| 3. Motor: potencia y fallas | Hecho y confirmado por Rodrigo |
 | 4. Lienzo | Pendiente |
 | 5. Símbolos y propiedades | Pendiente |
 | 6. Simulación visual | Pendiente |
@@ -75,9 +75,9 @@ dejes por las dudas.
 
 ### Paso actual
 
-Bloque 3 publicado (motor, ejemplos de inversión y estrella-triángulo con potencia, panel de motores).
-Esperando confirmación de Rodrigo. Después: ayudarlo a configurar OpenCode + OmniRoute, y decidir si la
-interfaz (bloques 4–8) se hace en Lovable o con un agente sobre este repo.
+Motor terminado (bloques 0–3 confirmados). Ahora: Rodrigo configura OpenCode + OmniRoute en su PC.
+Después: decidir si la interfaz (bloques 4–8) se hace en Lovable o con un agente sobre este repo, y
+arrancar el bloque 4 (lienzo).
 
 ### Cómo quedó el motor (bloques 1–3)
 
