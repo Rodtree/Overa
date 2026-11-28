@@ -1,0 +1,91 @@
+//! Formato del esquema: lo que la interfaz dibuja y guarda, y lo que el motor simula.
+//!
+//! Es el mismo formato que se guarda en archivo (JSON). Cualquier cambio acá
+//! regenera los tipos de TypeScript de la interfaz, así nunca quedan desfasados.
+
+use serde::{Deserialize, Serialize};
+use tsify::Tsify;
+
+/// Versión actual del formato de archivo. Si cambia, se agrega una migración.
+pub const VERSION_FORMATO: u32 = 1;
+
+/// Un esquema completo: componentes y cables.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Tsify)]
+#[serde(rename_all = "camelCase")]
+pub struct Esquema {
+    pub version: u32,
+    #[serde(default)]
+    pub titulo: String,
+    pub componentes: Vec<Componente>,
+    pub cables: Vec<Cable>,
+}
+
+/// Un aparato colocado en el lienzo.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Tsify)]
+#[serde(rename_all = "camelCase")]
+pub struct Componente {
+    /// Identificador interno único (no lo ve el usuario).
+    pub id: String,
+    pub tipo: TipoComponente,
+    /// Designación visible: KM1, S0, F1… Los símbolos de un mismo aparato
+    /// (bobina, polos, contactos) comparten este nombre.
+    pub nombre: String,
+    /// Hoja del esquema. Por ahora todo va en la 1 (un solo lienzo).
+    #[serde(default = "hoja_por_defecto")]
+    pub hoja: u32,
+    pub x: f64,
+    pub y: f64,
+    /// Rotación en grados: 0, 90, 180 o 270.
+    #[serde(default)]
+    pub rotacion: u16,
+}
+
+fn hoja_por_defecto() -> u32 {
+    1
+}
+
+/// Catálogo de la etapa 1. El compilador obliga a contemplar cada tipo
+/// en todo el motor: si se agrega uno y falta su comportamiento, no compila.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Tsify)]
+#[serde(rename_all = "snake_case")]
+pub enum TipoComponente {
+    AlimentacionTrifasica,
+    AlimentacionMonofasica,
+    InterruptorTermomagnetico,
+    Fusible,
+    Guardamotor,
+    ReleTermico,
+    PulsadorNa,
+    PulsadorNc,
+    PulsadorEmergencia,
+    Selector,
+    Contactor,
+    ReleAuxiliar,
+    TemporizadorConexion,
+    TemporizadorDesconexion,
+    EnclavamientoMecanico,
+    LuzPiloto,
+    MotorTrifasico3Bornes,
+    MotorTrifasico6Bornes,
+    MotorMonofasico,
+    Borne,
+}
+
+/// Un cable entre dos bornes.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Tsify)]
+#[serde(rename_all = "camelCase")]
+pub struct Cable {
+    pub id: String,
+    pub desde: PuntoConexion,
+    pub hasta: PuntoConexion,
+}
+
+/// Un borne concreto de un componente, por ejemplo KM1 → "A1".
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, Tsify)]
+#[serde(rename_all = "camelCase")]
+pub struct PuntoConexion {
+    /// `id` del componente.
+    pub componente: String,
+    /// Rótulo del borne según norma: "A1", "13", "95", "L1", "U1"…
+    pub borne: String,
+}

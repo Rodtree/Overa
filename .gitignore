@@ -1,0 +1,12 @@
+# Rust
+/target/
+
+# App
+app/node_modules/
+app/dist/
+# Lo genera wasm-pack al compilar el motor
+app/src/motor-pkg/
+
+# Sistema
+.DS_Store
+Thumbs.db

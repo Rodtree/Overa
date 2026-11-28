@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "titulo": "Arranque directo — circuito de mando",
+  "componentes": [
+    { "id": "c1", "tipo": "alimentacion_monofasica", "nombre": "L-N", "x": 0, "y": 0 },
+    { "id": "c2", "tipo": "fusible", "nombre": "F2", "x": 0, "y": 40 },
+    { "id": "c3", "tipo": "rele_termico", "nombre": "F1", "x": 0, "y": 80 },
+    { "id": "c4", "tipo": "pulsador_nc", "nombre": "S0", "x": 0, "y": 120 },
+    { "id": "c5", "tipo": "pulsador_na", "nombre": "S1", "x": 0, "y": 160 },
+    { "id": "c6", "tipo": "contactor", "nombre": "KM1", "x": 40, "y": 160 },
+    { "id": "c7", "tipo": "contactor", "nombre": "KM1", "x": 0, "y": 200 },
+    { "id": "c8", "tipo": "luz_piloto", "nombre": "H1", "x": 80, "y": 200 }
+  ],
+  "cables": [
+    { "id": "w1", "desde": { "componente": "c1", "borne": "L" }, "hasta": { "componente": "c2", "borne": "1" } },
+    { "id": "w2", "desde": { "componente": "c2", "borne": "2" }, "hasta": { "componente": "c3", "borne": "95" } },
+    { "id": "w3", "desde": { "componente": "c3", "borne": "96" }, "hasta": { "componente": "c4", "borne": "11" } },
+    { "id": "w4", "desde": { "componente": "c4", "borne": "12" }, "hasta": { "componente": "c5", "borne": "13" } },
+    { "id": "w5", "desde": { "componente": "c4", "borne": "12" }, "hasta": { "componente": "c6", "borne": "13" } },
+    { "id": "w6", "desde": { "componente": "c5", "borne": "14" }, "hasta": { "componente": "c7", "borne": "A1" } },
+    { "id": "w7", "desde": { "componente": "c6", "borne": "14" }, "hasta": { "componente": "c7", "borne": "A1" } },
+    { "id": "w8", "desde": { "componente": "c7", "borne": "A2" }, "hasta": { "componente": "c1", "borne": "N" } }
+  ]
+}
