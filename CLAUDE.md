@@ -21,12 +21,12 @@ https://claude.ai/artifact/7F4Ek2GjsozDwYhWVcZ8Rf
 | 0. Esqueleto | Hecho y confirmado por Rodrigo |
 | 1. Motor: red y mando | Hecho y confirmado por Rodrigo |
 | 2. Motor: tiempo | Hecho y confirmado por Rodrigo |
-| 3. Motor: potencia y fallas | En curso |
+| 3. Motor: potencia y fallas | Hecho y publicado; falta que Rodrigo lo pruebe |
 | 4–8. Interfaz, guardado, publicación | Pendiente |
 
 ### Paso actual
 
-Bloque 3 en curso. Diseño:
+Bloque 3 publicado (motor, ejemplos de inversión y estrella-triángulo con potencia, panel de motores). Esperando confirmación de Rodrigo. Después del bloque 3: ayudarlo a configurar OpenCode + OmniRoute, y decidir Lovable vs. Claude para la interfaz (bloques 4–8). Diseño del bloque 3:
 - Motores: 3 bornes (U1 V1 W1 PE, estrella interna), 6 bornes (U1-U2, V1-V2, W1-W2, PE), monofásico (U1-U2, PE).
 - Trifásicos con fasores: tensión de cada devanado; un nodo flotante (centro de estrella) vale el promedio
   de los extremos opuestos conocidos. Secuencia directa → horario, inversa → antihorario, desequilibrio → falta de fase.
@@ -36,4 +36,3 @@ Bloque 3 en curso. Diseño:
   el corto dejando más bornes con tensión (el más cercano a la falla). Sin ninguno → falla que detiene, como antes.
 - Advertencias nuevas: `disparo {nombre, motivo}` y `falta_de_fase {nombre}`. Estado del dispositivo: `motor {marcha, conexion?}`.
 - Fusible acepta polos 1-2, 3-4, 5-6.
-- Después: ejemplos con circuito de potencia (estrella-triángulo completo, inversión de giro) y panel de motores en la página.

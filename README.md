@@ -3,7 +3,7 @@
 Simulador web de circuitos de mando y potencia bajo norma IRAM 2010 / IEC 60617.
 Corre en el navegador, sin instalar nada.
 
-**Estado:** bloque 2. El motor simula circuitos de mando (fuentes, pulsadores, contactores, relé térmico, fusibles, pilotos) en tiempo real: retardos de contactores, temporizadores a la conexión y a la desconexión, enclavamiento mecánico, cortocircuitos y circuitos oscilantes. La página permite probar un arranque directo y un estrella-triángulo, con cámara lenta y paso a paso.
+**Estado:** bloque 3. El motor simula mando y potencia en tiempo real: contactores con retardo, temporizadores, enclavamientos, motores trifásicos (3 y 6 bornes) y monofásicos con sentido de giro, estrella/triángulo y falta de fase, y protecciones que disparan solas ante un cortocircuito o una falta de fase. La página trae tres ejemplos: arranque directo, inversión de giro y estrella-triángulo.
 
 ## Cómo está armado
 

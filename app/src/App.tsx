@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import arranqueDirecto from './ejemplos/arranque-directo.json'
 import estrellaTriangulo from './ejemplos/estrella-triangulo.json'
+import inversionDeGiro from './ejemplos/inversion-de-giro.json'
 import { cargarMotor, type Accion, type Esquema, type EstadoSimulacion } from './motor'
 import type { Simulacion } from './motor-pkg/motor.js'
 
@@ -14,10 +15,16 @@ const EJEMPLOS: { id: string; esquema: Esquema; ayuda: string }[] = [
       'Mantené apretado S1: KM1 cierra y se retiene por 13-14. S0 detiene. Disparar F1 abre 95-96 y enciende H2 por 97-98.',
   },
   {
+    id: 'inversion-de-giro',
+    esquema: inversionDeGiro as Esquema,
+    ayuda:
+      'S1 hace girar M1 a la derecha (KM1) y S2 a la izquierda (KM2); para cambiar de sentido hay que parar con S0. Los enclavamientos impiden cerrar los dos a la vez. Probá quemar un solo fusible (F3, F4 o F5): el motor queda en falta de fase y a los 4 s dispara el relé térmico F1.',
+  },
+  {
     id: 'estrella-triangulo',
     esquema: estrellaTriangulo as Esquema,
     ayuda:
-      'Pulsá S1: arranca en estrella (KM1 + KM2). A los 4 s, KT1 pasa a triángulo (KM1 + KM3). El enclavamiento eléctrico y el mecánico impiden que KM2 y KM3 cierren juntos. Probá la cámara lenta para ver la transición.',
+      'Pulsá S1: M1 arranca en estrella (KM1 + KM2). A los 4 s, KT1 pasa a triángulo (KM1 + KM3). El enclavamiento eléctrico y el mecánico impiden que KM2 y KM3 cierren juntos (si cerraran, sería un cortocircuito y dispararía Q1). Probá la cámara lenta para ver la transición.',
   },
 ]
 
@@ -99,7 +106,7 @@ export default function App() {
   return (
     <main>
       <h1>Overá</h1>
-      <p className="sub">Bloque 2 · tiempo real, temporizadores y enclavamientos</p>
+      <p className="sub">Bloque 3 · potencia, motores y protecciones</p>
 
       {carga.fase === 'cargando' && <p>Cargando motor…</p>}
       {carga.fase === 'error' && (
@@ -156,6 +163,17 @@ export default function App() {
             )}
           </div>
 
+          {grupo(MOTORES).length > 0 && (
+            <>
+              <h2>Motores</h2>
+              <div className="fila">
+                {grupo(MOTORES).map((d) => (
+                  <Motor key={d.nombre} d={d} />
+                ))}
+              </div>
+            </>
+          )}
+
           {estado.mensajesFallas.map((m) => (
             <p key={m} className="error">
               {m}
@@ -174,7 +192,12 @@ export default function App() {
   )
 }
 
+const MOTORES = ['motor_trifasico3_bornes', 'motor_trifasico6_bornes', 'motor_monofasico']
+
 const NOMBRE_TIPO: Record<string, string> = {
+  motor_trifasico3_bornes: 'motor trifásico',
+  motor_trifasico6_bornes: 'motor trifásico 6 bornes',
+  motor_monofasico: 'motor monofásico',
   pulsador_na: 'pulsador NA',
   pulsador_nc: 'pulsador NC',
   pulsador_emergencia: 'emergencia',
@@ -261,6 +284,32 @@ function Indicador({ d }: { d: EstadoDispositivo }) {
           <div style={{ width: `${(d.activo ? 1 : (d.progreso ?? 0)) * 100}%` }} />
         </div>
       )}
+    </div>
+  )
+}
+
+const TEXTO_MARCHA = {
+  detenido: 'detenido',
+  horario: 'gira a la derecha',
+  antihorario: 'gira a la izquierda',
+  falta_de_fase: 'falta de fase',
+} as const
+
+function Motor({ d }: { d: EstadoDispositivo }) {
+  const marcha = d.motor?.marcha ?? 'detenido'
+  const conexion = d.motor?.conexion
+  return (
+    <div className="caja">
+      <div className={`rotor ${marcha}`} aria-hidden>
+        <span />
+      </div>
+      <span>
+        {d.nombre} · {NOMBRE_TIPO[d.tipo]}
+      </span>
+      <strong className={marcha === 'falta_de_fase' ? 'mal' : marcha === 'detenido' ? '' : 'bien'}>
+        {TEXTO_MARCHA[marcha]}
+      </strong>
+      {conexion && <small className="sub">en {conexion === 'estrella' ? 'estrella' : 'triángulo'}</small>}
     </div>
   )
 }
