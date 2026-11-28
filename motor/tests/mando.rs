@@ -105,11 +105,14 @@ fn disparo_del_termico_corta_por_95_96_y_enciende_falla_por_97_98() {
     let mut s = sim();
     pulsar(&mut s, "S1");
     assert!(!energizado(&s, "H2"));
-    s.accionar(&Accion::Disparar {
-        nombre: "F1".into(),
-    })
-    .unwrap();
+    accion(
+        &mut s,
+        Accion::Disparar {
+            nombre: "F1".into(),
+        },
+    );
     assert!(!energizado(&s, "KM1"), "95-96 abre al disparar");
+    assert!(!s.aparato("KM1").unwrap().activo, "y el contactor cae");
     assert!(energizado(&s, "H2"), "97-98 cierra al disparar");
 
     // Con el térmico disparado no se puede arrancar.
@@ -117,10 +120,12 @@ fn disparo_del_termico_corta_por_95_96_y_enciende_falla_por_97_98() {
     assert!(!energizado(&s, "KM1"));
 
     // Al rearmar se apaga la falla y se puede arrancar otra vez.
-    s.accionar(&Accion::Rearmar {
-        nombre: "F1".into(),
-    })
-    .unwrap();
+    accion(
+        &mut s,
+        Accion::Rearmar {
+            nombre: "F1".into(),
+        },
+    );
     assert!(!energizado(&s, "H2"));
     pulsar(&mut s, "S1");
     assert!(energizado(&s, "KM1"));
@@ -130,10 +135,12 @@ fn disparo_del_termico_corta_por_95_96_y_enciende_falla_por_97_98() {
 fn fusible_quemado_deja_todo_sin_tension() {
     let mut s = sim();
     pulsar(&mut s, "S1");
-    s.accionar(&Accion::Disparar {
-        nombre: "F2".into(),
-    })
-    .unwrap();
+    accion(
+        &mut s,
+        Accion::Disparar {
+            nombre: "F2".into(),
+        },
+    );
     assert!(!energizado(&s, "KM1"));
     let est = s.estado();
     let w3 = est.cables.iter().find(|c| c.id == "w3").unwrap();
