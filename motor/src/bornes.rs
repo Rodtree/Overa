@@ -50,6 +50,51 @@ impl Contacto {
     }
 }
 
+/// Contacto temporizado de un temporizador (IEC 60947): segundo dígito 5-6
+/// normal cerrado, 7-8 normal abierto. Ej.: 55-56 NC, 67-68 NA.
+/// También se admite el conmutado 15-16 / 15-18 (común en 15).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct ContactoTemporizado {
+    pub numero: u8,
+    pub clase: Clase,
+}
+
+impl ContactoTemporizado {
+    /// Lee un rótulo como "55" o "68". `None` si no es un contacto temporizado.
+    pub fn leer(borne: &str) -> Option<ContactoTemporizado> {
+        let b = borne.as_bytes();
+        if b.len() != 2 || !(b'1'..=b'9').contains(&b[0]) {
+            return None;
+        }
+        let clase = match b[1] {
+            b'5' | b'6' => Clase::Nc,
+            b'7' | b'8' => Clase::Na,
+            _ => return None,
+        };
+        Some(ContactoTemporizado {
+            numero: b[0] - b'0',
+            clase,
+        })
+    }
+
+    /// Bornes del contacto. El NA usa x7-x8, salvo que x7 no se use y x5 sí
+    /// (contacto conmutado con común en x5).
+    pub fn bornes(self, usado: impl Fn(&str) -> bool) -> (String, String) {
+        let n = self.numero;
+        match self.clase {
+            Clase::Nc => (format!("{n}5"), format!("{n}6")),
+            Clase::Na => {
+                let comun = if !usado(&format!("{n}7")) && usado(&format!("{n}5")) {
+                    5
+                } else {
+                    7
+                };
+                (format!("{n}{comun}"), format!("{n}8"))
+            }
+        }
+    }
+}
+
 /// Polos principales de potencia.
 pub const POLOS: [(&str, &str); 3] = [("1", "2"), ("3", "4"), ("5", "6")];
 
@@ -91,12 +136,14 @@ pub fn validez(tipo: TipoComponente, borne: &str) -> Validez {
         T::ReleAuxiliar => matches!(borne, "A1" | "A2") || es_aux(borne),
         T::LuzPiloto => matches!(borne, "X1" | "X2"),
         T::Borne => true,
-        T::TemporizadorConexion
-        | T::TemporizadorDesconexion
-        | T::EnclavamientoMecanico
-        | T::MotorTrifasico3Bornes
-        | T::MotorTrifasico6Bornes
-        | T::MotorMonofasico => return Validez::SinSimular,
+        T::TemporizadorConexion | T::TemporizadorDesconexion => {
+            matches!(borne, "A1" | "A2") || ContactoTemporizado::leer(borne).is_some()
+        }
+        // El enclavamiento mecánico no tiene bornes: vincula dos contactores.
+        T::EnclavamientoMecanico => false,
+        T::MotorTrifasico3Bornes | T::MotorTrifasico6Bornes | T::MotorMonofasico => {
+            return Validez::SinSimular
+        }
     };
     if ok {
         Validez::Valido
@@ -146,5 +193,23 @@ mod pruebas {
         assert_eq!(validez(T::PulsadorNa, "13"), Validez::Valido);
         assert_eq!(validez(T::PulsadorNa, "11"), Validez::Invalido);
         assert_eq!(validez(T::MotorTrifasico3Bornes, "U1"), Validez::SinSimular);
+        assert_eq!(validez(T::TemporizadorConexion, "67"), Validez::Valido);
+        assert_eq!(validez(T::TemporizadorConexion, "13"), Validez::Invalido);
+        assert_eq!(validez(T::EnclavamientoMecanico, "1"), Validez::Invalido);
+    }
+
+    #[test]
+    fn contactos_temporizados() {
+        let usados = ["55", "56", "67", "68"];
+        let usado = |b: &str| usados.contains(&b);
+        let nc = ContactoTemporizado::leer("56").unwrap();
+        assert_eq!(nc.bornes(usado), ("55".into(), "56".into()));
+        let na = ContactoTemporizado::leer("67").unwrap();
+        assert_eq!(na.bornes(usado), ("67".into(), "68".into()));
+        // Conmutado con común en 15.
+        let usados = ["15", "16", "18"];
+        let usado = |b: &str| usados.contains(&b);
+        let na = ContactoTemporizado::leer("18").unwrap();
+        assert_eq!(na.bornes(usado), ("15".into(), "18".into()));
     }
 }

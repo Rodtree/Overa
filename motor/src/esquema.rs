@@ -38,6 +38,30 @@ pub struct Componente {
     /// Rotación en grados: 0, 90, 180 o 270.
     #[serde(default)]
     pub rotacion: u16,
+    /// Ajustes propios del aparato (tiempo de un temporizador, contactores
+    /// vinculados por un enclavamiento…). Opcional en el archivo.
+    #[serde(default, skip_serializing_if = "Parametros::es_vacio")]
+    pub parametros: Parametros,
+}
+
+/// Ajustes opcionales de un aparato.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, Tsify)]
+#[serde(rename_all = "camelCase")]
+pub struct Parametros {
+    /// Tiempo de un temporizador, en milisegundos.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
+    pub retardo_ms: Option<u32>,
+    /// Designaciones de los dos contactores que vincula un enclavamiento mecánico.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[tsify(optional)]
+    pub vincula: Vec<String>,
+}
+
+impl Parametros {
+    pub fn es_vacio(&self) -> bool {
+        self.retardo_ms.is_none() && self.vincula.is_empty()
+    }
 }
 
 fn hoja_por_defecto() -> u32 {
