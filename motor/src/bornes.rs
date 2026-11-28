@@ -1,0 +1,150 @@
+//! Rótulos de bornes según IEC 60947 y qué bornes acepta cada tipo de componente.
+
+use crate::esquema::TipoComponente;
+
+/// Clase de un contacto: normal abierto o normal cerrado.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum Clase {
+    Na,
+    Nc,
+}
+
+/// Un contacto auxiliar identificado por su número de orden y su clase.
+///
+/// Regla IEC 60947: el primer dígito es el número de orden y el segundo la
+/// función: 1-2 normal cerrado, 3-4 normal abierto. Ej.: 13-14 NA, 21-22 NC.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct Contacto {
+    pub numero: u8,
+    pub clase: Clase,
+}
+
+impl Contacto {
+    /// Lee un rótulo como "13" o "22". Devuelve `None` si no es un contacto auxiliar.
+    pub fn leer(borne: &str) -> Option<Contacto> {
+        let b = borne.as_bytes();
+        if b.len() != 2 || !(b'1'..=b'9').contains(&b[0]) {
+            return None;
+        }
+        let clase = match b[1] {
+            b'1' | b'2' => Clase::Nc,
+            b'3' | b'4' => Clase::Na,
+            _ => return None,
+        };
+        Some(Contacto {
+            numero: b[0] - b'0',
+            clase,
+        })
+    }
+
+    /// Los dos bornes del contacto, por ejemplo ("13", "14").
+    pub fn bornes(self) -> (String, String) {
+        let (a, b) = match self.clase {
+            Clase::Nc => (1, 2),
+            Clase::Na => (3, 4),
+        };
+        (
+            format!("{}{}", self.numero, a),
+            format!("{}{}", self.numero, b),
+        )
+    }
+}
+
+/// Polos principales de potencia.
+pub const POLOS: [(&str, &str); 3] = [("1", "2"), ("3", "4"), ("5", "6")];
+
+fn es_polo(b: &str) -> bool {
+    matches!(b, "1" | "2" | "3" | "4" | "5" | "6")
+}
+
+fn es_aux(b: &str) -> bool {
+    Contacto::leer(b).is_some()
+}
+
+fn es_aux_de(b: &str, clase: Clase) -> bool {
+    Contacto::leer(b).is_some_and(|c| c.clase == clase)
+}
+
+/// Resultado de preguntar si un borne existe en un tipo de componente.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Validez {
+    Valido,
+    Invalido,
+    /// El tipo todavía no se simula: se acepta cualquier borne.
+    SinSimular,
+}
+
+/// ¿Existe este borne en este tipo de componente?
+pub fn validez(tipo: TipoComponente, borne: &str) -> Validez {
+    use TipoComponente as T;
+    let ok = match tipo {
+        T::AlimentacionTrifasica => matches!(borne, "L1" | "L2" | "L3" | "N" | "PE"),
+        T::AlimentacionMonofasica => matches!(borne, "L" | "N" | "PE"),
+        T::InterruptorTermomagnetico => es_polo(borne),
+        T::Fusible => matches!(borne, "1" | "2"),
+        T::Guardamotor => es_polo(borne) || es_aux(borne),
+        T::ReleTermico => es_polo(borne) || matches!(borne, "95" | "96" | "97" | "98"),
+        T::PulsadorNa => es_aux_de(borne, Clase::Na),
+        T::PulsadorNc | T::PulsadorEmergencia => es_aux_de(borne, Clase::Nc),
+        T::Selector => es_aux(borne),
+        T::Contactor => matches!(borne, "A1" | "A2") || es_polo(borne) || es_aux(borne),
+        T::ReleAuxiliar => matches!(borne, "A1" | "A2") || es_aux(borne),
+        T::LuzPiloto => matches!(borne, "X1" | "X2"),
+        T::Borne => true,
+        T::TemporizadorConexion
+        | T::TemporizadorDesconexion
+        | T::EnclavamientoMecanico
+        | T::MotorTrifasico3Bornes
+        | T::MotorTrifasico6Bornes
+        | T::MotorMonofasico => return Validez::SinSimular,
+    };
+    if ok {
+        Validez::Valido
+    } else {
+        Validez::Invalido
+    }
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+
+    #[test]
+    fn lee_contactos_auxiliares() {
+        assert_eq!(
+            Contacto::leer("13"),
+            Some(Contacto {
+                numero: 1,
+                clase: Clase::Na
+            })
+        );
+        assert_eq!(
+            Contacto::leer("22"),
+            Some(Contacto {
+                numero: 2,
+                clase: Clase::Nc
+            })
+        );
+        assert_eq!(Contacto::leer("95"), None);
+        assert_eq!(Contacto::leer("A1"), None);
+        assert_eq!(Contacto::leer("05"), None);
+        assert_eq!(Contacto::leer("1"), None);
+    }
+
+    #[test]
+    fn bornes_de_un_contacto() {
+        let c = Contacto::leer("44").unwrap();
+        assert_eq!(c.bornes(), ("43".to_string(), "44".to_string()));
+    }
+
+    #[test]
+    fn valida_bornes_por_tipo() {
+        use TipoComponente as T;
+        assert_eq!(validez(T::Contactor, "A1"), Validez::Valido);
+        assert_eq!(validez(T::Contactor, "95"), Validez::Invalido);
+        assert_eq!(validez(T::ReleTermico, "95"), Validez::Valido);
+        assert_eq!(validez(T::PulsadorNa, "13"), Validez::Valido);
+        assert_eq!(validez(T::PulsadorNa, "11"), Validez::Invalido);
+        assert_eq!(validez(T::MotorTrifasico3Bornes, "U1"), Validez::SinSimular);
+    }
+}

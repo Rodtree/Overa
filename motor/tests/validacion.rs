@@ -12,8 +12,8 @@ fn ejemplo() -> Esquema {
 fn el_ejemplo_se_lee_y_no_tiene_problemas() {
     let esquema = ejemplo();
     let resumen = revisar(&esquema);
-    assert_eq!(resumen.cantidad_componentes, 8);
-    assert_eq!(resumen.cantidad_cables, 8);
+    assert_eq!(resumen.cantidad_componentes, 9);
+    assert_eq!(resumen.cantidad_cables, 14);
     assert_eq!(resumen.problemas, vec![]);
 }
 

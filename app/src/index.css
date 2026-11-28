@@ -49,3 +49,75 @@ h1 {
 .error {
   color: var(--error);
 }
+
+h2 {
+  font-size: 1rem;
+  margin: 28px 0 10px;
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+button {
+  font: inherit;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--suave);
+  background: transparent;
+  color: var(--texto);
+  cursor: pointer;
+}
+
+.pulsador {
+  min-width: 170px;
+  padding: 18px 14px;
+  touch-action: none;
+  user-select: none;
+}
+
+.pulsador.apretado {
+  background: var(--texto);
+  color: var(--fondo);
+}
+
+.caja {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 170px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--suave) 50%, transparent);
+  border-radius: 8px;
+}
+
+.bien {
+  color: var(--ok);
+}
+
+.mal {
+  color: var(--error);
+}
+
+.luz {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--suave);
+}
+
+.luz.on.verde {
+  background: var(--ok);
+  box-shadow: 0 0 12px var(--ok);
+}
+
+.luz.on.rojo {
+  background: var(--error);
+  box-shadow: 0 0 12px var(--error);
+}
+
+.ayuda {
+  margin-top: 28px;
+}

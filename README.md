@@ -1,9 +1,9 @@
-# Simulador eléctrico
+# Overá — simulador eléctrico
 
 Simulador web de circuitos de mando y potencia bajo norma IRAM 2010 / IEC 60617.
 Corre en el navegador, sin instalar nada.
 
-**Estado:** bloque 0. Por ahora la página solo verifica que la interfaz se comunica con el motor.
+**Estado:** bloque 1. El motor simula circuitos de mando (fuentes, pulsadores, contactores, relé térmico, fusibles, pilotos) y detecta cortocircuitos y circuitos oscilantes. La página permite probar un arranque directo.
 
 ## Cómo está armado
 
