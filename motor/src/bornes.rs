@@ -115,8 +115,6 @@ fn es_aux_de(b: &str, clase: Clase) -> bool {
 pub enum Validez {
     Valido,
     Invalido,
-    /// El tipo todavía no se simula: se acepta cualquier borne.
-    SinSimular,
 }
 
 /// ¿Existe este borne en este tipo de componente?
@@ -126,7 +124,7 @@ pub fn validez(tipo: TipoComponente, borne: &str) -> Validez {
         T::AlimentacionTrifasica => matches!(borne, "L1" | "L2" | "L3" | "N" | "PE"),
         T::AlimentacionMonofasica => matches!(borne, "L" | "N" | "PE"),
         T::InterruptorTermomagnetico => es_polo(borne),
-        T::Fusible => matches!(borne, "1" | "2"),
+        T::Fusible => es_polo(borne),
         T::Guardamotor => es_polo(borne) || es_aux(borne),
         T::ReleTermico => es_polo(borne) || matches!(borne, "95" | "96" | "97" | "98"),
         T::PulsadorNa => es_aux_de(borne, Clase::Na),
@@ -141,9 +139,11 @@ pub fn validez(tipo: TipoComponente, borne: &str) -> Validez {
         }
         // El enclavamiento mecánico no tiene bornes: vincula dos contactores.
         T::EnclavamientoMecanico => false,
-        T::MotorTrifasico3Bornes | T::MotorTrifasico6Bornes | T::MotorMonofasico => {
-            return Validez::SinSimular
+        T::MotorTrifasico3Bornes => matches!(borne, "U1" | "V1" | "W1" | "PE"),
+        T::MotorTrifasico6Bornes => {
+            matches!(borne, "U1" | "V1" | "W1" | "U2" | "V2" | "W2" | "PE")
         }
+        T::MotorMonofasico => matches!(borne, "U1" | "U2" | "PE"),
     };
     if ok {
         Validez::Valido
@@ -192,7 +192,10 @@ mod pruebas {
         assert_eq!(validez(T::ReleTermico, "95"), Validez::Valido);
         assert_eq!(validez(T::PulsadorNa, "13"), Validez::Valido);
         assert_eq!(validez(T::PulsadorNa, "11"), Validez::Invalido);
-        assert_eq!(validez(T::MotorTrifasico3Bornes, "U1"), Validez::SinSimular);
+        assert_eq!(validez(T::MotorTrifasico3Bornes, "U1"), Validez::Valido);
+        assert_eq!(validez(T::MotorTrifasico3Bornes, "U2"), Validez::Invalido);
+        assert_eq!(validez(T::MotorTrifasico6Bornes, "W2"), Validez::Valido);
+        assert_eq!(validez(T::Fusible, "5"), Validez::Valido);
         assert_eq!(validez(T::TemporizadorConexion, "67"), Validez::Valido);
         assert_eq!(validez(T::TemporizadorConexion, "13"), Validez::Invalido);
         assert_eq!(validez(T::EnclavamientoMecanico, "1"), Validez::Invalido);

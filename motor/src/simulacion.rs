@@ -10,6 +10,10 @@
 //! - El tiempo es propio, en milisegundos. Los contactores tardan en cerrar y abrir,
 //!   y los temporizadores en conmutar: esos cambios se agendan en una cola de eventos.
 //! - Un aparato que conmuta sin parar se detecta como circuito oscilante.
+//! - Los motores trifásicos se evalúan con fasores: la tensión de cada devanado
+//!   da el sentido de giro, la conexión (estrella o triángulo) y la falta de fase.
+//! - Un cortocircuito hace disparar la protección más cercana a la falla; si
+//!   ninguna lo corta, la simulación se detiene.
 
 use std::cmp::Reverse;
 use std::collections::{BTreeSet, BinaryHeap, HashMap, VecDeque};
@@ -34,6 +38,8 @@ pub const RETARDO_TEMPORIZADOR_MS: u64 = 5000;
 /// Si un aparato conmuta más de `MAX_CONMUTACIONES` veces en esta ventana, oscila.
 const VENTANA_OSCILACION_MS: u64 = 500;
 const MAX_CONMUTACIONES: usize = 10;
+/// Tiempo que tarda el relé térmico (o el guardamotor) en disparar con el motor en falta de fase.
+pub const RETARDO_FALTA_DE_FASE_MS: u64 = 4000;
 
 // ---------------------------------------------------------------------------
 // Tipos públicos (contrato con la interfaz)
@@ -126,6 +132,45 @@ pub struct EstadoDispositivo {
     /// Avance de la espera en curso de un temporizador, de 0 a 1.
     #[tsify(optional)]
     pub progreso: Option<f32>,
+    /// Estado de marcha, solo para motores.
+    #[tsify(optional)]
+    pub motor: Option<EstadoMotor>,
+}
+
+/// Cómo está un motor.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Tsify)]
+#[serde(rename_all = "camelCase")]
+pub struct EstadoMotor {
+    pub marcha: Marcha,
+    /// Solo motores de 6 bornes que giran.
+    #[tsify(optional)]
+    pub conexion: Option<ConexionMotor>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Tsify)]
+#[serde(rename_all = "snake_case")]
+pub enum Marcha {
+    Detenido,
+    /// Secuencia L1-L2-L3 en U1-V1-W1.
+    Horario,
+    Antihorario,
+    /// Le llegan tensiones desequilibradas (por ejemplo, solo dos fases): zumba y calienta.
+    FaltaDeFase,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Tsify)]
+#[serde(rename_all = "snake_case")]
+pub enum ConexionMotor {
+    Estrella,
+    Triangulo,
+}
+
+/// Por qué disparó una protección sola (no a mano).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Tsify)]
+#[serde(rename_all = "snake_case")]
+pub enum MotivoDisparo {
+    Cortocircuito,
+    FaltaDeFase,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Tsify)]
@@ -161,7 +206,12 @@ pub enum Advertencia {
     Bloqueado {
         nombre: String,
     },
-    SinSimularTodavia {
+    /// Una protección disparó sola.
+    Disparo {
+        nombre: String,
+        motivo: MotivoDisparo,
+    },
+    FaltaDeFase {
         nombre: String,
     },
 }
@@ -243,8 +293,16 @@ fn mensaje_advertencia(a: &Advertencia) -> String {
         Advertencia::Bloqueado { nombre } => format!(
             "{nombre} tiene tensión en la bobina pero el enclavamiento mecánico no lo deja cerrar."
         ),
-        Advertencia::SinSimularTodavia { nombre } => {
-            format!("{nombre} todavía no se simula; llega en un próximo bloque.")
+        Advertencia::Disparo { nombre, motivo } => match motivo {
+            MotivoDisparo::Cortocircuito => {
+                format!("{nombre} disparó por cortocircuito. Buscá la falla antes de rearmar.")
+            }
+            MotivoDisparo::FaltaDeFase => {
+                format!("{nombre} disparó por sobrecarga: el motor estaba en falta de fase.")
+            }
+        },
+        Advertencia::FaltaDeFase { nombre } => {
+            format!("{nombre} está en falta de fase: zumba, no gira bien y se recalienta.")
         }
     }
 }
@@ -277,6 +335,12 @@ struct Aparato {
     generacion: u64,
     /// Instantes de las últimas conmutaciones (para detectar oscilación).
     conmutaciones: VecDeque<u64>,
+    /// Por qué disparó, si lo hizo solo.
+    motivo: Option<MotivoDisparo>,
+    /// Instante en que va a disparar por sobrecarga (falta de fase).
+    disparo_en: Option<u64>,
+    /// Estado de marcha, si es un motor.
+    motor: Option<EstadoMotor>,
 }
 
 impl Aparato {
@@ -300,6 +364,9 @@ impl Aparato {
             pendiente: None,
             generacion: 0,
             conmutaciones: VecDeque::new(),
+            motivo: None,
+            disparo_en: None,
+            motor: None,
         }
     }
 
@@ -313,14 +380,14 @@ impl Aparato {
             T::PulsadorEmergencia | T::Selector => self.enclavado,
             T::ReleTermico | T::Fusible => self.disparado,
             T::InterruptorTermomagnetico | T::Guardamotor => self.cerrado && !self.disparado,
+            T::MotorTrifasico3Bornes | T::MotorTrifasico6Bornes | T::MotorMonofasico => self
+                .motor
+                .is_some_and(|m| matches!(m.marcha, Marcha::Horario | Marcha::Antihorario)),
             T::AlimentacionTrifasica
             | T::AlimentacionMonofasica
             | T::LuzPiloto
             | T::Borne
-            | T::EnclavamientoMecanico
-            | T::MotorTrifasico3Bornes
-            | T::MotorTrifasico6Bornes
-            | T::MotorMonofasico => false,
+            | T::EnclavamientoMecanico => false,
         }
     }
 
@@ -391,6 +458,25 @@ struct Carga {
     aparato: usize,
 }
 
+/// Extremo de un devanado de motor.
+#[derive(Debug, Clone, Copy)]
+enum Extremo {
+    Borne(usize),
+    /// Borne del motor sin cablear.
+    Libre,
+    /// Centro de la estrella interna de un motor de 3 bornes.
+    Centro,
+}
+
+#[derive(Debug, Clone)]
+struct Motor {
+    aparato: usize,
+    /// Motor de 6 bornes: informa estrella o triángulo.
+    seis_bornes: bool,
+    monofasico: bool,
+    devanados: Vec<(Extremo, Extremo)>,
+}
+
 /// Unión de conjuntos para agrupar bornes en nodos.
 struct Nodos {
     padre: Vec<usize>,
@@ -432,12 +518,15 @@ pub struct Simulador {
     puentes: Vec<Puente>,
     cargas: Vec<Carga>,
     fuentes: Vec<(usize, Potencial)>,
-    advertencias_fijas: Vec<Advertencia>,
+    motores: Vec<Motor>,
+    /// Bornes de potencia de relés térmicos y guardamotores (protegen motores).
+    polos_proteccion: Vec<(usize, Vec<usize>)>,
     ahora: u64,
     cola: BinaryHeap<Evento>,
     orden: u64,
     // Resultado del último cálculo
     potencial_borne: Vec<u8>,
+    raiz_borne: Vec<usize>,
     cortos: Vec<Falla>,
     oscilacion: Option<Falla>,
     advertencias: Vec<Advertencia>,
@@ -582,7 +671,8 @@ impl Simulador {
         let mut puentes = Vec::new();
         let mut cargas = Vec::new();
         let mut fuentes = Vec::new();
-        let mut advertencias_fijas = Vec::new();
+        let mut motores = Vec::new();
+        let mut polos_proteccion = Vec::new();
         let borne = |ap: usize, b: &str| indice.get(&(ap, b.to_string())).copied();
         let mut puente = |ap: usize, a: &str, b: &str, conduccion: Conduccion| {
             if let (Some(a), Some(b)) = (borne(ap, a), borne(ap, b)) {
@@ -636,7 +726,11 @@ impl Simulador {
                     }
                     contactos_aux(&mut puente);
                 }
-                T::Fusible => puente(ap, "1", "2", Conduccion::Nc(ap)),
+                T::Fusible => {
+                    for (a, b) in POLOS {
+                        puente(ap, a, b, Conduccion::Nc(ap));
+                    }
+                }
                 T::ReleTermico => {
                     for (a, b) in POLOS {
                         puente(ap, a, b, Conduccion::Siempre);
@@ -682,10 +776,30 @@ impl Simulador {
                 }
                 T::EnclavamientoMecanico => {}
                 T::MotorTrifasico3Bornes | T::MotorTrifasico6Bornes | T::MotorMonofasico => {
-                    advertencias_fijas.push(Advertencia::SinSimularTodavia {
-                        nombre: aparato.nombre.clone(),
+                    let ext = |b: &str| borne(ap, b).map_or(Extremo::Libre, Extremo::Borne);
+                    let devanados = match aparato.tipo {
+                        T::MotorTrifasico3Bornes => ["U1", "V1", "W1"]
+                            .map(|b| (ext(b), Extremo::Centro))
+                            .to_vec(),
+                        T::MotorTrifasico6Bornes => [("U1", "U2"), ("V1", "V2"), ("W1", "W2")]
+                            .map(|(a, b)| (ext(a), ext(b)))
+                            .to_vec(),
+                        _ => vec![(ext("U1"), ext("U2"))],
+                    };
+                    motores.push(Motor {
+                        aparato: ap,
+                        seis_bornes: aparato.tipo == T::MotorTrifasico6Bornes,
+                        monofasico: aparato.tipo == T::MotorMonofasico,
+                        devanados,
                     });
                 }
+            }
+            if matches!(aparato.tipo, T::ReleTermico | T::Guardamotor) {
+                let polos: Vec<usize> = ["1", "2", "3", "4", "5", "6"]
+                    .into_iter()
+                    .filter_map(|b| borne(ap, b))
+                    .collect();
+                polos_proteccion.push((ap, polos));
             }
         }
 
@@ -698,11 +812,13 @@ impl Simulador {
             puentes,
             cargas,
             fuentes,
-            advertencias_fijas,
+            motores,
+            polos_proteccion,
             ahora: 0,
             cola: BinaryHeap::new(),
             orden: 0,
             potencial_borne: vec![0; bornes],
+            raiz_borne: (0..bornes).collect(),
             cortos: Vec::new(),
             oscilacion: None,
             advertencias: Vec::new(),
@@ -718,7 +834,18 @@ impl Simulador {
 
     /// Instante del próximo cambio agendado, si hay alguno.
     pub fn proximo_evento(&self) -> Option<u64> {
-        self.cola.peek().map(|Reverse((t, ..))| *t)
+        let cola = self.cola.peek().map(|Reverse((t, ..))| *t);
+        let disparo = self.proximo_disparo().map(|(t, _)| t);
+        cola.into_iter().chain(disparo).min()
+    }
+
+    /// Próximo disparo por sobrecarga agendado: (instante, aparato).
+    fn proximo_disparo(&self) -> Option<(u64, usize)> {
+        self.aparatos
+            .iter()
+            .enumerate()
+            .filter_map(|(i, a)| a.disparo_en.map(|t| (t, i)))
+            .min()
     }
 
     /// Aplica una acción del usuario en el instante actual y recalcula.
@@ -752,6 +879,7 @@ impl Simulador {
                 if a.disparado {
                     // Rearmar y cerrar en un solo movimiento, como en la palanca real.
                     a.disparado = false;
+                    a.motivo = None;
                     a.cerrado = true;
                 } else {
                     a.cerrado = !a.cerrado;
@@ -760,11 +888,18 @@ impl Simulador {
             (
                 Accion::Disparar { .. },
                 T::ReleTermico | T::Fusible | T::Guardamotor | T::InterruptorTermomagnetico,
-            ) => a.disparado = true,
+            ) => {
+                a.disparado = true;
+                a.motivo = None;
+                a.disparo_en = None;
+            }
             (
                 Accion::Rearmar { .. },
                 T::ReleTermico | T::Fusible | T::Guardamotor | T::InterruptorTermomagnetico,
-            ) => a.disparado = false,
+            ) => {
+                a.disparado = false;
+                a.motivo = None;
+            }
             _ => return Err(no_admite()),
         }
         // Una acción del usuario reinicia la detección de oscilación.
@@ -781,7 +916,19 @@ impl Simulador {
     pub fn avanzar(&mut self, ms: u64) {
         let fin = self.ahora.saturating_add(ms);
         while self.oscilacion.is_none() {
-            let Some(&Reverse((t, _, ap, generacion))) = self.cola.peek() else {
+            let evento = self.cola.peek().map(|&Reverse(e)| e);
+            if let Some((t, p)) = self.proximo_disparo() {
+                if t <= fin && evento.is_none_or(|(te, ..)| t <= te) {
+                    self.ahora = t;
+                    let a = &mut self.aparatos[p];
+                    a.disparado = true;
+                    a.motivo = Some(MotivoDisparo::FaltaDeFase);
+                    a.disparo_en = None;
+                    self.resolver();
+                    continue;
+                }
+            }
+            let Some((t, _, ap, generacion)) = evento else {
                 break;
             };
             if t > fin {
@@ -831,6 +978,7 @@ impl Simulador {
                     disparado: a.disparado,
                     bloqueado: a.bloqueado,
                     progreso: self.progreso(a),
+                    motor: a.motor,
                 })
                 .collect(),
             cables: self
@@ -902,48 +1050,26 @@ impl Simulador {
         self.cortos.clear();
 
         for _ in 0..MAX_ITERACIONES {
-            let mut nodos = self.armar_nodos();
-            let mut mascara: HashMap<usize, u8> = HashMap::new();
-            for &(b, p) in &self.fuentes {
-                *mascara.entry(nodos.raiz(b)).or_default() |= p.bit();
-            }
-            for b in 0..self.bornes {
-                let r = nodos.raiz(b);
-                self.potencial_borne[b] = mascara.get(&r).copied().unwrap_or(0);
-            }
+            let (raiz, potencial) = self.calcular_potenciales();
+            self.raiz_borne = raiz;
+            self.potencial_borne = potencial;
 
-            // Cortocircuitos: un nodo con dos potenciales distintos.
-            let mut raices_en_corto: Vec<usize> = mascara
-                .iter()
-                .filter(|(_, &m)| es_corto(m))
-                .map(|(&r, _)| r)
-                .collect();
-            if !raices_en_corto.is_empty() {
-                raices_en_corto.sort_unstable();
-                for r in raices_en_corto {
-                    let cables = self
-                        .cables
-                        .iter()
-                        .filter(|(_, a, _)| nodos.raiz(*a) == r)
-                        .map(|(id, _, _)| id.clone())
-                        .collect();
-                    self.cortos.push(Falla::Cortocircuito {
-                        potenciales: Potencial::lista(mascara[&r]),
-                        cables,
-                    });
+            // Cortocircuito: dispara la protección más cercana, o se detiene todo.
+            if self.potencial_borne.iter().any(|&m| es_corto(m)) {
+                if let Some(p) = self.proteccion_para_corto() {
+                    let a = &mut self.aparatos[p];
+                    a.disparado = true;
+                    a.motivo = Some(MotivoDisparo::Cortocircuito);
+                    a.disparo_en = None;
+                    continue;
                 }
-                for a in &mut self.aparatos {
-                    a.energizado = false;
-                    a.bloqueado = false;
-                }
-                self.advertencias = self.advertencias_fijas.clone();
-                self.cancelar_pendientes();
+                self.detener_por_corto();
                 return;
             }
 
             // Cargas energizadas.
             let mut energizado = vec![false; self.aparatos.len()];
-            let mut advertencias = self.advertencias_fijas.clone();
+            let mut advertencias = Vec::new();
             for c in &self.cargas {
                 let t = tension(self.potencial_borne[c.a], self.potencial_borne[c.b]);
                 if t > 0 {
@@ -998,10 +1124,17 @@ impl Simulador {
             }
 
             if !hubo_cambio_inmediato {
+                self.evaluar_motores(&mut advertencias);
                 for a in &self.aparatos {
                     if a.bloqueado {
                         advertencias.push(Advertencia::Bloqueado {
                             nombre: a.nombre.clone(),
+                        });
+                    }
+                    if let (true, Some(motivo)) = (a.disparado, a.motivo) {
+                        advertencias.push(Advertencia::Disparo {
+                            nombre: a.nombre.clone(),
+                            motivo,
                         });
                     }
                 }
@@ -1020,6 +1153,229 @@ impl Simulador {
             }
         }
         self.detener_por_oscilacion();
+    }
+
+    /// Nodo (raíz) y potenciales de cada borne con el estado actual de los contactos.
+    fn calcular_potenciales(&self) -> (Vec<usize>, Vec<u8>) {
+        let mut nodos = self.armar_nodos();
+        let raiz: Vec<usize> = (0..self.bornes).map(|b| nodos.raiz(b)).collect();
+        let mut mascara: HashMap<usize, u8> = HashMap::new();
+        for &(b, p) in &self.fuentes {
+            *mascara.entry(raiz[b]).or_default() |= p.bit();
+        }
+        let potencial = raiz
+            .iter()
+            .map(|r| mascara.get(r).copied().unwrap_or(0))
+            .collect();
+        (raiz, potencial)
+    }
+
+    /// Protección que corta el cortocircuito dejando más bornes con tensión,
+    /// es decir, la más cercana a la falla. `None` si ninguna lo corta sola.
+    fn proteccion_para_corto(&mut self) -> Option<usize> {
+        use TipoComponente as T;
+        let candidatas: Vec<usize> = (0..self.aparatos.len())
+            .filter(|&i| {
+                let a = &self.aparatos[i];
+                match a.tipo {
+                    T::Fusible => !a.disparado,
+                    T::InterruptorTermomagnetico | T::Guardamotor => a.activo(),
+                    _ => false,
+                }
+            })
+            .collect();
+        let mut mejor: Option<(usize, usize)> = None;
+        for i in candidatas {
+            self.aparatos[i].disparado = true;
+            let (_, potencial) = self.calcular_potenciales();
+            self.aparatos[i].disparado = false;
+            if potencial.iter().any(|&m| es_corto(m)) {
+                continue;
+            }
+            let con_tension = potencial.iter().filter(|&&m| m != 0).count();
+            if mejor.is_none_or(|(_, n)| con_tension > n) {
+                mejor = Some((i, con_tension));
+            }
+        }
+        mejor.map(|(i, _)| i)
+    }
+
+    /// Cortocircuito sin protección que lo corte: se detiene la simulación.
+    fn detener_por_corto(&mut self) {
+        let mut raices: Vec<usize> = (0..self.bornes)
+            .filter(|&b| es_corto(self.potencial_borne[b]))
+            .map(|b| self.raiz_borne[b])
+            .collect();
+        raices.sort_unstable();
+        raices.dedup();
+        for r in raices {
+            let mut potenciales = 0;
+            let mut cables = Vec::new();
+            for (id, a, _) in &self.cables {
+                if self.raiz_borne[*a] == r {
+                    potenciales |= self.potencial_borne[*a];
+                    cables.push(id.clone());
+                }
+            }
+            self.cortos.push(Falla::Cortocircuito {
+                potenciales: Potencial::lista(potenciales),
+                cables,
+            });
+        }
+        for a in &mut self.aparatos {
+            a.energizado = false;
+            a.bloqueado = false;
+            a.disparo_en = None;
+            if a.motor.is_some() {
+                a.motor = Some(EstadoMotor {
+                    marcha: Marcha::Detenido,
+                    conexion: None,
+                });
+            }
+        }
+        self.advertencias = Vec::new();
+        self.cancelar_pendientes();
+    }
+
+    /// Calcula la marcha de cada motor y agenda el disparo de las protecciones
+    /// de los motores en falta de fase.
+    fn evaluar_motores(&mut self, advertencias: &mut Vec<Advertencia>) {
+        let mut nodos_en_falta: Vec<usize> = Vec::new();
+        for m in &self.motores {
+            let (estado, tension_mono) = if m.monofasico {
+                let (a, b) = m.devanados[0];
+                let t = match (a, b) {
+                    (Extremo::Borne(a), Extremo::Borne(b)) => {
+                        tension(self.potencial_borne[a], self.potencial_borne[b])
+                    }
+                    _ => 0,
+                };
+                let marcha = if t > 0 {
+                    Marcha::Horario
+                } else {
+                    Marcha::Detenido
+                };
+                let estado = EstadoMotor {
+                    marcha,
+                    conexion: None,
+                };
+                (estado, t)
+            } else {
+                (self.estado_trifasico(m), 0)
+            };
+            let nombre = &self.aparatos[m.aparato].nombre;
+            if tension_mono > 0 && tension_mono != TENSION_NOMINAL {
+                advertencias.push(Advertencia::TensionIncorrecta {
+                    nombre: nombre.clone(),
+                    aplicada: tension_mono,
+                    nominal: TENSION_NOMINAL,
+                });
+            }
+            if estado.marcha == Marcha::FaltaDeFase {
+                advertencias.push(Advertencia::FaltaDeFase {
+                    nombre: nombre.clone(),
+                });
+                for &(a, b) in &m.devanados {
+                    for e in [a, b] {
+                        if let Extremo::Borne(x) = e {
+                            nodos_en_falta.push(self.raiz_borne[x]);
+                        }
+                    }
+                }
+            }
+            let a = &mut self.aparatos[m.aparato];
+            a.motor = Some(estado);
+            a.energizado = estado.marcha != Marcha::Detenido;
+        }
+
+        let ahora = self.ahora;
+        for (p, polos) in &self.polos_proteccion {
+            let protege = polos
+                .iter()
+                .any(|&b| nodos_en_falta.contains(&self.raiz_borne[b]));
+            let a = &mut self.aparatos[*p];
+            let conduce = a.tipo == TipoComponente::ReleTermico || a.activo();
+            if protege && conduce && !a.disparado {
+                a.disparo_en.get_or_insert(ahora + RETARDO_FALTA_DE_FASE_MS);
+            } else {
+                a.disparo_en = None;
+            }
+        }
+    }
+
+    /// Marcha de un motor trifásico a partir de las tensiones de sus devanados.
+    fn estado_trifasico(&self, m: &Motor) -> EstadoMotor {
+        #[derive(Clone, Copy, PartialEq, Eq, Hash)]
+        enum Clave {
+            Nodo(usize),
+            Centro,
+        }
+        let conocido = |e: Extremo| match e {
+            Extremo::Borne(b) => fasor(self.potencial_borne[b]),
+            _ => None,
+        };
+        // Extremos sin tensión de la red: nodos flotantes (como el centro de estrella).
+        let flotante = |e: Extremo| match e {
+            Extremo::Borne(b) if conocido(e).is_none() => Some(Clave::Nodo(self.raiz_borne[b])),
+            Extremo::Centro => Some(Clave::Centro),
+            _ => None,
+        };
+        // Un nodo flotante toma el promedio de los extremos opuestos que tienen tensión.
+        let mut sumas: HashMap<Clave, (Fasor, f64)> = HashMap::new();
+        for &(x, y) in &m.devanados {
+            for (e, otro) in [(x, y), (y, x)] {
+                if let (Some(k), Some(v)) = (flotante(e), conocido(otro)) {
+                    let s = sumas.entry(k).or_insert(((0.0, 0.0), 0.0));
+                    s.0 = (s.0 .0 + v.0, s.0 .1 + v.1);
+                    s.1 += 1.0;
+                }
+            }
+        }
+        let valor = |e: Extremo| {
+            conocido(e).or_else(|| {
+                flotante(e)
+                    .and_then(|k| sumas.get(&k))
+                    .map(|&((x, y), n)| (x / n, y / n))
+            })
+        };
+        let v: Vec<Fasor> = m
+            .devanados
+            .iter()
+            .map(|&(x, y)| match (valor(x), valor(y)) {
+                (Some(a), Some(b)) => (a.0 - b.0, a.1 - b.1),
+                _ => (0.0, 0.0),
+            })
+            .collect();
+
+        let modulo = |f: Fasor| f.0.hypot(f.1);
+        if v.iter().all(|&f| modulo(f) < 0.05) {
+            return EstadoMotor {
+                marcha: Marcha::Detenido,
+                conexion: None,
+            };
+        }
+        // Componentes de secuencia directa e inversa.
+        let directa = sumar(&[v[0], girar(v[1], 120.0), girar(v[2], 240.0)]);
+        let inversa = sumar(&[v[0], girar(v[1], 240.0), girar(v[2], 120.0)]);
+        let (d, i) = (modulo(directa), modulo(inversa));
+        let marcha = if i < 0.1 * d {
+            Marcha::Horario
+        } else if d < 0.1 * i {
+            Marcha::Antihorario
+        } else {
+            Marcha::FaltaDeFase
+        };
+        let girando = marcha != Marcha::FaltaDeFase;
+        let conexion = (m.seis_bornes && girando).then(|| {
+            // Devanado con tensión de fase (220 V) → estrella; de línea (380 V) → triángulo.
+            let promedio = v.iter().map(|&f| modulo(f)).sum::<f64>() / 3.0;
+            if promedio > 1.35 {
+                ConexionMotor::Triangulo
+            } else {
+                ConexionMotor::Estrella
+            }
+        });
+        EstadoMotor { marcha, conexion }
     }
 
     /// Lleva un aparato con retardo hacia `objetivo`. Devuelve `true` si cambió
@@ -1068,6 +1424,34 @@ impl Simulador {
         }
         nodos
     }
+}
+
+/// Tensión como fasor, con la tensión de fase como unidad.
+type Fasor = (f64, f64);
+
+/// Fasor de un nodo: L1 a 0°, L2 a −120°, L3 a 120°, N en cero. `None` si no hay red.
+fn fasor(m: u8) -> Option<Fasor> {
+    let s = 3f64.sqrt() / 2.0;
+    if m & Potencial::L1.bit() != 0 {
+        Some((1.0, 0.0))
+    } else if m & Potencial::L2.bit() != 0 {
+        Some((-0.5, -s))
+    } else if m & Potencial::L3.bit() != 0 {
+        Some((-0.5, s))
+    } else if m & Potencial::N.bit() != 0 {
+        Some((0.0, 0.0))
+    } else {
+        None
+    }
+}
+
+fn girar(f: Fasor, grados: f64) -> Fasor {
+    let (s, c) = grados.to_radians().sin_cos();
+    (f.0 * c - f.1 * s, f.0 * s + f.1 * c)
+}
+
+fn sumar(fs: &[Fasor]) -> Fasor {
+    fs.iter().fold((0.0, 0.0), |a, f| (a.0 + f.0, a.1 + f.1))
 }
 
 /// ¿La máscara de potenciales junta dos fuentes distintas?

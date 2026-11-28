@@ -313,17 +313,3 @@ fn contacto_ambiguo_se_rechaza() {
         }]
     );
 }
-
-#[test]
-fn componentes_de_bloques_futuros_avisan() {
-    let mut esq = ejemplo();
-    esq.componentes
-        .push(componente("m", TipoComponente::MotorTrifasico3Bornes, "M1"));
-    let s = Simulador::nuevo(&esq).unwrap();
-    assert_eq!(
-        s.estado().advertencias,
-        vec![Advertencia::SinSimularTodavia {
-            nombre: "M1".into()
-        }]
-    );
-}
