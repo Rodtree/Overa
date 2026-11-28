@@ -1,35 +1,85 @@
 # Overá — simulador eléctrico
 
-Simulador web de circuitos de mando y potencia bajo norma IRAM 2010 / IEC 60617.
-Corre en el navegador, sin instalar nada.
+Simulador web de circuitos de **mando y potencia** bajo norma IRAM 2010 / IEC 60617, pensado para
+estudiantes y docentes de tecnicaturas en Automatización, Robótica y Electricidad. Corre en el
+navegador de la PC o del celular, sin instalar nada.
 
-**Estado:** bloque 3. El motor simula mando y potencia en tiempo real: contactores con retardo, temporizadores, enclavamientos, motores trifásicos (3 y 6 bornes) y monofásicos con sentido de giro, estrella/triángulo y falta de fase, y protecciones que disparan solas ante un cortocircuito o una falta de fase. La página trae tres ejemplos: arranque directo, inversión de giro y estrella-triángulo.
+**▶ Probalo en https://rodtree.github.io/Overa/**
 
-## Cómo está armado
+> En desarrollo. El motor de simulación está completo (bloques 0 a 3). Falta la interfaz para dibujar
+> tus propios esquemas: por ahora la página trae circuitos de ejemplo para accionar.
+
+## Por qué otro simulador
+
+La idea es superar a CADe_SIMU donde más falla:
+
+- **Simulación confiable**: cada comportamiento tiene pruebas automáticas, incluidos dos errores
+  conocidos de CADe_SIMU (el 95-96 que no conduce y el estrella-triángulo que exige un puente falso).
+- **Errores explicados**: ante un cortocircuito actúa la protección que corresponde y se avisa en
+  castellano qué pasó, en vez de frenar todo con un cartel.
+- **Tiempo real**: los temporizadores no dependen de la velocidad de la computadora, y se puede ver
+  todo en cámara lenta o paso a paso.
+- **Sin Windows ni clave**: abre con un link.
+
+## Qué simula hoy
+
+| Tema | Detalle |
+| --- | --- |
+| Mando | Pulsadores NA/NC, seta de emergencia, selectores, contactores, relés auxiliares, pilotos |
+| Tiempo | Contactores con retardo real de cierre y apertura, temporizadores a la conexión y a la desconexión |
+| Enclavamientos | Eléctricos (por contactos) y mecánicos (entre dos contactores) |
+| Motores | Trifásicos de 3 y 6 bornes y monofásicos: sentido de giro, estrella o triángulo, falta de fase |
+| Protecciones | Fusibles, termomagnéticas, guardamotores y relé térmico, que disparan solos ante un cortocircuito o una falta de fase |
+| Fallas | Cortocircuitos, circuitos oscilantes y tensión incorrecta en bobinas |
+
+### Ejemplos de la página
+
+- **Arranque directo**: marcha con S1, retención por 13-14, parada con S0 y disparo del térmico.
+- **Inversión de giro**: doble enclavamiento; quemar un solo fusible deja el motor en falta de fase y
+  a los 4 s dispara el relé térmico.
+- **Estrella-triángulo**: arranca en estrella y a los 4 s pasa a triángulo, sin pasar nunca por un corto.
+
+## Hoja de ruta
+
+| Bloque | Qué incluye | Estado |
+| --- | --- | --- |
+| 0. Esqueleto | Motor en Rust + página web + publicación automática | ✅ |
+| 1. Red y mando | Nodos, potenciales, contactores, relé térmico | ✅ |
+| 2. Tiempo | Retardos, temporizadores, enclavamientos, oscilación | ✅ |
+| 3. Potencia y fallas | Motores, sentido de giro, estrella/triángulo, protecciones | ✅ |
+| 4. Lienzo | Dibujar, mover, rotar y cablear componentes | Próximo |
+| 5. Símbolos | Set IEC completo, propiedades, referencias cruzadas | |
+| 6. Simulación visual | Colores por fase, motor animado y panel de fallas sobre el esquema | |
+| 7. Guardar y exportar | Guardado, archivo, link para compartir, PDF/SVG/PNG | |
+| 8. Publicación | Prueba con trabajos prácticos reales de la cursada | |
+
+El plan completo, con el modelo de simulación y las decisiones de diseño, está en
+[`docs/PLAN.md`](docs/PLAN.md).
+
+## Cómo está hecho
+
+El **motor** está escrito en Rust y se compila a WebAssembly para correr en el navegador. Decide todo
+lo eléctrico: qué potencial hay en cada punto, qué aparato está energizado, hacia dónde gira cada
+motor y qué protección dispara. La **interfaz** (React + TypeScript) solo dibuja y le manda las
+acciones del usuario. Los tipos de TypeScript se generan desde Rust, así que si el motor cambia, la
+interfaz no compila hasta adaptarse.
 
 | Carpeta | Qué es |
 | --- | --- |
-| `motor/` | Motor de simulación en Rust. Se compila a WebAssembly para el navegador. |
-| `app/` | Interfaz web en React + TypeScript (Vite). |
-| `app/src/ejemplos/` | Esquemas de ejemplo. Los usan la app y las pruebas del motor. |
-| `.github/workflows/` | Compilación, pruebas y publicación automáticas en GitHub. |
+| `motor/` | Motor de simulación en Rust y sus pruebas (`motor/tests/`) |
+| `app/` | Interfaz web en React + TypeScript (Vite) |
+| `app/src/ejemplos/` | Esquemas de ejemplo; los usan la app y las pruebas del motor |
+| `docs/PLAN.md` | Plan completo del proyecto |
+| `AGENTS.md` | Instrucciones y progreso para agentes de programación (Claude Code, OpenCode) |
+| `.github/workflows/` | Pruebas, compilación y publicación automáticas |
 
-## Publicarlo con GitHub (sin instalar nada)
+### Publicación automática
 
-1. Creá un repositorio nuevo en GitHub (puede ser público o privado; GitHub Pages gratis requiere público).
-2. Subí todo el contenido de esta carpeta. Desde la web: **Add file → Upload files** y arrastrá los archivos y carpetas, incluida `.github`.
-   - Si el explorador oculta la carpeta `.github`, activá "mostrar archivos ocultos".
-3. En el repo, entrá a **Settings → Pages** y en **Source** elegí **GitHub Actions**.
-4. Andá a la pestaña **Actions**. Cada vez que subas cambios a `main`, GitHub:
-   - revisa formato y estilo del motor,
-   - corre todas las pruebas (motor y app),
-   - compila el motor a WebAssembly,
-   - compila la app y la publica.
-5. Cuando termine en verde, el link queda en **Settings → Pages** (algo como `https://tu-usuario.github.io/nombre-del-repo/`).
+Cada push a `main` dispara GitHub Actions, que revisa el formato y el estilo del motor, corre todas
+las pruebas, compila el motor a WebAssembly, compila la app y la publica en GitHub Pages. Si un paso
+falla, no se publica nada y el paso en rojo dentro de **Actions** dice qué pasó.
 
-Si algo falla, el paso en rojo dentro de **Actions** dice cuál fue. Copiá ese error y pasámelo.
-
-## Trabajar en tu PC (opcional)
+### Trabajar en tu PC
 
 Requiere [Rust](https://rustup.rs), `wasm-pack` y Node 22.
 
@@ -40,7 +90,11 @@ cargo install wasm-pack
 cargo test                                  # pruebas del motor
 wasm-pack build motor --release --target web --out-dir ../app/src/motor-pkg --out-name motor
 cd app
-npm install
+npm ci
 npm test                                    # pruebas de la app
 npm run dev                                 # abre la app en http://localhost:5173
 ```
+
+## Autor
+
+Rodrigo ([@Rodtree](https://github.com/Rodtree)), estudiante de la Tecnicatura Superior en Automatización y Robótica.

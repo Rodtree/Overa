@@ -1,0 +1,256 @@
+# Plan — Overá, simulador eléctrico web
+
+Copia del plan original (documento de Claude del 27/11/2026), actualizada con lo que se decidió
+durante la construcción. Si algo de acá choca con el código, manda el código y este archivo se corrige.
+
+## Objetivo y alcance
+
+Un simulador web de circuitos de mando y potencia, bajo norma IRAM 2010 / IEC 60617, que corre en el
+navegador de PC o celular sin instalar nada. Apunta a estudiantes y docentes de tecnicaturas en
+Automatización, Robótica y Electricidad.
+
+No busca igualar el catálogo completo de CADe_SIMU, sino superarlo donde más falla:
+
+- **Simulación confiable**: cada componente con pruebas automáticas, incluidos los dos bugs reportados
+  de CADe_SIMU (95-96 que no conduce y estrella-triángulo que exige un puente falso).
+- **Errores explicados**: ante un corto, se marca el camino exacto y actúa la protección que
+  corresponde, en vez de frenar todo con un cartel.
+- **Tiempo real**: los temporizadores no dependen de la velocidad de la computadora.
+- **Cableado sin falsos contactos**: los cables se enganchan a los bornes y los bornes sueltos se ven.
+- **Sin Windows ni clave**: abre con un link y se comparte con otro link.
+- **Salidas útiles**: exportar a PDF, SVG y PNG, y lista de materiales.
+
+**Queda afuera en esta etapa**: PLC (LOGO!, S7-1200), Ladder, Grafcet, electroneumática, Arduino,
+domótica y vistas 2D/3D pictóricas. El motor se diseña para poder sumarlos después sin reescribirlo.
+
+## Arquitectura
+
+El motor de simulación y la interfaz son dos piezas separadas que se comunican por un contrato fijo.
+
+```
+┌──────────────────────────────┐   esquema + acciones    ┌───────────────────────────────┐
+│ Interfaz (TypeScript/React)  │ ──────────────────────▶ │ Motor (Rust → WebAssembly)    │
+│ dibuja, recibe clics         │ ◀────────────────────── │ decide todo lo eléctrico      │
+└──────────────────────────────┘  estado, fallas, avisos └───────────────────────────────┘
+```
+
+La interfaz manda el esquema y cada acción del usuario. El motor devuelve el estado de cada nodo,
+aparato y contacto, más las fallas. Si la interfaz se hace en Lovable, Lovable nunca toca el motor.
+Una futura versión de escritorio (GPUI o Tauri) reutilizaría el mismo motor sin cambios.
+
+## Stack y librerías
+
+Pocas dependencias, maduras, cada una elegida por un motivo concreto.
+
+| Capa | Herramienta | Para qué |
+| --- | --- | --- |
+| Motor | Rust → WebAssembly | El compilador obliga a cubrir todos los estados de cada componente |
+| Motor | wasm-bindgen | Puente estándar entre Rust y el navegador |
+| Motor | serde + tsify | Genera los tipos de TypeScript desde Rust; si el motor cambia, la interfaz no compila hasta adaptarse |
+| Motor | proptest | Miles de circuitos aleatorios para verificar reglas que nunca deben romperse |
+| Motor | insta (previsto) | Guardar la secuencia de eventos de cada circuito de referencia y avisar si cambia |
+| Interfaz | Vite + React + TypeScript | Base de la app |
+| Interfaz | Tailwind + shadcn/ui (previsto) | Botones, menús y paneles; mismo stack que Lovable |
+| Interfaz | SVG propio | Esquema con grilla, cables ortogonales y símbolos IEC nítidos a cualquier zoom |
+| Interfaz | Zustand + zundo (previsto) | Estado de la app y deshacer/rehacer |
+| Interfaz | idb-keyval (previsto) | Guardar esquemas en el navegador |
+| Interfaz | lz-string (previsto) | Comprimir un esquema dentro de un link para compartirlo sin servidor |
+| Pruebas | cargo test, Vitest, Playwright | Motor, lógica de interfaz y clics reales en el navegador |
+
+No se usan librerías de diagramas tipo React Flow (pensadas para nodos y flechas, no esquemas
+eléctricos) ni un solver analógico tipo SPICE (ver Modelo de simulación).
+
+## Modelo de simulación
+
+El motor simula a nivel lógico con tiempos reales: qué potencial hay en cada punto, qué aparatos están
+energizados y cuándo conmuta cada contacto. No calcula corrientes en amperes. Así es rápido,
+predecible y muestra lo que se evalúa en la cursada.
+
+1. **Red de conexiones.** Cada cable une dos bornes. Los bornes unidos por cables forman un *nodo*.
+   Los contactos y pulsadores no son cables: son interruptores entre dos bornes que, cerrados, juntan
+   sus nodos. En cada paso el motor recalcula qué nodos quedan unidos. Los símbolos con la misma
+   designación (por ejemplo, la bobina y los contactos de KM1) son el mismo aparato y comparten bornes.
+2. **Potenciales.** Cada nodo sabe qué fuentes le llegan: L1, L2, L3, N, PE (más adelante +24 V y
+   0 V). Una carga (bobina, lámpara, devanado) se energiza cuando sus dos bornes ven potenciales
+   distintos que forman una tensión válida: fase-neutro 220 V o fase-fase 380 V. Si la tensión no
+   coincide con la nominal de la bobina, hay advertencia (bobina de 220 V conectada a 380 V).
+3. **Tiempo.** El reloj de simulación es propio, en milisegundos, separado del dibujo en pantalla.
+   Cada evento (pulsar, energizar bobina, vencer un temporizador) se agenda en una cola. Los
+   contactores cierran a los 20 ms y abren a los 15 ms, y por eso se ven carreras reales, como un
+   enclavamiento mal hecho que rebota. Velocidades: normal, cámara lenta, pausa y paso a paso.
+4. **Estabilidad.** En cada instante el motor reevalúa hasta que nada cambia. Si un circuito no se
+   estabiliza (una bobina que se corta con su propio contacto NC), se detecta como *circuito
+   oscilante* (más de 10 conmutaciones en 500 ms), se marca y no se cuelga la app.
+5. **Potencia y motores.** En cada borne del motor se sabe qué fase llega. Con fasores se calcula la
+   tensión de cada devanado; un centro de estrella flotante vale el promedio de los extremos opuestos.
+   Con eso el motor deduce:
+   - **Sentido de giro**, por la secuencia L1-L2-L3 (horario) o una invertida (antihorario).
+   - **Conexión**: estrella si cada devanado ve 220 V; triángulo si ve 380 V. Se resuelve desde el
+     cableado externo, sin atajos internos (el bug de CADe_SIMU).
+   - **Falta de fase**: tensiones desequilibradas; el motor zumba y no gira, y el relé térmico (o el
+     guardamotor) que lo protege dispara a los 4 s.
+   - **Sin PE**: advertencia (pendiente).
+6. **Fallas y protecciones.** Un cortocircuito es un nodo que junta dos fases distintas, o fase con N
+   o PE, sin una carga en el medio. Si abrir un fusible, termomagnética o guardamotor elimina el corto,
+   dispara el más cercano a la falla (el que deja más bornes con tensión) y queda disparado hasta
+   rearmarlo. Si no hay ninguno, la simulación se detiene y se marca el camino en rojo.
+7. **Enclavamiento mecánico.** Es una regla entre dos contactores vinculados, no un cable: si uno está
+   cerrado, el otro no puede cerrar aunque su bobina tenga tensión.
+8. **Contrato con la interfaz.** La interfaz le manda el esquema y las acciones (pulsar S1, disparar
+   F1, avanzar tiempo). El motor devuelve el estado de cada nodo, aparato y contacto, más la lista de
+   fallas y advertencias con mensajes en castellano. La interfaz solo dibuja: no decide nada eléctrico.
+
+## Componentes por etapa
+
+Designación clásica IEC 60750, la que se usa en la cursada y en CADe_SIMU. Bornes según IEC 60947:
+en los contactos auxiliares, el segundo dígito 1-2 es NC y 3-4 es NA; en los temporizados, 5-6 NC y
+7-8 NA.
+
+### Etapa 1 — núcleo de mando y potencia (implementada en el motor)
+
+| Componente | Designación | Bornes | Comportamiento clave |
+| --- | --- | --- | --- |
+| Alimentación trifásica y monofásica | — | L1 L2 L3 N PE / L N PE | 3×380/220 V 50 Hz, origen de todo esquema |
+| Interruptor termomagnético / seccionador | Q | 1-2, 3-4, 5-6 | Se abre a mano; dispara ante corto en su camino |
+| Fusible | F | 1-2 (y 3-4, 5-6 si es tripolar) | Se funde ante corto; se repone a mano |
+| Guardamotor | Q | 1-2 a 5-6, aux 13-14 / 21-22 | Dispara por corto o falta de fase |
+| Relé térmico | F | 1-2 a 5-6, 95-96, 97-98 | Dispara por sobrecarga manual o falta de fase; 95-96 abre, 97-98 cierra |
+| Pulsador NA / NC | S | 13-14 / 11-12 | Contacto momentáneo mientras se mantiene apretado |
+| Pulsador de emergencia (seta) | S | 11-12 | Queda retenido hasta desenclavarlo |
+| Selector / interruptor con retención | S | 13-14 / 11-12 | Mantiene la posición |
+| Contactor | KM | A1-A2, 1-2 a 5-6, 13-14, 21-22… | Polos y auxiliares, todos siguen a su bobina |
+| Relé auxiliar | KA | A1-A2, auxiliares | Igual al contactor, sin polos de potencia |
+| Temporizador a la conexión / desconexión | KT | A1-A2, 55-56 (NC), 67-68 (NA) | Tiempo configurable (`retardoMs`), progreso visible |
+| Enclavamiento mecánico | — | sin bornes | Vincula dos contactores (`vincula`) |
+| Luz piloto | H | X1-X2 | Color configurable |
+| Motor trifásico 3 bornes | M | U1 V1 W1 PE | Sentido de giro, falta de fase |
+| Motor trifásico 6 bornes | M | U1 V1 W1 U2 V2 W2 PE | Detecta estrella o triángulo |
+| Motor monofásico | M | U1 U2 PE | Marcha y parada |
+| Borne / punto de unión | X | — | Empalme visible de cables |
+
+### Etapa 2 — sensores y extras
+
+Fin de carrera, flotante, presostato, termostato, detector de presencia, relé de falta de fase,
+bocina o sirena, transformador de mando 220/24 V, fuente de 24 V CC, contactos temporizados
+adicionales y motor de dos velocidades (Dahlander).
+
+### Etapa 3 — futuro, fuera de este plan
+
+PLC con Ladder, electroneumática, Arduino.
+
+## Circuitos de prueba
+
+El motor no se da por terminado hasta resolver bien estos circuitos. Cada uno queda como prueba
+automática (`motor/tests/`) que se corre ante cada cambio.
+
+| Circuito | Qué tiene que pasar |
+| --- | --- |
+| Arranque directo con retención | S1 arranca, 13-14 retiene, S0 para, H1 por 23-24 |
+| Disparo del relé térmico | 95-96 conduce en reposo; al disparar abre y 97-98 enciende el piloto de falla |
+| Inversión de giro con doble enclavamiento | Pulsar S2 con KM1 cerrado no hace nada; tras S0, S2 invierte el sentido |
+| Inversión sin enclavamiento | Cerrar ambos contactores provoca corto entre fases; actúa la protección de su camino |
+| Estrella-triángulo | Arranca en estrella, KT1 vence y pasa a triángulo, sin puentes falsos |
+| Arranque secuencial | KM2 no arranca si KM1 no está en marcha |
+| Temporizado a la conexión y a la desconexión | Los contactos conmutan exactamente al vencer el tiempo |
+| Bobina con su propio NC en serie | Se detecta como circuito oscilante y la app no se cuelga |
+| Falta de fase en el motor | El motor no gira y el térmico dispara pasado el tiempo |
+| Bobina de 220 V entre dos fases | Advertencia de tensión incorrecta |
+| Borne sin conectar | Se marca, sin falsos contactos (pendiente: se ve en el lienzo, bloque 4) |
+
+Además, pruebas con circuitos aleatorios verifican reglas generales: una bobina sin camino cerrado
+nunca se energiza, y dos contactores con enclavamiento mecánico nunca están cerrados a la vez.
+
+## Interfaz y experiencia de uso
+
+Dos modos: **editar** y **simular**. Cada mejora responde a una queja relevada sobre CADe_SIMU.
+
+**Edición**
+
+- Lienzo con grilla, zoom y desplazamiento con mouse o con dos dedos en el celular.
+- Paleta de componentes por categoría, con buscador por nombre o borne ("KM", "95-96", "temporizador").
+- Cables que se enganchan al borne y se trazan ortogonales solos. Un punto marca cada empalme y los
+  bornes sueltos aparecen en rojo.
+- Nombres automáticos (KM1, KM2…). Los contactos de un mismo aparato se vinculan eligiendo su nombre
+  de una lista, sin tipearlo.
+- Referencias cruzadas: debajo de cada bobina se listan sus contactos y dónde están.
+- Panel de propiedades: tensión de bobina, tiempo del temporizador, cantidad de auxiliares, color de piloto.
+- Rotar, copiar, pegar y deshacer o rehacer sin límite práctico.
+
+**Simulación**
+
+- Conductores coloreados por fase según AEA 90364: L1 marrón, L2 negro, L3 rojo, N celeste, PE
+  verde-amarillo. El mando energizado se resalta.
+- Pulsadores que se accionan manteniendo el clic o el dedo apretado.
+- Motor animado con flecha de sentido de giro y rótulo de estrella o triángulo.
+- Temporizadores con anillo de progreso.
+- Panel de fallas: cada error se describe en castellano y, al tocarlo, el esquema hace zoom al lugar.
+- Botones para disparar un térmico, cortar una fase o rearmar protecciones.
+- Cámara lenta y paso a paso para ver la secuencia de conmutación.
+
+**Más adelante**: un modo *inspector docente* que marque malas prácticas (piloto en paralelo con
+A1-A2, mando sin fusible) y numeración automática de conductores.
+
+## Formato de archivo y guardado
+
+Los esquemas se guardan como JSON propio con número de versión (`version`, hoy 1). Si la app suma
+campos nuevos, una función de migración actualiza los archivos viejos al abrirlos. Los tipos están en
+`motor/src/esquema.rs`.
+
+El archivo contiene:
+
+- **Versión y datos** del esquema: título (más adelante autor y fecha).
+- **Componentes**: id, tipo, nombre (designación), hoja (por defecto, la 1), posición, rotación y parámetros.
+- **Cables**: borne de origen y borne de destino (más adelante, recorrido).
+
+No guarda el estado de simulación: cada simulación arranca en reposo.
+
+Formas de guardar:
+
+1. **Automático en el navegador**, con lista de esquemas recientes.
+2. **Descargar y abrir archivo** (extensión a definir).
+3. **Link para compartir** con el esquema comprimido adentro. Abre una copia y no necesita servidor.
+4. **Exportar** a PDF, SVG o PNG para entregar trabajos prácticos.
+5. **En la nube con cuentas de usuario**, solo si la interfaz se hace en Lovable con Supabase.
+
+## Hoja de ruta
+
+Nueve bloques en orden. Cada uno se sube a `main`, GitHub lo prueba y publica, y Rodrigo lo prueba en
+la página antes de pasar al siguiente. El motor va primero y completo, porque la interfaz depende de él.
+El estado actual de cada bloque está en `AGENTS.md` (sección Progreso).
+
+| Bloque | Entregable | Terminado cuando |
+| --- | --- | --- |
+| 0. Esqueleto | Proyecto Rust + app Vite, compilación a WebAssembly y pruebas automatizadas | La página llama al motor en Rust y muestra la respuesta |
+| 1. Motor: red y mando | Nodos, potenciales, fuentes, pulsadores, contactor, relé térmico, piloto | Pasa arranque directo y disparo del térmico |
+| 2. Motor: tiempo | Reloj propio, retardos, temporizadores, enclavamiento mecánico, detección de oscilación | Pasan inversión, secuencial, temporizados y bobina oscilante (solo mando) |
+| 3. Motor: potencia y fallas | Fases, motores de 3 y 6 bornes, sentido de giro, estrella/triángulo, cortos y protecciones | Pasan los circuitos de prueba |
+| 4. Lienzo | Grilla, zoom, colocar, mover y rotar componentes, cablear con enganche | Se dibuja un arranque directo completo a mano |
+| 5. Símbolos y propiedades | Set IEC de la etapa 1, panel de propiedades, nombres automáticos, referencias cruzadas | Todos los componentes de la etapa 1 en la paleta |
+| 6. Simulación visual | Modo simular, colores por fase, pulsadores, motor animado, panel de fallas, cámara lenta | Se simulan los circuitos de referencia desde la interfaz |
+| 7. Guardar y exportar | Guardado automático, archivo, link compartible, deshacer, PDF/SVG/PNG | Un esquema se guarda, se comparte y se reabre igual |
+| 8. Publicación | App en línea con link y prueba con circuitos reales de la cursada | Rodrigo y un compañero arman un TP completo sin ayuda |
+
+Al terminar el bloque 3 se decide si la interfaz (bloques 4 a 7) se hace en Lovable o con un agente
+sobre este repo. La etapa 2 de componentes empieza después del bloque 8.
+
+## Riesgos y decisiones abiertas
+
+**Riesgos**
+
+| Riesgo | Cómo se mitiga |
+| --- | --- |
+| El alcance crece y nunca se termina | Etapa 1 cerrada; todo lo nuevo va a la etapa 2 o 3 |
+| Integrar WebAssembly en Lovable da problemas | Si falla, la interfaz se hace con un agente sobre este repo |
+| Símbolos que no coinciden con lo que pide el profesor | Revisar el set de la etapa 1 contra apuntes de la cursada antes del bloque 5 |
+| Perder el hilo entre sesiones | `AGENTS.md` lleva el progreso y el paso actual; commits chicos |
+| Comportamiento "correcto" según el motor pero distinto a lo que se enseña | Validar los circuitos de prueba con Rodrigo antes de cerrar cada bloque |
+
+**Decisiones**
+
+- [ ] Interfaz en Lovable o con un agente sobre este repo (se decide después del bloque 3).
+- [x] Nombre de la app: Overá. Extensión de archivo a definir.
+- [x] Tensiones por defecto: 3×380/220 V 50 Hz y bobinas de 220 V.
+- [x] Mando y potencia en un mismo lienzo (como CADe_SIMU). El archivo guarda la hoja de cada
+      componente para sumar hojas separadas más adelante.
+- [x] Compilación y publicación con GitHub Actions + Pages (no hace falta instalar Rust en la PC).
+- [ ] Conseguir apuntes o esquemas de la cursada para validar símbolos y circuitos.

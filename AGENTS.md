@@ -1,0 +1,100 @@
+# Overá — instrucciones para agentes
+
+Este archivo lo leen los agentes de programación (Claude Code, OpenCode y otros). `CLAUDE.md`
+solo lo importa. Mantené acá el progreso y el paso actual: es lo que permite que cualquier agente
+retome donde quedó el anterior.
+
+## Qué es
+
+Simulador web de circuitos de mando y potencia (tipo CADe_SIMU), norma IRAM 2010 / IEC 60617.
+El dueño es Rodrigo, estudiante de la Tecnicatura Superior en Automatización y Robótica.
+Plan completo: [`docs/PLAN.md`](docs/PLAN.md). Página publicada: https://rodtree.github.io/Overa/
+
+- `motor/` — motor de simulación en Rust, compilado a WebAssembly. Toda la lógica eléctrica vive acá.
+- `app/` — interfaz en React + TypeScript (Vite). Solo dibuja y manda acciones; no decide nada eléctrico.
+- `app/src/ejemplos/` — esquemas JSON de ejemplo. Los usan la app **y** las pruebas del motor.
+- `.github/workflows/compilar-y-publicar.yml` — prueba, compila y publica en cada push a `main`.
+
+## Reglas de trabajo
+
+- **Un bloque por vez.** Rodrigo confirma cada bloque probándolo en la página publicada antes de
+  empezar el siguiente. No adelantes bloques.
+- **Todo se sube a `main`.** GitHub Actions corre formato, clippy y pruebas, compila a WebAssembly y
+  publica. Si el workflow falla, no se publica: mirá el paso en rojo.
+- **Commits chicos y frecuentes**, y actualizá **Progreso** abajo en cada paso: la sesión puede
+  cortarse por falta de tokens a mitad de un bloque.
+- **Al retomar después de un corte:** leé Progreso, decile a Rodrigo dónde quedó y preguntale si
+  seguir (salvo que ya haya dicho "proseguí").
+- **Idioma:** código, comentarios, mensajes de error, commits y respuestas en castellano rioplatense.
+  Los mensajes que ve el usuario (fallas, advertencias) se escriben en el motor, en castellano claro.
+- **Pruebas primero en el motor.** Todo comportamiento eléctrico nuevo lleva su prueba en
+  `motor/tests/`. Si cambia un ejemplo de `app/src/ejemplos/`, corré las pruebas: lo usan.
+- **Contrato motor ↔ interfaz:** los tipos de TypeScript se generan desde Rust con tsify. Si cambia un
+  tipo público del motor (`motor/src/simulacion.rs`, `esquema.rs`), adaptá la interfaz.
+- **Bornes según IEC 60947:** auxiliares x1-x2 NC y x3-x4 NA; temporizados x5-x6 NC y x7-x8 NA;
+  polos 1-2, 3-4, 5-6; relé térmico 95-96 NC y 97-98 NA. Ver `motor/src/bornes.rs`.
+
+## Comandos
+
+```bash
+cargo fmt --check                        # formato del motor
+cargo clippy --all-targets -- -D warnings
+cargo test                               # todas las pruebas del motor
+
+cd app
+npm ci                                   # primera vez en un clon nuevo
+npm run lint
+npm test
+npm run build                            # necesita app/src/motor-pkg (lo genera wasm-pack)
+```
+
+Compilar el motor a WebAssembly (lo hace GitHub; localmente necesita el target `wasm32-unknown-unknown`):
+
+```bash
+wasm-pack build motor --release --target web --out-dir ../app/src/motor-pkg --out-name motor
+```
+
+Si el entorno no puede descargar el target de WebAssembly (pasa en la nube de Claude), probá el motor
+con `cargo test` y la app con un `app/src/motor-pkg/` de reemplazo escrito a mano (`motor.js` +
+`motor.d.ts` con los mismos tipos). Borralo antes de hacer commit: está en `.gitignore`, pero no lo
+dejes por las dudas.
+
+## Progreso
+
+| Bloque | Estado |
+| --- | --- |
+| 0. Esqueleto | Hecho y confirmado por Rodrigo |
+| 1. Motor: red y mando | Hecho y confirmado por Rodrigo |
+| 2. Motor: tiempo | Hecho y confirmado por Rodrigo |
+| 3. Motor: potencia y fallas | Hecho y publicado; falta que Rodrigo lo pruebe |
+| 4. Lienzo | Pendiente |
+| 5. Símbolos y propiedades | Pendiente |
+| 6. Simulación visual | Pendiente |
+| 7. Guardar y exportar | Pendiente |
+| 8. Publicación | Pendiente |
+
+### Paso actual
+
+Bloque 3 publicado (motor, ejemplos de inversión y estrella-triángulo con potencia, panel de motores).
+Esperando confirmación de Rodrigo. Después: ayudarlo a configurar OpenCode + OmniRoute, y decidir si la
+interfaz (bloques 4–8) se hace en Lovable o con un agente sobre este repo.
+
+### Cómo quedó el motor (bloques 1–3)
+
+- Un aparato por designación (los símbolos con el mismo nombre comparten bornes). Nodos con
+  unión de conjuntos sobre cables y contactos cerrados. Potenciales como máscara de bits
+  L1=1, L2=2, L3=4, N=8, PE=16.
+- Reloj propio en ms con cola de eventos. Contactores cierran a 20 ms y abren a 15 ms.
+  Temporizadores con `parametros.retardoMs` (5000 por defecto). Enclavamiento mecánico con
+  `parametros.vincula` (dos contactores). Oscilación: más de 10 conmutaciones en 500 ms → falla.
+- Motores: 3 bornes (U1 V1 W1, estrella interna), 6 bornes (U1-U2, V1-V2, W1-W2), monofásico
+  (U1-U2). Trifásicos con fasores; un nodo flotante (centro de estrella) vale el promedio de los
+  extremos opuestos conocidos. Secuencia directa → horario, inversa → antihorario, desequilibrio →
+  falta de fase. 6 bornes: devanado ≈220 V → estrella, ≈380 V → triángulo.
+- Falta de fase: el relé térmico o guardamotor cuyos polos tocan los nodos del motor dispara a los
+  4 s (`RETARDO_FALTA_DE_FASE_MS`).
+- Cortocircuito: se prueba abrir cada fusible / termomagnética / guardamotor que conduce; dispara el
+  que elimina el corto dejando más bornes con tensión (el más cercano a la falla). Sin ninguno →
+  falla que detiene la simulación.
+- API para el navegador (`motor/src/lib.rs`): `new Simulacion(esquema)`, `accionar(accion)`,
+  `avanzar(ms)`, `msHastaProximoEvento()`, `estado()`.
