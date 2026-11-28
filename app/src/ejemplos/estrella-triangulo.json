@@ -1,11 +1,18 @@
 {
  "version": 1,
- "titulo": "Estrella-triángulo — circuito de mando",
+ "titulo": "Estrella-triángulo",
  "componentes": [
   {
    "id": "RED",
-   "tipo": "alimentacion_monofasica",
+   "tipo": "alimentacion_trifasica",
    "nombre": "RED",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "Q1",
+   "tipo": "interruptor_termomagnetico",
+   "nombre": "Q1",
    "x": 0,
    "y": 0
   },
@@ -94,6 +101,13 @@
    "nombre": "H2",
    "x": 0,
    "y": 0
+  },
+  {
+   "id": "M1",
+   "tipo": "motor_trifasico6_bornes",
+   "nombre": "M1",
+   "x": 0,
+   "y": 0
   }
  ],
  "cables": [
@@ -101,7 +115,7 @@
    "id": "w1",
    "desde": {
     "componente": "RED",
-    "borne": "L"
+    "borne": "L1"
    },
    "hasta": {
     "componente": "F2",
@@ -359,6 +373,259 @@
    "hasta": {
     "componente": "RED",
     "borne": "N"
+   }
+  },
+  {
+   "id": "p1",
+   "desde": {
+    "componente": "RED",
+    "borne": "L1"
+   },
+   "hasta": {
+    "componente": "Q1",
+    "borne": "1"
+   }
+  },
+  {
+   "id": "p2",
+   "desde": {
+    "componente": "RED",
+    "borne": "L2"
+   },
+   "hasta": {
+    "componente": "Q1",
+    "borne": "3"
+   }
+  },
+  {
+   "id": "p3",
+   "desde": {
+    "componente": "RED",
+    "borne": "L3"
+   },
+   "hasta": {
+    "componente": "Q1",
+    "borne": "5"
+   }
+  },
+  {
+   "id": "p4",
+   "desde": {
+    "componente": "Q1",
+    "borne": "2"
+   },
+   "hasta": {
+    "componente": "KM1",
+    "borne": "1"
+   }
+  },
+  {
+   "id": "p5",
+   "desde": {
+    "componente": "Q1",
+    "borne": "4"
+   },
+   "hasta": {
+    "componente": "KM1",
+    "borne": "3"
+   }
+  },
+  {
+   "id": "p6",
+   "desde": {
+    "componente": "Q1",
+    "borne": "6"
+   },
+   "hasta": {
+    "componente": "KM1",
+    "borne": "5"
+   }
+  },
+  {
+   "id": "p7",
+   "desde": {
+    "componente": "KM1",
+    "borne": "2"
+   },
+   "hasta": {
+    "componente": "F1",
+    "borne": "1"
+   }
+  },
+  {
+   "id": "p8",
+   "desde": {
+    "componente": "KM1",
+    "borne": "4"
+   },
+   "hasta": {
+    "componente": "F1",
+    "borne": "3"
+   }
+  },
+  {
+   "id": "p9",
+   "desde": {
+    "componente": "KM1",
+    "borne": "6"
+   },
+   "hasta": {
+    "componente": "F1",
+    "borne": "5"
+   }
+  },
+  {
+   "id": "p10",
+   "desde": {
+    "componente": "F1",
+    "borne": "2"
+   },
+   "hasta": {
+    "componente": "M1",
+    "borne": "U1"
+   }
+  },
+  {
+   "id": "p11",
+   "desde": {
+    "componente": "F1",
+    "borne": "4"
+   },
+   "hasta": {
+    "componente": "M1",
+    "borne": "V1"
+   }
+  },
+  {
+   "id": "p12",
+   "desde": {
+    "componente": "F1",
+    "borne": "6"
+   },
+   "hasta": {
+    "componente": "M1",
+    "borne": "W1"
+   }
+  },
+  {
+   "id": "p13",
+   "desde": {
+    "componente": "M1",
+    "borne": "U2"
+   },
+   "hasta": {
+    "componente": "KM2",
+    "borne": "1"
+   }
+  },
+  {
+   "id": "p14",
+   "desde": {
+    "componente": "M1",
+    "borne": "V2"
+   },
+   "hasta": {
+    "componente": "KM2",
+    "borne": "3"
+   }
+  },
+  {
+   "id": "p15",
+   "desde": {
+    "componente": "M1",
+    "borne": "W2"
+   },
+   "hasta": {
+    "componente": "KM2",
+    "borne": "5"
+   }
+  },
+  {
+   "id": "p16",
+   "desde": {
+    "componente": "KM2",
+    "borne": "2"
+   },
+   "hasta": {
+    "componente": "KM2",
+    "borne": "4"
+   }
+  },
+  {
+   "id": "p17",
+   "desde": {
+    "componente": "KM2",
+    "borne": "4"
+   },
+   "hasta": {
+    "componente": "KM2",
+    "borne": "6"
+   }
+  },
+  {
+   "id": "p18",
+   "desde": {
+    "componente": "F1",
+    "borne": "2"
+   },
+   "hasta": {
+    "componente": "KM3",
+    "borne": "1"
+   }
+  },
+  {
+   "id": "p19",
+   "desde": {
+    "componente": "KM3",
+    "borne": "2"
+   },
+   "hasta": {
+    "componente": "M1",
+    "borne": "W2"
+   }
+  },
+  {
+   "id": "p20",
+   "desde": {
+    "componente": "F1",
+    "borne": "4"
+   },
+   "hasta": {
+    "componente": "KM3",
+    "borne": "3"
+   }
+  },
+  {
+   "id": "p21",
+   "desde": {
+    "componente": "KM3",
+    "borne": "4"
+   },
+   "hasta": {
+    "componente": "M1",
+    "borne": "U2"
+   }
+  },
+  {
+   "id": "p22",
+   "desde": {
+    "componente": "F1",
+    "borne": "6"
+   },
+   "hasta": {
+    "componente": "KM3",
+    "borne": "5"
+   }
+  },
+  {
+   "id": "p23",
+   "desde": {
+    "componente": "KM3",
+    "borne": "6"
+   },
+   "hasta": {
+    "componente": "M1",
+    "borne": "V2"
    }
   }
  ]
