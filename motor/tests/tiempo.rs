@@ -523,3 +523,17 @@ mod aleatorio {
         }
     }
 }
+
+#[test]
+fn el_ejemplo_de_estrella_triangulo_de_la_app_funciona() {
+    let esquema: Esquema = serde_json::from_str(include_str!(
+        "../../app/src/ejemplos/estrella-triangulo.json"
+    ))
+    .unwrap();
+    let mut s = Simulador::nuevo(&esquema).unwrap();
+    pulsar(&mut s, "S1");
+    assert!(activo(&s, "KM2") && !energizado(&s, "H1"));
+    s.avanzar(4200);
+    assert!(activo(&s, "KM3") && !activo(&s, "KM2"));
+    assert!(energizado(&s, "H1"), "H1 indica marcha en triángulo");
+}

@@ -1,0 +1,365 @@
+{
+ "version": 1,
+ "titulo": "Estrella-triángulo — circuito de mando",
+ "componentes": [
+  {
+   "id": "RED",
+   "tipo": "alimentacion_monofasica",
+   "nombre": "RED",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "F2",
+   "tipo": "fusible",
+   "nombre": "F2",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "F1",
+   "tipo": "rele_termico",
+   "nombre": "F1",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "S0",
+   "tipo": "pulsador_nc",
+   "nombre": "S0",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "S1",
+   "tipo": "pulsador_na",
+   "nombre": "S1",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "KM1",
+   "tipo": "contactor",
+   "nombre": "KM1",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "KM2",
+   "tipo": "contactor",
+   "nombre": "KM2",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "KM3",
+   "tipo": "contactor",
+   "nombre": "KM3",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "KT1",
+   "tipo": "temporizador_conexion",
+   "nombre": "KT1",
+   "x": 0,
+   "y": 0,
+   "parametros": {
+    "retardoMs": 4000
+   }
+  },
+  {
+   "id": "EM1",
+   "tipo": "enclavamiento_mecanico",
+   "nombre": "EM1",
+   "x": 0,
+   "y": 0,
+   "parametros": {
+    "vincula": [
+     "KM2",
+     "KM3"
+    ]
+   }
+  },
+  {
+   "id": "H1",
+   "tipo": "luz_piloto",
+   "nombre": "H1",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "H2",
+   "tipo": "luz_piloto",
+   "nombre": "H2",
+   "x": 0,
+   "y": 0
+  }
+ ],
+ "cables": [
+  {
+   "id": "w1",
+   "desde": {
+    "componente": "RED",
+    "borne": "L"
+   },
+   "hasta": {
+    "componente": "F2",
+    "borne": "1"
+   }
+  },
+  {
+   "id": "w2",
+   "desde": {
+    "componente": "F2",
+    "borne": "2"
+   },
+   "hasta": {
+    "componente": "F1",
+    "borne": "95"
+   }
+  },
+  {
+   "id": "w3",
+   "desde": {
+    "componente": "F1",
+    "borne": "96"
+   },
+   "hasta": {
+    "componente": "S0",
+    "borne": "11"
+   }
+  },
+  {
+   "id": "w4",
+   "desde": {
+    "componente": "S0",
+    "borne": "12"
+   },
+   "hasta": {
+    "componente": "S1",
+    "borne": "13"
+   }
+  },
+  {
+   "id": "w5",
+   "desde": {
+    "componente": "S0",
+    "borne": "12"
+   },
+   "hasta": {
+    "componente": "KM1",
+    "borne": "13"
+   }
+  },
+  {
+   "id": "w6",
+   "desde": {
+    "componente": "S1",
+    "borne": "14"
+   },
+   "hasta": {
+    "componente": "KM1",
+    "borne": "14"
+   }
+  },
+  {
+   "id": "w7",
+   "desde": {
+    "componente": "KM1",
+    "borne": "14"
+   },
+   "hasta": {
+    "componente": "KM1",
+    "borne": "A1"
+   }
+  },
+  {
+   "id": "w8",
+   "desde": {
+    "componente": "KM1",
+    "borne": "A2"
+   },
+   "hasta": {
+    "componente": "RED",
+    "borne": "N"
+   }
+  },
+  {
+   "id": "w9",
+   "desde": {
+    "componente": "KM1",
+    "borne": "14"
+   },
+   "hasta": {
+    "componente": "KT1",
+    "borne": "A1"
+   }
+  },
+  {
+   "id": "w10",
+   "desde": {
+    "componente": "KT1",
+    "borne": "A2"
+   },
+   "hasta": {
+    "componente": "RED",
+    "borne": "N"
+   }
+  },
+  {
+   "id": "w11",
+   "desde": {
+    "componente": "KM1",
+    "borne": "14"
+   },
+   "hasta": {
+    "componente": "KT1",
+    "borne": "55"
+   }
+  },
+  {
+   "id": "w12",
+   "desde": {
+    "componente": "KT1",
+    "borne": "56"
+   },
+   "hasta": {
+    "componente": "KM3",
+    "borne": "21"
+   }
+  },
+  {
+   "id": "w13",
+   "desde": {
+    "componente": "KM3",
+    "borne": "22"
+   },
+   "hasta": {
+    "componente": "KM2",
+    "borne": "A1"
+   }
+  },
+  {
+   "id": "w14",
+   "desde": {
+    "componente": "KM2",
+    "borne": "A2"
+   },
+   "hasta": {
+    "componente": "RED",
+    "borne": "N"
+   }
+  },
+  {
+   "id": "w15",
+   "desde": {
+    "componente": "KM1",
+    "borne": "14"
+   },
+   "hasta": {
+    "componente": "KT1",
+    "borne": "67"
+   }
+  },
+  {
+   "id": "w16",
+   "desde": {
+    "componente": "KT1",
+    "borne": "68"
+   },
+   "hasta": {
+    "componente": "KM2",
+    "borne": "31"
+   }
+  },
+  {
+   "id": "w17",
+   "desde": {
+    "componente": "KM2",
+    "borne": "32"
+   },
+   "hasta": {
+    "componente": "KM3",
+    "borne": "A1"
+   }
+  },
+  {
+   "id": "w18",
+   "desde": {
+    "componente": "KM3",
+    "borne": "A2"
+   },
+   "hasta": {
+    "componente": "RED",
+    "borne": "N"
+   }
+  },
+  {
+   "id": "w19",
+   "desde": {
+    "componente": "KM1",
+    "borne": "14"
+   },
+   "hasta": {
+    "componente": "KM3",
+    "borne": "43"
+   }
+  },
+  {
+   "id": "w20",
+   "desde": {
+    "componente": "KM3",
+    "borne": "44"
+   },
+   "hasta": {
+    "componente": "H1",
+    "borne": "X1"
+   }
+  },
+  {
+   "id": "w21",
+   "desde": {
+    "componente": "H1",
+    "borne": "X2"
+   },
+   "hasta": {
+    "componente": "RED",
+    "borne": "N"
+   }
+  },
+  {
+   "id": "w22",
+   "desde": {
+    "componente": "F2",
+    "borne": "2"
+   },
+   "hasta": {
+    "componente": "F1",
+    "borne": "97"
+   }
+  },
+  {
+   "id": "w23",
+   "desde": {
+    "componente": "F1",
+    "borne": "98"
+   },
+   "hasta": {
+    "componente": "H2",
+    "borne": "X1"
+   }
+  },
+  {
+   "id": "w24",
+   "desde": {
+    "componente": "H2",
+    "borne": "X2"
+   },
+   "hasta": {
+    "componente": "RED",
+    "borne": "N"
+   }
+  }
+ ]
+}

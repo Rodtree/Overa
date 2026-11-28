@@ -61,6 +61,21 @@ impl Simulacion {
         Ok(self.interno.estado().into_ts()?)
     }
 
+    /// Avanza el tiempo de simulación `ms` milisegundos y devuelve el estado.
+    pub fn avanzar(&mut self, ms: u32) -> Result<Ts<EstadoSimulacion>, JsError> {
+        self.interno.avanzar(u64::from(ms));
+        Ok(self.interno.estado().into_ts()?)
+    }
+
+    /// Milisegundos hasta el próximo cambio agendado (para el modo paso a paso),
+    /// o `undefined` si no hay ninguno.
+    #[wasm_bindgen(js_name = msHastaProximoEvento)]
+    pub fn ms_hasta_proximo_evento(&self) -> Option<u32> {
+        self.interno
+            .proximo_evento()
+            .map(|t| u32::try_from(t.saturating_sub(self.interno.tiempo_ms())).unwrap_or(u32::MAX))
+    }
+
     /// Estado actual de la simulación.
     pub fn estado(&self) -> Result<Ts<EstadoSimulacion>, JsError> {
         Ok(self.interno.estado().into_ts()?)
