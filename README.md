@@ -97,6 +97,14 @@ npm run dev                                 # abre la app en http://localhost:51
 
 ## Preguntas frecuentes
 
+### ¿Cómo funciona el editor?
+- **Agregar componentes**: Seleccioná un componente de la paleta y se colocará automáticamente en el lienzo. Si el espacio está ocupado, se moverá a la derecha.
+- **Cableado**: Tocá un borne para iniciar un cable y otro para finalizarlo. Si tocás el fondo, creás un quiebre para guiar el cable. Cruces sin punto de unión no se conectan.
+- **Designaciones**: Todos los símbolos con el mismo nombre son parte del mismo aparato. Al cambiar el nombre de uno, el resto se renumera automáticamente.
+- **Atajos**: <kbd>R</kbd> para rotar, <kbd>Supr</kbd> o <kbd>Backspace</kbd> para borrar, <kbd>Esc</kbd> para cancelar o deseleccionar, y <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd> para deshacer y rehacer.
+- **Borrador automático**: El editor guarda el esquema en el navegador (`localStorage`) automáticamente; si cerrás la pestaña, el dibujo no se pierde.
+- **Simulación**: Tocá el botón "▶ Simular" para pasar al modo simulación y verificar el funcionamiento de tu esquema.
+
 ### ¿Qué ejemplos hay en la página?
 Tres circuitos para probar lo que simula el motor:
 - **Arranque directo**: S1 arranca, 13-14 retiene, S0 para y se puede disparar el térmico.
