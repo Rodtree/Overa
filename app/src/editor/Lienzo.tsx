@@ -11,6 +11,7 @@ import {
   moverQuiebre,
   posicionBorne,
   posicionesBornes,
+  referencias,
   ruta,
   vertices,
 } from './estado'
@@ -373,6 +374,8 @@ export function Lienzo(p: Props) {
             girar({ x: k.x + k.w, y: k.y + k.h }, c.rotacion ?? 0),
           ]
           const izq = c.x + Math.min(...esquinas.map((q) => q.x)) * G
+          const abajo = c.y + Math.max(...esquinas.map((q) => q.y)) * G
+          const refs = referencias(esquema, c.id)
           const medio = c.y + ((esquinas[0].y + esquinas[1].y) / 2) * G
           const centro = {
             x: bornes.reduce((s, b) => s + b.p.x, 0) / bornes.length,
@@ -416,6 +419,15 @@ export function Lienzo(p: Props) {
               <text x={izq - 4} y={medio + 4} textAnchor="end" className="designacion" onPointerDown={(e) => tomar(e, c.id, c.x, c.y)}>
                 {c.nombre}
               </text>
+              {refs.length > 0 && (
+                <text x={centro.x + 6} y={abajo + 16} className="referencia">
+                  {refs.map((r, i) => (
+                    <tspan key={r} x={centro.x + 6} dy={i ? 12 : 0}>
+                      {r}
+                    </tspan>
+                  ))}
+                </text>
+              )}
               {bornes.map(({ borne, p: q }) => {
                 const conectado = unidos.has(`${c.id}:${borne}`)
                 const vertical = Math.abs(centro.y - q.y) > 1

@@ -77,6 +77,31 @@ const esPrincipal = (id?: string) => {
   return !!d && !d.enlaza && SIMBOLOS.some((o) => o.tipo === d.tipo && o.enlaza)
 }
 
+/**
+ * Referencias cruzadas de una bobina: los contactos de su aparato dibujados en otros símbolos,
+ * en renglones (polos, NA y NC). Vacío si no es una bobina o si no tiene contactos dibujados.
+ */
+export function referencias(esq: Esquema, id: string): string[] {
+  const c = esq.componentes.find((x) => x.id === id)
+  const def = simbolo(c?.simbolo)
+  if (!c || !def || (def.forma !== 'bobina' && def.forma !== 'bobina_temporizada')) return []
+  const polos: string[] = []
+  const na: string[] = []
+  const nc: string[] = []
+  for (const o of esq.componentes) {
+    if (o.id === c.id || o.nombre !== c.nombre) continue
+    const b = o.bornes ?? []
+    for (let i = 0; i + 1 < b.length; i += 2) {
+      const par = `${b[i]}-${b[i + 1]}`
+      if (b[i].length === 1) polos.push(par)
+      else if ('37'.includes(b[i][1])) na.push(par)
+      else nc.push(par)
+    }
+  }
+  const orden = (xs: string[]) => [...new Set(xs)].sort((a, b) => parseInt(a) - parseInt(b)).join(' · ')
+  return [polos.length ? orden(polos) : '', na.length ? `NA ${orden(na)}` : '', nc.length ? `NC ${orden(nc)}` : ''].filter(Boolean)
+}
+
 /** Agrega un símbolo en (x, y) y devuelve el esquema nuevo y el id del componente. */
 export function agregar(esq: Esquema, simboloId: string, x: number, y: number): [Esquema, string] {
   const def = simbolo(simboloId)

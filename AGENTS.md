@@ -99,6 +99,8 @@ Componentes nuevos (presostato, termostato, otros temporizadores) quedan para la
 - (2) Hecho: termomagnética y guardamotor con disparadores magnético (I>) y térmico; el guardamotor suma el
   mando manual y sus contactos 13-14 / 21-22 en la paleta. `parametros.color` de la luz piloto (rojo, verde,
   amarillo, azul, blanco; código IEC RD/GN/YE/BU/WH en `COLORES` de `simbolos.ts`). El motor lo ignora.
+- (3) Hecho: referencias cruzadas debajo de cada bobina (`referencias()` en `estado.ts`, con prueba): polos,
+  NA y NC del mismo aparato dibujados en otros símbolos.
 Cómo quedó el editor (bloque 4):
 - `Componente.simbolo` (id del catálogo) y `Componente.bornes` (bornes que muestra). El motor los ignora.
 - `app/src/editor/`: `simbolos.ts` (catálogo y geometría en cuadros de 20 px), `estado.ts` (funciones puras:
