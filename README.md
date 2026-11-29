@@ -98,33 +98,31 @@ npm run dev                                 # abre la app en http://localhost:51
 ## Preguntas frecuentes
 
 ### ¿Qué ejemplos hay en la página?
-Tres circuitos de ejemplo que te dejan probar todas las funcionalidades del motor:
-- **Arranque directo**: pulsar S1 para arrancar, retención por 13-14, parada con S0, disparo del térmico.
-- **Inversión de giro**: doble enclavamiento; para cambiar de sentido hay que parar. Podés quemar un fusible y ver cómo el motor entra en falta de fase y a los 4 s dispara el relé térmico.
-- **Estrella-triángulo**: arranca en estrella y a los 4 s pasa a triángulo. En la cámara lenta podés ver la transición.
+Tres circuitos para probar lo que simula el motor:
+- **Arranque directo**: S1 arranca, 13-14 retiene, S0 para y se puede disparar el térmico.
+- **Inversión de giro**: doble enclavamiento; para cambiar de sentido hay que parar con S0. Si quemás un solo fusible (F3, F4 o F5), el motor queda en falta de fase y a los 4 s dispara el relé térmico.
+- **Estrella-triángulo**: arranca en estrella y a los 4 s pasa a triángulo.
+
+Cada ejemplo trae debajo una ayuda con qué probar.
 
 ### ¿Para qué sirven la cámara lenta y el paso a paso?
-La simulación corre en tiempo real, pero podés hacerla más lenta:
-- **Cámara lenta**: aceleras o reducís el tiempo, desde muy lenta hasta normal. En la "muy lenta ×0,01" se ven todos los retardos de conmutación y las transiciones.
-- **Paso a paso**: con la velocidad en pausa podés avanzar solo un cambio a la vez con el botón "Siguiente cambio ▸". Úsalo para entender la secuencia exacta de enclavamientos y temporizadores.
+La simulación corre en tiempo real, y la podés frenar para ver detalles:
+- **Cámara lenta** (×0,1 y ×0,01): en la más lenta se ven los retardos de cada contactor (cierra a los 20 ms y abre a los 15 ms), por ejemplo cuando KM2 suelta antes de que cierre KM3 en el estrella-triángulo.
+- **Paso a paso**: en Pausa aparece el botón "Siguiente cambio ▸", que avanza justo hasta el próximo cambio. Sirve para seguir la secuencia exacta de enclavamientos y temporizadores.
 
-### ¿Qué pasa cuando se dispara una protección?
-Las protecciones (fusibles, termomagnéticas, guardamotores, relé térmico) se disparan solas si detectan una falla:
-- **Cortocircuito**: se dispara la protección que está en el camino del corto. El motor queda en falta de fase y a los 4 s dispara el térmico que lo protege.
-- **Falta de fase**: cuando falta una fase, el motor no gira y el térmico que lo protege dispara a los 4 s.
-- **Sobrecarga**: podés disparar el térmico manualmente para simular una sobrecarga. Cuando está disparado, el contacto 95-96 se abre y el 97-98 se cierra, encendiendo la luz piloto de falla.
+### ¿Cómo se accionan los pulsadores?
+- **Pulsadores NA y NC**: hay que **mantenerlos apretados**, como en el tablero real. Al soltar vuelven a reposo.
+- **Selectores y seta de emergencia**: se accionan con un clic y quedan en esa posición hasta el siguiente clic.
 
-### ¿Cómo se rearma una protección?
-Las protecciones disparadas se rearman a mano con un botón:
-- **Fusible**: aparece el botón "Reponer" (está quemado, no se arregla con un rearmado).
-- **Resto de protecciones**: aparece el botón "Rearmar" (el térmico, la termomagnética, el guardamotor). Cuando está disparado, 95-96 está abierto y 97-98 cerrado (encendiendo la luz de falla). Al rearmar, vuelve al estado normal.
+### ¿Qué pasa cuando dispara una protección?
+- **Cortocircuito**: dispara sola la protección más cercana a la falla (fusible, termomagnética o guardamotor) y aparece un aviso. Lo que está aguas abajo queda sin tensión.
+- **Falta de fase**: el motor no gira y zumba; a los 4 s dispara el relé térmico o el guardamotor que lo protege.
+- **Sobrecarga**: se simula con el botón "Disparar" del relé térmico. Su contacto 95-96 abre (corta el mando) y el 97-98 cierra (enciende el piloto de falla).
 
-### ¿Cómo probar los ejemplos?
-Cada ejemplo ya viene con una ayuda explicando qué hacer:
-- Abrí el circuito desde el menú desplegable.
-- **Mantén apretado** los pulsadores (NA/NC/selector/emergencia) para ver el efecto en tiempo real.
-- **Dispará** una protección con el botón "Disparar" para ver qué pasa, y **rearma** después con "Rearmar".
-- **Usá la cámara lenta** en ejemplos como estrella-triángulo para ver claramente la transición de estrella a triángulo.
+### ¿Cómo se rearma?
+- **Fusible**: botón "Reponer".
+- **Relé térmico, termomagnética y guardamotor**: botón "Rearmar".
+- Si la falla sigue presente (por ejemplo, el cortocircuito), la protección vuelve a disparar en el acto.
 
 ## Autor
 
