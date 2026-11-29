@@ -19,7 +19,10 @@ Plan completo: [`docs/PLAN.md`](docs/PLAN.md). Página publicada: https://rodtre
 
 - **Un bloque por vez.** Rodrigo confirma cada bloque probándolo en la página publicada antes de
   empezar el siguiente. No adelantes bloques.
-- **Todo se sube a `main`.** GitHub Actions corre formato, clippy y pruebas, compila a WebAssembly y
+- **OpenCode (y cualquier agente con modelos gratuitos) trabaja en una rama `opencode/<tarea>`**, nunca
+  en `main`. Claude la revisa, corrige lo que haga falta y la une a `main`. Verificá cada dato contra el
+  código antes de escribirlo: no inventes funciones ni comportamientos.
+- **Claude sube a `main`.** GitHub Actions corre formato, clippy y pruebas, compila a WebAssembly y
   publica. Si el workflow falla, no se publica: mirá el paso en rojo.
 - **Commits chicos y frecuentes**, y actualizá **Progreso** abajo en cada paso: la sesión puede
   cortarse por falta de tokens a mitad de un bloque.
