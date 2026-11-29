@@ -1,4 +1,4 @@
-import { useState, type InputHTMLAttributes } from 'react'
+import { useEffect, useRef, useState, type InputHTMLAttributes } from 'react'
 import type { Esquema } from '../motor-pkg/motor.js'
 import { cambiarParametros, contactores, enderezar, esNumerable, renombrar, renumerar } from './estado'
 import type { Seleccion } from './Lienzo'
@@ -7,15 +7,31 @@ import { simbolo } from './simbolos'
 interface Props {
   esquema: Esquema
   seleccion: Seleccion
-  cambiar: (e: Esquema) => void
+  /** Aplica un cambio sobre el esquema más reciente (así un cambio tardío no pisa otro). */
+  cambiar: (f: (e: Esquema) => Esquema) => void
   rotar: () => void
   borrar: () => void
 }
 
-/** Campo de texto que se aplica al salir o con Enter (así un nombre a medio escribir no rompe nada). */
+/**
+ * Campo de texto que se aplica al salir, con Enter o al elegir otro componente
+ * (así un nombre a medio escribir no rompe nada, y tampoco se pierde).
+ */
 function Campo({ valor, aplicar, ...resto }: { valor: string; aplicar: (v: string) => void } & InputHTMLAttributes<HTMLInputElement>) {
   const [texto, setTexto] = useState(valor)
   const [previo, setPrevio] = useState(valor)
+  const ultimo = useRef({ texto, valor, aplicar })
+  useEffect(() => {
+    ultimo.current = { texto, valor, aplicar }
+  })
+  // Si el campo desaparece (se eligió otro componente) con un cambio sin aplicar, se aplica.
+  useEffect(
+    () => () => {
+      const u = ultimo.current
+      if (u.texto !== u.valor) u.aplicar(u.texto)
+    },
+    [],
+  )
   if (valor !== previo) {
     setPrevio(valor)
     setTexto(valor)
@@ -62,7 +78,7 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar }: Prop
           <small className="sub">Doble clic sobre el cable para sacar una derivación.</small>
         )}
         <div className="fila chica">
-          {!!w.puntos?.length && <button onClick={() => cambiar(enderezar(esquema, w.id))}>Enderezar</button>}
+          {!!w.puntos?.length && <button onClick={() => cambiar((e) => enderezar(e, w.id))}>Enderezar</button>}
           <button onClick={borrar}>Borrar cable</button>
         </div>
       </aside>
@@ -91,7 +107,7 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar }: Prop
       <h3>{def.rotulo}</h3>
       <label>
         Designación
-        <Campo valor={c.nombre} aplicar={(v) => cambiar(renombrar(esquema, c.id, v))} autoCapitalize="characters" />
+        <Campo key={`nombre-${c.id}`} valor={c.nombre} aplicar={(v) => cambiar((e) => renombrar(e, c.id, v))} autoCapitalize="characters" />
       </label>
       {def.enlaza && <small className="sub">Los símbolos con la misma designación son el mismo aparato.</small>}
 
@@ -99,8 +115,9 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar }: Prop
         <label>
           Número de contacto
           <Campo
+            key={`numero-${c.id}`}
             valor={(c.bornes?.[0] ?? '')[0] ?? ''}
-            aplicar={(v) => cambiar(renumerar(esquema, c.id, Number(v)))}
+            aplicar={(v) => cambiar((e) => renumerar(e, c.id, Number(v)))}
             inputMode="numeric"
             maxLength={1}
           />
@@ -115,10 +132,12 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar }: Prop
         <label>
           Tiempo (segundos)
           <Campo
+            key={`tiempo-${c.id}`}
             valor={String((c.parametros?.retardoMs ?? 5000) / 1000)}
             aplicar={(v) => {
               const s = Number(v.replace(',', '.'))
-              if (Number.isFinite(s) && s >= 0) cambiar(cambiarParametros(esquema, c.id, { ...c.parametros, retardoMs: Math.round(s * 1000) }))
+              if (Number.isFinite(s) && s >= 0)
+                cambiar((e) => cambiarParametros(e, c.id, { ...c.parametros, retardoMs: Math.round(s * 1000) }))
             }}
             inputMode="decimal"
           />
@@ -134,7 +153,7 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar }: Prop
               onChange={(e) => {
                 const nueva = [vincula[0] ?? '', vincula[1] ?? '']
                 nueva[i] = e.target.value
-                cambiar(cambiarParametros(esquema, c.id, { ...c.parametros, vincula: nueva }))
+                cambiar((e) => cambiarParametros(e, c.id, { ...c.parametros, vincula: nueva }))
               }}
             >
               <option value="">—</option>

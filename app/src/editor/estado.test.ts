@@ -49,6 +49,11 @@ describe('nombres automáticos', () => {
     expect(e.componentes.map((c) => c.nombre)).toEqual(['KM1', 'KM2', 'KM2', 'KM2'])
   })
 
+  it('una bobina toma el nombre del contactor que todavía no tiene bobina', () => {
+    const e = armar('contactor_polos', 'contactor_na', 'contactor_bobina', 'contactor_bobina')
+    expect(e.componentes.map((c) => c.nombre)).toEqual(['KM1', 'KM1', 'KM1', 'KM2'])
+  })
+
   it('numera los contactos auxiliares según IEC 60947', () => {
     const e = armar('contactor_bobina', 'contactor_na', 'contactor_nc', 'contactor_na')
     expect(e.componentes.map((c) => c.bornes)).toEqual([['A1', 'A2'], ['13', '14'], ['21', '22'], ['33', '34']])

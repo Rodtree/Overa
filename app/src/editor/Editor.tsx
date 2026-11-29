@@ -51,6 +51,14 @@ export function Editor() {
     )
   }, [])
 
+  /** Cambio sobre el esquema más reciente, con deshacer. Lo usa el panel de propiedades. */
+  const actualizar = useCallback((f: (e: Esquema) => Esquema) => {
+    setHistoria((h) => {
+      const e = f(h.presente)
+      return e === h.presente ? h : { pasado: [...h.pasado, h.presente].slice(-MAX_HISTORIA), presente: e, futuro: [] }
+    })
+  }, [])
+
   const deshacer = useCallback(() => {
     setHistoria((h) =>
       h.pasado.length ? { pasado: h.pasado.slice(0, -1), presente: h.pasado[h.pasado.length - 1], futuro: [h.presente, ...h.futuro] } : h,
@@ -239,7 +247,7 @@ export function Editor() {
           <Propiedades
             esquema={esquema}
             seleccion={seleccion}
-            cambiar={(e) => cambiar(e)}
+            cambiar={actualizar}
             rotar={rotarSeleccion}
             borrar={borrarSeleccion}
           />

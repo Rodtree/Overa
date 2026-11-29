@@ -80,7 +80,18 @@ export function agregar(esq: Esquema, simboloId: string, x: number, y: number): 
     'c',
   )
   // Un contacto o los polos toman la designación del último aparato de ese tipo.
-  const ultimo = def.enlaza ? esq.componentes.findLast((c) => c.tipo === def.tipo) : undefined
+  // Una bobina toma el nombre del último aparato de su tipo que todavía no tiene bobina (por ejemplo, si se
+  // dibujaron primero los polos de KM1).
+  const esBobina = (id?: string) => {
+    const f = simbolo(id)?.forma
+    return f === 'bobina' || f === 'bobina_temporizada'
+  }
+  const sinBobina = esBobina(def.id)
+    ? esq.componentes.findLast(
+        (c) => c.tipo === def.tipo && !esq.componentes.some((o) => o.nombre === c.nombre && esBobina(o.simbolo)),
+      )
+    : undefined
+  const ultimo = def.enlaza ? esq.componentes.findLast((c) => c.tipo === def.tipo) : sinBobina
   const nombre = ultimo?.nombre ?? proximoNombre(esq, def.prefijo)
   const comp: Componente = {
     id,
