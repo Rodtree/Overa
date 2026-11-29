@@ -41,6 +41,17 @@ export default function App() {
   const [pestana, setPestana] = useState<Pestana>(pestanaInicial)
   const [ejemplo, setEjemplo] = useState(EJEMPLOS[0])
 
+  const abrirEnEditor = () => {
+    try {
+      const borrador = localStorage.getItem('overa.borrador')
+      if (borrador && !confirm('Ya hay un esquema guardado en el editor. ¿Sobreescribirlo con este ejemplo?')) return
+      localStorage.setItem('overa.borrador', JSON.stringify(ejemplo.esquema))
+      elegir('editor')
+    } catch (e) {
+      alert('No se pudo guardar el ejemplo: ' + e)
+    }
+  }
+
   const elegir = (p: Pestana) => {
     setPestana(p)
     try {
@@ -79,6 +90,7 @@ export default function App() {
                 </option>
               ))}
             </select>
+            <button onClick={abrirEnEditor}>Abrir en el editor</button>
           </div>
           <PanelSimulacion key={ejemplo.id} esquema={ejemplo.esquema} ayuda={ejemplo.ayuda} />
         </>
