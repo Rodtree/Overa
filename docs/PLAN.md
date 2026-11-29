@@ -230,8 +230,20 @@ El estado actual de cada bloque está en `AGENTS.md` (sección Progreso).
 | 7. Guardar y exportar | Guardado automático, archivo, link compartible, deshacer, PDF/SVG/PNG | Un esquema se guarda, se comparte y se reabre igual |
 | 8. Publicación | App en línea con link y prueba con circuitos reales de la cursada | Rodrigo y un compañero arman un TP completo sin ayuda |
 
-Al terminar el bloque 3 se decide si la interfaz (bloques 4 a 7) se hace en Lovable o con un agente
-sobre este repo. La etapa 2 de componentes empieza después del bloque 8.
+La interfaz (bloques 4 a 8) la hace Claude sobre este repo; OpenCode toma tareas acotadas en ramas
+`opencode/*`. La etapa 2 de componentes empieza después del bloque 8.
+
+### Pendientes anotados
+
+Ideas que surgieron probando y que tienen un lugar en la hoja de ruta, para que no se pierdan:
+
+| Pendiente | Cuándo |
+| --- | --- |
+| Alimentación de continua 24 Vcc (+ y −) y tensión nominal elegible por bobina (220 Vca / 24 Vcc) | Bloque 5 |
+| Abrir los ejemplos en el editor (con su dibujo) | Bloque 5 |
+| Contactos que se dibujan abiertos/cerrados y accionar tocando el símbolo | Bloque 6 |
+| Cables que se acomodan solos al mover un componente, sin pasar por encima de otros símbolos | Entre el bloque 6 y el 7: necesita los símbolos definitivos del bloque 5 |
+| Selección múltiple en el celular (hoy es solo con mouse) | Junto con el anterior |
 
 ## Riesgos y decisiones abiertas
 
@@ -247,7 +259,7 @@ sobre este repo. La etapa 2 de componentes empieza después del bloque 8.
 
 **Decisiones**
 
-- [ ] Interfaz en Lovable o con un agente sobre este repo (se decide después del bloque 3).
+- [x] Interfaz con un agente sobre este repo (decidido después del bloque 3).
 - [x] Nombre de la app: Overá. Extensión de archivo a definir.
 - [x] Tensiones por defecto: 3×380/220 V 50 Hz y bobinas de 220 V.
 - [x] Mando y potencia en un mismo lienzo (como CADe_SIMU). El archivo guarda la hoja de cada

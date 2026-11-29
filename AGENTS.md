@@ -100,7 +100,7 @@ Cómo quedó:
 - Pendiente para el bloque 5: set IEC prolijo, referencias cruzadas, abrir los ejemplos en el editor (rescatar el
   botón de la rama rechazada `opencode/ejemplos-en-editor`, que rompió los ejemplos), alimentación de continua
   24 Vcc (+ y −) con tensión nominal elegible por bobina (220 Vca / 24 Vcc) en el motor.
-- Más adelante: que los cables se acomoden solos al mover un componente sin pasar por encima de otros símbolos.
+- Ideas pendientes con su bloque: tabla "Pendientes anotados" en `docs/PLAN.md`. Lo nuevo que surja va ahí.
 - Bloque 6: contactos que se dibujan abiertos/cerrados, cables con color de fase, accionar tocando el símbolo.
 
 ### Cómo quedó el motor (bloques 1–3)
