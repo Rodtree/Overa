@@ -167,8 +167,8 @@ export function Lienzo(p: Props) {
           const bornes = posicionesBornes(c)
           // Caja girada, para ubicar la designación a la izquierda.
           const esquinas = [
-            girar({ x: k.x, y: k.y }, c.rotacion),
-            girar({ x: k.x + k.w, y: k.y + k.h }, c.rotacion),
+            girar({ x: k.x, y: k.y }, c.rotacion ?? 0),
+            girar({ x: k.x + k.w, y: k.y + k.h }, c.rotacion ?? 0),
           ]
           const izq = c.x + Math.min(...esquinas.map((q) => q.x)) * G
           const medio = c.y + ((esquinas[0].y + esquinas[1].y) / 2) * G
@@ -179,7 +179,7 @@ export function Lienzo(p: Props) {
           return (
             <g key={c.id} className={`componente ${elegido ? 'elegido' : ''}`}>
               <g
-                transform={`translate(${c.x} ${c.y}) rotate(${c.rotacion})`}
+                transform={`translate(${c.x} ${c.y}) rotate(${c.rotacion ?? 0})`}
                 onPointerDown={(e) => {
                   if (!p.editable || p.cableando) return
                   e.stopPropagation()
