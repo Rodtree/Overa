@@ -351,7 +351,7 @@ describe('referencias cruzadas', () => {
   it('la bobina lista los polos y los contactos de su aparato', () => {
     const e = armar('contactor_bobina', 'contactor_polos', 'contactor_nc', 'contactor_na', 'contactor_na')
     const bobina = e.componentes[0].id
-    expect(referencias(e, bobina)).toEqual(['1-2 · 3-4 · 5-6', 'NA 23-24 · 33-34', 'NC 11-12'])
+    expect(referencias(e, bobina)).toEqual(['1-2 3-4 5-6', 'NA 23-24 33-34', 'NC 11-12'])
   })
 
   it('no mezcla aparatos ni da referencias a un contacto', () => {

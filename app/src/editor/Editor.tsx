@@ -43,8 +43,14 @@ const MAX_HISTORIA = 100
 /** Un cambio que no cambia nada no ocupa un paso de deshacer. */
 const igual = (a: Esquema, b: Esquema) => a === b || JSON.stringify(a) === JSON.stringify(b)
 
-/** `activo`: la pestaña Editor está a la vista (si no, los atajos de teclado no actúan). */
-export function Editor({ activo }: { activo: boolean }) {
+/** Pedido de abrir un esquema en el editor; `n` cambia en cada pedido. */
+export type Apertura = { esquema: Esquema; n: number } | null
+
+/**
+ * `activo`: la pestaña Editor está a la vista (si no, los atajos de teclado no actúan).
+ * `abrir`: esquema que se abre reemplazando el dibujo (se puede deshacer).
+ */
+export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Apertura }) {
   const [historia, setHistoria] = useState<Historia>(() => ({ pasado: [], presente: cargarBorrador(), futuro: [] }))
   const [seleccion, setSeleccion] = useState<Seleccion>(null)
   const [cableando, setCableando] = useState<Cableado>(null)
@@ -233,6 +239,23 @@ export function Editor({ activo }: { activo: boolean }) {
     // Solo depende de que se muestre.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activo])
+
+  // Abrir un esquema de afuera (un ejemplo): reemplaza el dibujo con un paso de deshacer y lo encuadra.
+  const [abierto, setAbierto] = useState(abrir?.n)
+  if (abrir && abrir.n !== abierto) {
+    setAbierto(abrir.n)
+    setHistoria((h) => ({ pasado: [...h.pasado, h.presente].slice(-MAX_HISTORIA), presente: structuredClone(abrir.esquema), futuro: [] }))
+    setSeleccion(null)
+    setCableando(null)
+    setSimulando(false)
+  }
+  useEffect(() => {
+    if (abierto === undefined || !activo) return
+    encuadrado.current = true
+    encuadrarRef.current()
+    // Solo al abrir uno nuevo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [abierto])
 
   const nuevo = () => {
     if (esquema.componentes.length && !confirm('¿Empezar un esquema nuevo? El dibujo actual se borra (podés deshacer).')) return

@@ -478,6 +478,8 @@ export function girar(p: Punto, rotacion: number): Punto {
 }
 
 /** Caja que encierra los bornes de un símbolo, en cuadros, sin girar. */
+const CON_MANDO: Forma[] = ['pulsador_na', 'pulsador_nc', 'emergencia', 'selector', 'termico_nc', 'termico_na', 'temporizado_nc', 'temporizado_na']
+
 export function caja(def: DefSimbolo) {
   if (def.forma === 'enclavamiento') return { x: -1, y: -1, w: 2, h: 2 }
   if (def.forma === 'union') return { x: -0.5, y: -0.5, w: 1, h: 1 }
@@ -492,7 +494,8 @@ export function caja(def: DefSimbolo) {
     const h = y1 > 0 ? y1 : 6
     return { x: x0 - 1, y: 0, w: Math.max(x1 - x0, 4) + 2, h }
   }
-  if (def.forma === 'polos_interruptor') return { x: x0 - 2, y: y0, w: x1 - x0 + 3, h: y1 - y0 }
+  // Con accionamiento a la izquierda: la designación va más afuera para no pisarlo.
+  if (def.forma === 'polos_interruptor' || CON_MANDO.includes(def.forma)) return { x: x0 - 2, y: y0, w: x1 - x0 + 3, h: y1 - y0 }
   return { x: x0 - 1, y: y0, w: x1 - x0 + 2, h: y1 - y0 }
 }
 

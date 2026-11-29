@@ -101,7 +101,11 @@ Componentes nuevos (presostato, termostato, otros temporizadores) quedan para la
   amarillo, azul, blanco; código IEC RD/GN/YE/BU/WH en `COLORES` de `simbolos.ts`). El motor lo ignora.
 - (3) Hecho: referencias cruzadas debajo de cada bobina (`referencias()` en `estado.ts`, con prueba): polos,
   NA y NC del mismo aparato dibujados en otros símbolos.
-Cómo quedó el editor (bloque 4):
+- (4) Hecho: los tres ejemplos tienen dibujo (un símbolo por componente, uniones X1… y quiebres). Botón
+  "Abrir en el editor" en Ejemplos: `Editor` recibe `abrir={ esquema, n }` y lo abre con un paso de deshacer.
+  Las pruebas del motor siguen usando los mismos JSON (por nombre; w1, w3, w4, w6, w8, c4 y c6 se conservan
+  en arranque-directo). Si se edita un ejemplo a mano, corré `cargo test`.
+- Falta: que Rodrigo pruebe el bloque 5 en la página.Cómo quedó el editor (bloque 4):
 - `Componente.simbolo` (id del catálogo) y `Componente.bornes` (bornes que muestra). El motor los ignora.
 - `app/src/editor/`: `simbolos.ts` (catálogo y geometría en cuadros de 20 px), `estado.ts` (funciones puras:
   agregar, mover, rotar, borrar, renombrar, renumerar, cablear; pruebas en `estado.test.ts`), `Dibujo.tsx`

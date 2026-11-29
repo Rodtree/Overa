@@ -239,8 +239,8 @@ Ideas que surgieron probando y que tienen un lugar en la hoja de ruta, para que 
 
 | Pendiente | Cuándo |
 | --- | --- |
-| Alimentación de continua 24 Vcc (+ y −) y tensión nominal elegible por bobina (220 Vca / 24 Vcc) | Bloque 5 |
-| Abrir los ejemplos en el editor (con su dibujo) | Bloque 5 |
+| Alimentación de continua 24 Vcc (+ y −) y tensión nominal elegible por bobina (220 Vca / 24 Vcc) | Bloque 5 — hecho |
+| Abrir los ejemplos en el editor (con su dibujo) | Bloque 5 — hecho |
 | Contactos que se dibujan abiertos/cerrados y accionar tocando el símbolo | Bloque 6 |
 | Cables que se acomodan solos al mover un componente, sin pasar por encima de otros símbolos | Entre el bloque 6 y el 7: necesita los símbolos definitivos del bloque 5 |
 | Selección múltiple en el celular (hoy es solo con mouse) | Junto con el anterior |

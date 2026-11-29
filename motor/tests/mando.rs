@@ -210,8 +210,13 @@ fn borne_inexistente_se_rechaza() {
 #[test]
 fn misma_designacion_para_tipos_distintos_se_rechaza() {
     let mut esq = ejemplo();
-    esq.componentes[8].nombre = "H1".into();
-    esq.componentes[8].tipo = TipoComponente::PulsadorNa;
+    let h2 = esq
+        .componentes
+        .iter_mut()
+        .find(|c| c.nombre == "H2")
+        .unwrap();
+    h2.nombre = "H1".into();
+    h2.tipo = TipoComponente::PulsadorNa;
     let errores = Simulador::nuevo(&esq).err().unwrap();
     assert!(errores.contains(&ErrorEsquema::NombreConVariosTipos {
         nombre: "H1".into()

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Editor } from './editor/Editor'
+import { Editor, type Apertura } from './editor/Editor'
 import arranqueDirecto from './ejemplos/arranque-directo.json'
 import estrellaTriangulo from './ejemplos/estrella-triangulo.json'
 import inversionDeGiro from './ejemplos/inversion-de-giro.json'
@@ -40,6 +40,7 @@ function pestanaInicial(): Pestana {
 export default function App() {
   const [pestana, setPestana] = useState<Pestana>(pestanaInicial)
   const [ejemplo, setEjemplo] = useState(EJEMPLOS[0])
+  const [apertura, setApertura] = useState<Apertura>(null)
 
   const elegir = (p: Pestana) => {
     setPestana(p)
@@ -69,7 +70,7 @@ export default function App() {
 
       {/* El editor queda montado (oculto) al ir a Ejemplos, así no se pierde el deshacer. */}
       <div hidden={pestana !== 'editor'}>
-        <Editor activo={pestana === 'editor'} />
+        <Editor activo={pestana === 'editor'} abrir={apertura} />
       </div>
 
       {pestana === 'ejemplos' && (
@@ -82,6 +83,15 @@ export default function App() {
                 </option>
               ))}
             </select>
+            <button
+              onClick={() => {
+                setApertura((a) => ({ esquema: ejemplo.esquema, n: (a?.n ?? 0) + 1 }))
+                elegir('editor')
+              }}
+              title="Abre este ejemplo en el editor para modificarlo. Lo que tenías dibujado vuelve con deshacer."
+            >
+              Abrir en el editor
+            </button>
           </div>
           <PanelSimulacion key={ejemplo.id} esquema={ejemplo.esquema} ayuda={ejemplo.ayuda} />
         </>

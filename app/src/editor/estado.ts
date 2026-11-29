@@ -98,7 +98,7 @@ export function referencias(esq: Esquema, id: string): string[] {
       else nc.push(par)
     }
   }
-  const orden = (xs: string[]) => [...new Set(xs)].sort((a, b) => parseInt(a) - parseInt(b)).join(' · ')
+  const orden = (xs: string[]) => [...new Set(xs)].sort((a, b) => parseInt(a) - parseInt(b)).join(' ')
   return [polos.length ? orden(polos) : '', na.length ? `NA ${orden(na)}` : '', nc.length ? `NC ${orden(nc)}` : ''].filter(Boolean)
 }
 
