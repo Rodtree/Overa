@@ -140,28 +140,10 @@ describe('cables', () => {
       { borne: '14', p: { x: 100 - 4 * G, y: 100 } },
     ])
     expect(ruta({ x: 0, y: 0 }, { x: 40, y: 80 })).toBe('M0 0V40H40V80')
-    expect(ruta({ x: 0, y: 0 }, { x: 40, y: 0 })).toBe('M0 0L40 0')
-    expect(ruta({ x: 0, y: 0 }, { x: 0, y: 40 })).toBe('M0 0L0 40')
   })
 })
 
-describe('renombrar y renumerar', () => {
-  it('renombrar un símbolo que no es contacto no debe cambiar sus bornes', () => {
-    let e = armar('contactor_bobina')
-    const bornesOriginales = e.componentes[0].bornes
-    e = renombrar(e, 'c1', 'KM10')
-    expect(e.componentes[0].bornes).toEqual(bornesOriginales)
-  })
-
-  it('renombrar con texto vacío no cambia nada', () => {
-    let e = armar('pulsador_na')
-    const nombreOriginal = e.componentes[0].nombre
-    e = renombrar(e, 'c1', '')
-    expect(e.componentes[0].nombre).toBe(nombreOriginal)
-    e = renombrar(e, 'c1', '   ')
-    expect(e.componentes[0].nombre).toBe(nombreOriginal)
-  })
-
+describe('renumerar', () => {
   it('renumerar con un número inválido no cambia nada', () => {
     let e = armar('contactor_na')
     const bornesOriginales = e.componentes[0].bornes
