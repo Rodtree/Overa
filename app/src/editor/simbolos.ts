@@ -1,0 +1,427 @@
+import type { TipoComponente } from '../motor-pkg/motor.js'
+
+/** Lado de un cuadro de la grilla, en píxeles del lienzo. */
+export const G = 20
+
+export type Punto = { x: number; y: number }
+
+/** Forma de dibujar un símbolo. El dibujo en sí está en `Dibujo.tsx`. */
+export type Forma =
+  | 'alimentacion'
+  | 'polos_contacto'
+  | 'polos_interruptor'
+  | 'polos_fusible'
+  | 'polos_termico'
+  | 'fusible'
+  | 'contacto_na'
+  | 'contacto_nc'
+  | 'pulsador_na'
+  | 'pulsador_nc'
+  | 'emergencia'
+  | 'selector'
+  | 'termico_nc'
+  | 'termico_na'
+  | 'temporizado_nc'
+  | 'temporizado_na'
+  | 'bobina'
+  | 'bobina_temporizada'
+  | 'piloto'
+  | 'motor'
+
+export interface DefSimbolo {
+  id: string
+  rotulo: string
+  categoria: string
+  tipo: TipoComponente
+  /** Letra de la designación: KM, S, F, Q… */
+  prefijo: string
+  forma: Forma
+  /** Bornes por defecto, en el mismo orden que `posiciones`. */
+  bornes: string[]
+  /** Posición de cada borne, en cuadros de grilla, relativa al punto de anclaje. */
+  posiciones: Punto[]
+  /** Es parte de un aparato que ya existe (contacto, polos): toma la designación del último. */
+  enlaza?: boolean
+  /** Contacto auxiliar con numeración automática: NA → n3-n4, NC → n1-n2. */
+  contacto?: 'na' | 'nc'
+  /** Rótulo dentro del símbolo (motores, alimentación). */
+  texto?: string
+}
+
+const DOS = [
+  { x: 0, y: 0 },
+  { x: 0, y: 4 },
+]
+const TRIPOLAR = ['1', '2', '3', '4', '5', '6']
+const POS_TRIPOLAR = [
+  { x: 0, y: 0 },
+  { x: 0, y: 4 },
+  { x: 2, y: 0 },
+  { x: 2, y: 4 },
+  { x: 4, y: 0 },
+  { x: 4, y: 4 },
+]
+const fila = (n: number, y = 0) => Array.from({ length: n }, (_, i) => ({ x: i * 2, y }))
+
+export const SIMBOLOS: DefSimbolo[] = [
+  // Alimentación
+  {
+    id: 'red_trifasica',
+    rotulo: 'Red trifásica 3×380/220 V',
+    categoria: 'Alimentación',
+    tipo: 'alimentacion_trifasica',
+    prefijo: 'RED',
+    forma: 'alimentacion',
+    bornes: ['L1', 'L2', 'L3', 'N', 'PE'],
+    posiciones: fila(5, 2),
+    texto: '3~ 380/220 V',
+  },
+  {
+    id: 'red_monofasica',
+    rotulo: 'Red monofásica 220 V',
+    categoria: 'Alimentación',
+    tipo: 'alimentacion_monofasica',
+    prefijo: 'RED',
+    forma: 'alimentacion',
+    bornes: ['L', 'N', 'PE'],
+    posiciones: fila(3, 2),
+    texto: '1~ 220 V',
+  },
+  // Protecciones
+  {
+    id: 'termomagnetica',
+    rotulo: 'Termomagnética tripolar',
+    categoria: 'Protecciones',
+    tipo: 'interruptor_termomagnetico',
+    prefijo: 'Q',
+    forma: 'polos_interruptor',
+    bornes: TRIPOLAR,
+    posiciones: POS_TRIPOLAR,
+  },
+  {
+    id: 'guardamotor',
+    rotulo: 'Guardamotor',
+    categoria: 'Protecciones',
+    tipo: 'guardamotor',
+    prefijo: 'Q',
+    forma: 'polos_interruptor',
+    bornes: TRIPOLAR,
+    posiciones: POS_TRIPOLAR,
+  },
+  {
+    id: 'fusible',
+    rotulo: 'Fusible',
+    categoria: 'Protecciones',
+    tipo: 'fusible',
+    prefijo: 'F',
+    forma: 'fusible',
+    bornes: ['1', '2'],
+    posiciones: DOS,
+  },
+  {
+    id: 'fusible_tripolar',
+    rotulo: 'Fusibles tripolares',
+    categoria: 'Protecciones',
+    tipo: 'fusible',
+    prefijo: 'F',
+    forma: 'polos_fusible',
+    bornes: TRIPOLAR,
+    posiciones: POS_TRIPOLAR,
+  },
+  {
+    id: 'termico_polos',
+    rotulo: 'Relé térmico (polos)',
+    categoria: 'Protecciones',
+    tipo: 'rele_termico',
+    prefijo: 'F',
+    forma: 'polos_termico',
+    bornes: TRIPOLAR,
+    posiciones: POS_TRIPOLAR,
+  },
+  {
+    id: 'termico_nc',
+    rotulo: 'Relé térmico 95-96 (NC)',
+    categoria: 'Protecciones',
+    tipo: 'rele_termico',
+    prefijo: 'F',
+    forma: 'termico_nc',
+    bornes: ['95', '96'],
+    posiciones: DOS,
+    enlaza: true,
+  },
+  {
+    id: 'termico_na',
+    rotulo: 'Relé térmico 97-98 (NA)',
+    categoria: 'Protecciones',
+    tipo: 'rele_termico',
+    prefijo: 'F',
+    forma: 'termico_na',
+    bornes: ['97', '98'],
+    posiciones: DOS,
+    enlaza: true,
+  },
+  // Mando
+  {
+    id: 'pulsador_na',
+    rotulo: 'Pulsador NA (marcha)',
+    categoria: 'Mando',
+    tipo: 'pulsador_na',
+    prefijo: 'S',
+    forma: 'pulsador_na',
+    bornes: ['13', '14'],
+    posiciones: DOS,
+  },
+  {
+    id: 'pulsador_nc',
+    rotulo: 'Pulsador NC (parada)',
+    categoria: 'Mando',
+    tipo: 'pulsador_nc',
+    prefijo: 'S',
+    forma: 'pulsador_nc',
+    bornes: ['11', '12'],
+    posiciones: DOS,
+  },
+  {
+    id: 'emergencia',
+    rotulo: 'Seta de emergencia',
+    categoria: 'Mando',
+    tipo: 'pulsador_emergencia',
+    prefijo: 'S',
+    forma: 'emergencia',
+    bornes: ['11', '12'],
+    posiciones: DOS,
+  },
+  {
+    id: 'selector',
+    rotulo: 'Selector con retención',
+    categoria: 'Mando',
+    tipo: 'selector',
+    prefijo: 'S',
+    forma: 'selector',
+    bornes: ['13', '14'],
+    posiciones: DOS,
+  },
+  // Contactores y relés
+  {
+    id: 'contactor_bobina',
+    rotulo: 'Contactor: bobina',
+    categoria: 'Contactores y relés',
+    tipo: 'contactor',
+    prefijo: 'KM',
+    forma: 'bobina',
+    bornes: ['A1', 'A2'],
+    posiciones: DOS,
+  },
+  {
+    id: 'contactor_polos',
+    rotulo: 'Contactor: polos',
+    categoria: 'Contactores y relés',
+    tipo: 'contactor',
+    prefijo: 'KM',
+    forma: 'polos_contacto',
+    bornes: TRIPOLAR,
+    posiciones: POS_TRIPOLAR,
+    enlaza: true,
+  },
+  {
+    id: 'contactor_na',
+    rotulo: 'Contactor: contacto NA',
+    categoria: 'Contactores y relés',
+    tipo: 'contactor',
+    prefijo: 'KM',
+    forma: 'contacto_na',
+    bornes: ['13', '14'],
+    posiciones: DOS,
+    enlaza: true,
+    contacto: 'na',
+  },
+  {
+    id: 'contactor_nc',
+    rotulo: 'Contactor: contacto NC',
+    categoria: 'Contactores y relés',
+    tipo: 'contactor',
+    prefijo: 'KM',
+    forma: 'contacto_nc',
+    bornes: ['21', '22'],
+    posiciones: DOS,
+    enlaza: true,
+    contacto: 'nc',
+  },
+  {
+    id: 'rele_bobina',
+    rotulo: 'Relé auxiliar: bobina',
+    categoria: 'Contactores y relés',
+    tipo: 'rele_auxiliar',
+    prefijo: 'KA',
+    forma: 'bobina',
+    bornes: ['A1', 'A2'],
+    posiciones: DOS,
+  },
+  {
+    id: 'rele_na',
+    rotulo: 'Relé auxiliar: contacto NA',
+    categoria: 'Contactores y relés',
+    tipo: 'rele_auxiliar',
+    prefijo: 'KA',
+    forma: 'contacto_na',
+    bornes: ['13', '14'],
+    posiciones: DOS,
+    enlaza: true,
+    contacto: 'na',
+  },
+  {
+    id: 'rele_nc',
+    rotulo: 'Relé auxiliar: contacto NC',
+    categoria: 'Contactores y relés',
+    tipo: 'rele_auxiliar',
+    prefijo: 'KA',
+    forma: 'contacto_nc',
+    bornes: ['21', '22'],
+    posiciones: DOS,
+    enlaza: true,
+    contacto: 'nc',
+  },
+  // Temporizadores
+  {
+    id: 'tcon_bobina',
+    rotulo: 'Temporizador a la conexión: bobina',
+    categoria: 'Temporizadores',
+    tipo: 'temporizador_conexion',
+    prefijo: 'KT',
+    forma: 'bobina_temporizada',
+    bornes: ['A1', 'A2'],
+    posiciones: DOS,
+  },
+  {
+    id: 'tcon_nc',
+    rotulo: 'Temporizador a la conexión: 55-56 (NC)',
+    categoria: 'Temporizadores',
+    tipo: 'temporizador_conexion',
+    prefijo: 'KT',
+    forma: 'temporizado_nc',
+    bornes: ['55', '56'],
+    posiciones: DOS,
+    enlaza: true,
+  },
+  {
+    id: 'tcon_na',
+    rotulo: 'Temporizador a la conexión: 67-68 (NA)',
+    categoria: 'Temporizadores',
+    tipo: 'temporizador_conexion',
+    prefijo: 'KT',
+    forma: 'temporizado_na',
+    bornes: ['67', '68'],
+    posiciones: DOS,
+    enlaza: true,
+  },
+  {
+    id: 'tdes_bobina',
+    rotulo: 'Temporizador a la desconexión: bobina',
+    categoria: 'Temporizadores',
+    tipo: 'temporizador_desconexion',
+    prefijo: 'KT',
+    forma: 'bobina_temporizada',
+    bornes: ['A1', 'A2'],
+    posiciones: DOS,
+  },
+  {
+    id: 'tdes_nc',
+    rotulo: 'Temporizador a la desconexión: 55-56 (NC)',
+    categoria: 'Temporizadores',
+    tipo: 'temporizador_desconexion',
+    prefijo: 'KT',
+    forma: 'temporizado_nc',
+    bornes: ['55', '56'],
+    posiciones: DOS,
+    enlaza: true,
+  },
+  {
+    id: 'tdes_na',
+    rotulo: 'Temporizador a la desconexión: 67-68 (NA)',
+    categoria: 'Temporizadores',
+    tipo: 'temporizador_desconexion',
+    prefijo: 'KT',
+    forma: 'temporizado_na',
+    bornes: ['67', '68'],
+    posiciones: DOS,
+    enlaza: true,
+  },
+  // Señalización
+  {
+    id: 'piloto',
+    rotulo: 'Luz piloto',
+    categoria: 'Señalización',
+    tipo: 'luz_piloto',
+    prefijo: 'H',
+    forma: 'piloto',
+    bornes: ['X1', 'X2'],
+    posiciones: DOS,
+  },
+  // Motores
+  {
+    id: 'motor3',
+    rotulo: 'Motor trifásico (3 bornes)',
+    categoria: 'Motores',
+    tipo: 'motor_trifasico3_bornes',
+    prefijo: 'M',
+    forma: 'motor',
+    bornes: ['U1', 'V1', 'W1', 'PE'],
+    posiciones: fila(4),
+    texto: 'M 3~',
+  },
+  {
+    id: 'motor6',
+    rotulo: 'Motor trifásico (6 bornes)',
+    categoria: 'Motores',
+    tipo: 'motor_trifasico6_bornes',
+    prefijo: 'M',
+    forma: 'motor',
+    bornes: ['U1', 'V1', 'W1', 'PE', 'U2', 'V2', 'W2'],
+    posiciones: [...fila(4), ...fila(3, 6)],
+    texto: 'M 3~',
+  },
+  {
+    id: 'motor1',
+    rotulo: 'Motor monofásico',
+    categoria: 'Motores',
+    tipo: 'motor_monofasico',
+    prefijo: 'M',
+    forma: 'motor',
+    bornes: ['U1', 'U2', 'PE'],
+    posiciones: fila(3),
+    texto: 'M 1~',
+  },
+]
+
+const POR_ID = new Map(SIMBOLOS.map((s) => [s.id, s]))
+
+export function simbolo(id: string | undefined): DefSimbolo | undefined {
+  return id ? POR_ID.get(id) : undefined
+}
+
+export const CATEGORIAS = [...new Set(SIMBOLOS.map((s) => s.categoria))]
+
+/** Gira un punto 90° por cada cuarto de vuelta, en sentido horario (y hacia abajo). */
+export function girar(p: Punto, rotacion: number): Punto {
+  let { x, y } = p
+  for (let i = 0; i < ((rotacion / 90) % 4 + 4) % 4; i++) [x, y] = [-y, x]
+  return { x, y }
+}
+
+/** Caja que encierra los bornes de un símbolo, en cuadros, sin girar. */
+export function caja(def: DefSimbolo) {
+  const xs = def.posiciones.map((p) => p.x)
+  const ys = def.posiciones.map((p) => p.y)
+  const x0 = Math.min(...xs)
+  const x1 = Math.max(...xs)
+  const y0 = Math.min(...ys)
+  const y1 = Math.max(...ys)
+  if (def.forma === 'alimentacion') return { x: x0 - 1, y: 0, w: x1 - x0 + 2, h: 2 }
+  if (def.forma === 'motor') {
+    const h = y1 > 0 ? y1 : 6
+    return { x: x0 - 1, y: 0, w: Math.max(x1 - x0, 4) + 2, h }
+  }
+  return { x: x0 - 1, y: y0, w: x1 - x0 + 2, h: y1 - y0 }
+}
+
+export const ajustar = (v: number) => Math.round(v / G) * G
