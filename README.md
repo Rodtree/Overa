@@ -95,6 +95,37 @@ npm test                                    # pruebas de la app
 npm run dev                                 # abre la app en http://localhost:5173
 ```
 
+## Preguntas frecuentes
+
+### ¿Qué ejemplos hay en la página?
+Tres circuitos de ejemplo que te dejan probar todas las funcionalidades del motor:
+- **Arranque directo**: pulsar S1 para arrancar, retención por 13-14, parada con S0, disparo del térmico.
+- **Inversión de giro**: doble enclavamiento; para cambiar de sentido hay que parar. Podés quemar un fusible y ver cómo el motor entra en falta de fase y a los 4 s dispara el relé térmico.
+- **Estrella-triángulo**: arranca en estrella y a los 4 s pasa a triángulo. En la cámara lenta podés ver la transición.
+
+### ¿Para qué sirven la cámara lenta y el paso a paso?
+La simulación corre en tiempo real, pero podés hacerla más lenta:
+- **Cámara lenta**: aceleras o reducís el tiempo, desde muy lenta hasta normal. En la "muy lenta ×0,01" se ven todos los retardos de conmutación y las transiciones.
+- **Paso a paso**: con la velocidad en pausa podés avanzar solo un cambio a la vez con el botón "Siguiente cambio ▸". Úsalo para entender la secuencia exacta de enclavamientos y temporizadores.
+
+### ¿Qué pasa cuando se dispara una protección?
+Las protecciones (fusibles, termomagnéticas, guardamotores, relé térmico) se disparan solas si detectan una falla:
+- **Cortocircuito**: se dispara la protección que está en el camino del corto. El motor queda en falta de fase y a los 4 s dispara el térmico que lo protege.
+- **Falta de fase**: cuando falta una fase, el motor no gira y el térmico que lo protege dispara a los 4 s.
+- **Sobrecarga**: podés disparar el térmico manualmente para simular una sobrecarga. Cuando está disparado, el contacto 95-96 se abre y el 97-98 se cierra, encendiendo la luz piloto de falla.
+
+### ¿Cómo se rearma una protección?
+Las protecciones disparadas se rearman a mano con un botón:
+- **Fusible**: aparece el botón "Reponer" (está quemado, no se arregla con un rearmado).
+- **Resto de protecciones**: aparece el botón "Rearmar" (el térmico, la termomagnética, el guardamotor). Cuando está disparado, 95-96 está abierto y 97-98 cerrado (encendiendo la luz de falla). Al rearmar, vuelve al estado normal.
+
+### ¿Cómo probar los ejemplos?
+Cada ejemplo ya viene con una ayuda explicando qué hacer:
+- Abrí el circuito desde el menú desplegable.
+- **Mantén apretado** los pulsadores (NA/NC/selector/emergencia) para ver el efecto en tiempo real.
+- **Dispará** una protección con el botón "Disparar" para ver qué pasa, y **rearma** después con "Rearmar".
+- **Usá la cámara lenta** en ejemplos como estrella-triángulo para ver claramente la transición de estrella a triángulo.
+
 ## Autor
 
 Rodrigo ([@Rodtree](https://github.com/Rodtree)), estudiante de la Tecnicatura Superior en Automatización y Robótica.
