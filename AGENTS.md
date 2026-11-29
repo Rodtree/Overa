@@ -70,7 +70,7 @@ dejes por las dudas.
 | 1. Motor: red y mando | Hecho y confirmado por Rodrigo |
 | 2. Motor: tiempo | Hecho y confirmado por Rodrigo |
 | 3. Motor: potencia y fallas | Hecho y confirmado por Rodrigo |
-| 4. Lienzo | En curso |
+| 4. Lienzo | Hecho, falta que Rodrigo lo confirme |
 | 5. Símbolos y propiedades | Pendiente |
 | 6. Simulación visual | Pendiente |
 | 7. Guardar y exportar | Pendiente |
@@ -79,17 +79,18 @@ dejes por las dudas.
 ### Paso actual
 
 Decidido: Claude hace la interfaz (bloques 4–8); OpenCode queda para tareas chicas en ramas `opencode/*`.
-Bloque 4 en curso. Diseño:
-- `Componente.simbolo` (cómo se dibuja: bobina, contacto_na, polos…) y `Componente.bornes` (los bornes que
-  muestra, p. ej. `["13","14"]`). El motor los ignora.
-- `app/src/editor/`: `simbolos.ts` (catálogo y geometría en unidades de grilla de 20 px), `estado.ts`
-  (reductor: agregar, mover, rotar, borrar, renombrar, cablear; nombres y numeración automáticos),
-  `Lienzo.tsx` (SVG con grilla, zoom con rueda, desplazar arrastrando el fondo, arrastrar componentes,
-  cablear clic en borne → clic en borne, R rota, Supr borra, Esc cancela), `Paleta.tsx`, `Propiedades.tsx`.
-- Bornes sueltos en rojo hueco, conectados rellenos. Cables ortogonales.
-- Pestañas "Editor" y "Ejemplos". El editor guarda un borrador en localStorage. "Simular" corre el motor
-  sobre lo dibujado y muestra el panel de mando del bloque 3 (`app/src/PanelSimulacion.tsx`).
-- Los símbolos son simples; el set IEC prolijo es el bloque 5. Colores por fase sobre el lienzo: bloque 6.
+Bloque 4 publicado; espera la prueba de Rodrigo (criterio: dibujar a mano un arranque directo y simularlo).
+Cómo quedó:
+- `Componente.simbolo` (id del catálogo) y `Componente.bornes` (bornes que muestra). El motor los ignora.
+- `app/src/editor/`: `simbolos.ts` (catálogo y geometría en cuadros de 20 px), `estado.ts` (funciones puras:
+  agregar, mover, rotar, borrar, renombrar, renumerar, cablear; pruebas en `estado.test.ts`), `Dibujo.tsx`
+  (trazos de cada símbolo), `Lienzo.tsx` (SVG: zoom con rueda, desplazar con el fondo, arrastrar, cablear
+  borne → borne), `Paleta.tsx`, `Propiedades.tsx`, `Editor.tsx` (deshacer/rehacer, atajos R, Supr, Esc,
+  Ctrl+Z/Y, borrador en localStorage `overa.borrador`, botón Simular).
+- Los contactos y polos toman la designación del último aparato de su tipo. Auxiliares n3-n4 NA y n1-n2 NC
+  con el próximo número libre; temporizados 55-56 y 67-68. Al renombrar un contacto se renumera.
+- `app/src/PanelSimulacion.tsx`: panel de mando (lo usan el editor y la pestaña Ejemplos).
+- Pendiente para el bloque 5: set IEC prolijo, referencias cruzadas, abrir los ejemplos en el editor.
 
 ### Cómo quedó el motor (bloques 1–3)
 

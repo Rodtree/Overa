@@ -6,8 +6,8 @@ navegador de la PC o del celular, sin instalar nada.
 
 **▶ Probalo en https://rodtree.github.io/Overa/**
 
-> En desarrollo. El motor de simulación está completo (bloques 0 a 3). Falta la interfaz para dibujar
-> tus propios esquemas: por ahora la página trae circuitos de ejemplo para accionar.
+> En desarrollo. El motor de simulación está completo (bloques 0 a 3) y ya se pueden dibujar, cablear y
+> simular esquemas propios en el editor (bloque 4). Los símbolos todavía son simples.
 
 ## Por qué otro simulador
 
@@ -47,7 +47,7 @@ La idea es superar a CADe_SIMU donde más falla:
 | 1. Red y mando | Nodos, potenciales, contactores, relé térmico | ✅ |
 | 2. Tiempo | Retardos, temporizadores, enclavamientos, oscilación | ✅ |
 | 3. Potencia y fallas | Motores, sentido de giro, estrella/triángulo, protecciones | ✅ |
-| 4. Lienzo | Dibujar, mover, rotar y cablear componentes | Próximo |
+| 4. Lienzo | Dibujar, mover, rotar y cablear componentes | ✅ |
 | 5. Símbolos | Set IEC completo, propiedades, referencias cruzadas | |
 | 6. Simulación visual | Colores por fase, motor animado y panel de fallas sobre el esquema | |
 | 7. Guardar y exportar | Guardado, archivo, link para compartir, PDF/SVG/PNG | |

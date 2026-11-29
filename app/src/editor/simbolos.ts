@@ -27,6 +27,7 @@ export type Forma =
   | 'bobina_temporizada'
   | 'piloto'
   | 'motor'
+  | 'enclavamiento'
 
 export interface DefSimbolo {
   id: string
@@ -281,6 +282,16 @@ export const SIMBOLOS: DefSimbolo[] = [
     enlaza: true,
     contacto: 'nc',
   },
+  {
+    id: 'enclavamiento',
+    rotulo: 'Enclavamiento mecánico',
+    categoria: 'Contactores y relés',
+    tipo: 'enclavamiento_mecanico',
+    prefijo: 'EM',
+    forma: 'enclavamiento',
+    bornes: [],
+    posiciones: [],
+  },
   // Temporizadores
   {
     id: 'tcon_bobina',
@@ -410,6 +421,7 @@ export function girar(p: Punto, rotacion: number): Punto {
 
 /** Caja que encierra los bornes de un símbolo, en cuadros, sin girar. */
 export function caja(def: DefSimbolo) {
+  if (def.forma === 'enclavamiento') return { x: -1, y: -1, w: 2, h: 2 }
   const xs = def.posiciones.map((p) => p.x)
   const ys = def.posiciones.map((p) => p.y)
   const x0 = Math.min(...xs)
@@ -421,6 +433,7 @@ export function caja(def: DefSimbolo) {
     const h = y1 > 0 ? y1 : 6
     return { x: x0 - 1, y: 0, w: Math.max(x1 - x0, 4) + 2, h }
   }
+  if (def.forma === 'polos_interruptor') return { x: x0 - 2, y: y0, w: x1 - x0 + 3, h: y1 - y0 }
   return { x: x0 - 1, y: y0, w: x1 - x0 + 2, h: y1 - y0 }
 }
 

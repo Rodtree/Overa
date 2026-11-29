@@ -63,6 +63,14 @@ export function conNumero(def: DefSimbolo, n: number): string[] {
 export const esNumerable = (def: DefSimbolo | undefined) =>
   !!def && (!!def.contacto || def.forma === 'temporizado_na' || def.forma === 'temporizado_nc')
 
+/** Designaciones de contactores y relés auxiliares, sin repetir, en orden de aparición. */
+export const contactores = (esq: Esquema) => [
+  ...new Set(esq.componentes.filter((c) => c.tipo === 'contactor' || c.tipo === 'rele_auxiliar').map((c) => c.nombre)),
+]
+
+/** Un enclavamiento nuevo vincula los dos últimos contactores dibujados. */
+const ultimosContactores = (esq: Esquema) => contactores(esq).slice(-2)
+
 /** Agrega un símbolo en (x, y) y devuelve el esquema nuevo y el id del componente. */
 export function agregar(esq: Esquema, simboloId: string, x: number, y: number): [Esquema, string] {
   const def = simbolo(simboloId)
@@ -82,7 +90,7 @@ export function agregar(esq: Esquema, simboloId: string, x: number, y: number): 
     x,
     y,
     rotacion: 0,
-    parametros: {},
+    parametros: def.tipo === 'enclavamiento_mecanico' ? { vincula: ultimosContactores(esq) } : {},
     simbolo: def.id,
     bornes: numerarContacto(def, bornesUsados(esq, nombre)),
   }
