@@ -70,7 +70,7 @@ dejes por las dudas.
 | 1. Motor: red y mando | Hecho y confirmado por Rodrigo |
 | 2. Motor: tiempo | Hecho y confirmado por Rodrigo |
 | 3. Motor: potencia y fallas | Hecho y confirmado por Rodrigo |
-| 4. Lienzo | Pendiente |
+| 4. Lienzo | En curso |
 | 5. Símbolos y propiedades | Pendiente |
 | 6. Simulación visual | Pendiente |
 | 7. Guardar y exportar | Pendiente |
@@ -78,9 +78,18 @@ dejes por las dudas.
 
 ### Paso actual
 
-Motor terminado (bloques 0–3 confirmados). Ahora: Rodrigo configura OpenCode + OmniRoute en su PC.
-Después: decidir si la interfaz (bloques 4–8) se hace en Lovable o con un agente sobre este repo, y
-arrancar el bloque 4 (lienzo).
+Decidido: Claude hace la interfaz (bloques 4–8); OpenCode queda para tareas chicas en ramas `opencode/*`.
+Bloque 4 en curso. Diseño:
+- `Componente.simbolo` (cómo se dibuja: bobina, contacto_na, polos…) y `Componente.bornes` (los bornes que
+  muestra, p. ej. `["13","14"]`). El motor los ignora.
+- `app/src/editor/`: `simbolos.ts` (catálogo y geometría en unidades de grilla de 20 px), `estado.ts`
+  (reductor: agregar, mover, rotar, borrar, renombrar, cablear; nombres y numeración automáticos),
+  `Lienzo.tsx` (SVG con grilla, zoom con rueda, desplazar arrastrando el fondo, arrastrar componentes,
+  cablear clic en borne → clic en borne, R rota, Supr borra, Esc cancela), `Paleta.tsx`, `Propiedades.tsx`.
+- Bornes sueltos en rojo hueco, conectados rellenos. Cables ortogonales.
+- Pestañas "Editor" y "Ejemplos". El editor guarda un borrador en localStorage. "Simular" corre el motor
+  sobre lo dibujado y muestra el panel de mando del bloque 3 (`app/src/PanelSimulacion.tsx`).
+- Los símbolos son simples; el set IEC prolijo es el bloque 5. Colores por fase sobre el lienzo: bloque 6.
 
 ### Cómo quedó el motor (bloques 1–3)
 

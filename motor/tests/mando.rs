@@ -46,6 +46,8 @@ fn componente(id: &str, tipo: TipoComponente, nombre: &str) -> Componente {
         y: 0.0,
         rotacion: 0,
         parametros: Default::default(),
+        simbolo: None,
+        bornes: Vec::new(),
     }
 }
 

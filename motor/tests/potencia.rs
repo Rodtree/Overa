@@ -36,6 +36,8 @@ impl Armado {
             y: 0.0,
             rotacion: 0,
             parametros: Default::default(),
+            simbolo: None,
+            bornes: Vec::new(),
         });
         self
     }

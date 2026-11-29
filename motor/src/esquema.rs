@@ -42,6 +42,14 @@ pub struct Componente {
     /// vinculados por un enclavamiento…). Opcional en el archivo.
     #[serde(default, skip_serializing_if = "Parametros::es_vacio")]
     pub parametros: Parametros,
+    /// Cómo se dibuja en el lienzo (bobina, contacto NA, polos…). El motor no lo usa.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
+    pub simbolo: Option<String>,
+    /// Bornes que muestra este símbolo, por ejemplo `["13", "14"]`. El motor no lo usa.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[tsify(optional)]
+    pub bornes: Vec<String>,
 }
 
 /// Ajustes opcionales de un aparato.
