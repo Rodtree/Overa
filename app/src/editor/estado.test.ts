@@ -20,6 +20,9 @@ import {
   vertices,
   errorNombre,
   errorNumero,
+  moverGrupo,
+  borrarGrupo,
+  dentroDe,
 } from './estado'
 import { G, SIMBOLOS, girar } from './simbolos'
 
@@ -272,5 +275,38 @@ describe('arreglos de la revisión del bloque 4', () => {
   it('los polos del térmico toman el nombre del contacto 95-96 dibujado antes', () => {
     const e = armar('termico_nc', 'termico_polos')
     expect(e.componentes.map((c) => c.nombre)).toEqual(['F1', 'F1'])
+  })
+})
+
+describe('selección de varios', () => {
+  const armado = () => {
+    let e = esquemaVacio()
+    ;[e] = agregar(e, 'pulsador_na', 0, 0)
+    ;[e] = agregar(e, 'contactor_bobina', 100, 0)
+    ;[e] = agregar(e, 'piloto', 400, 0)
+    ;[e] = cablear(e, { componente: 'c1', borne: '14' }, { componente: 'c2', borne: 'A1' }, [{ x: 40, y: 120 }])
+    ;[e] = cablear(e, { componente: 'c2', borne: 'A2' }, { componente: 'c3', borne: 'X1' }, [{ x: 300, y: 120 }])
+    return e
+  }
+
+  it('el rectángulo toma los componentes enteros y los cables entre ellos', () => {
+    expect(dentroDe(armado(), { x0: -40, y0: -20, x1: 140, y1: 100 })).toEqual({ componentes: ['c1', 'c2'], cables: ['w1'] })
+  })
+
+  it('mover el grupo lleva los quiebres de sus cables internos, no los de afuera', () => {
+    const e = moverGrupo(armado(), ['c1', 'c2'], 20, 40)
+    expect(e.componentes.map((c) => [c.x, c.y])).toEqual([
+      [20, 40],
+      [120, 40],
+      [400, 0],
+    ])
+    expect(e.cables[0].puntos).toEqual([{ x: 60, y: 160 }])
+    expect(e.cables[1].puntos).toEqual([{ x: 300, y: 120 }])
+  })
+
+  it('borrar el grupo borra sus componentes y cables', () => {
+    const e = borrarGrupo(armado(), { componentes: ['c1', 'c2'], cables: [] })
+    expect(e.componentes.map((c) => c.id)).toEqual(['c3'])
+    expect(e.cables).toEqual([])
   })
 })

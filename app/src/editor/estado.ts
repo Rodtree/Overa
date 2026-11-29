@@ -1,7 +1,7 @@
 // Operaciones del editor sobre el esquema. Son funciones puras: reciben un esquema
 // y devuelven otro nuevo, así el deshacer es guardar los esquemas anteriores.
 import type { Cable, Componente, Esquema, PuntoConexion } from '../motor-pkg/motor.js'
-import { G, SIMBOLOS, girar, simbolo, type DefSimbolo, type Punto } from './simbolos'
+import { G, SIMBOLOS, caja, girar, simbolo, type DefSimbolo, type Punto } from './simbolos'
 
 export const esquemaVacio = (): Esquema => ({ version: 1, titulo: 'Esquema nuevo', componentes: [], cables: [] })
 
@@ -337,6 +337,73 @@ export function vertices(a: Punto, puntos: Punto[], b: Punto): Punto[] {
 }
 
 export const ruta = (vs: Punto[]) => vs.map((v, i) => `${i ? 'L' : 'M'}${v.x} ${v.y}`).join('')
+
+/** Selección de varios elementos a la vez. */
+export interface Grupo {
+  componentes: string[]
+  cables: string[]
+}
+
+/**
+ * Mueve varios componentes juntos. Los quiebres de los cables que unen dos componentes del grupo
+ * se mueven con ellos, así el dibujo no se deforma.
+ */
+export function moverGrupo(esq: Esquema, ids: string[], dx: number, dy: number): Esquema {
+  if (!dx && !dy) return esq
+  const dentro = new Set(ids)
+  return {
+    ...esq,
+    componentes: esq.componentes.map((c) => (dentro.has(c.id) ? { ...c, x: c.x + dx, y: c.y + dy } : c)),
+    cables: esq.cables.map((w) =>
+      w.puntos?.length && dentro.has(w.desde.componente) && dentro.has(w.hasta.componente)
+        ? { ...w, puntos: w.puntos.map((q) => ({ x: q.x + dx, y: q.y + dy })) }
+        : w,
+    ),
+  }
+}
+
+/** Borra varios componentes (con sus cables) y cables sueltos. */
+export function borrarGrupo(esq: Esquema, g: Grupo): Esquema {
+  let e = esq
+  for (const id of g.cables) e = borrarCable(e, id)
+  for (const id of g.componentes) e = borrar(e, id)
+  return e
+}
+
+/** Caja de un componente en el lienzo, en píxeles, ya girada. */
+export function cajaEnLienzo(c: Componente) {
+  const def = simbolo(c.simbolo)
+  if (!def) return { x0: c.x, y0: c.y, x1: c.x, y1: c.y }
+  const k = caja(def)
+  const a = girar({ x: k.x, y: k.y }, c.rotacion ?? 0)
+  const b = girar({ x: k.x + k.w, y: k.y + Math.max(k.h, 1) }, c.rotacion ?? 0)
+  return {
+    x0: c.x + Math.min(a.x, b.x) * G,
+    y0: c.y + Math.min(a.y, b.y) * G,
+    x1: c.x + Math.max(a.x, b.x) * G,
+    y1: c.y + Math.max(a.y, b.y) * G,
+  }
+}
+
+/**
+ * Lo que queda dentro de un rectángulo de selección: los componentes enteros adentro
+ * y los cables cuyos dos extremos son de esos componentes.
+ */
+export function dentroDe(esq: Esquema, r: { x0: number; y0: number; x1: number; y1: number }): Grupo {
+  const x0 = Math.min(r.x0, r.x1)
+  const x1 = Math.max(r.x0, r.x1)
+  const y0 = Math.min(r.y0, r.y1)
+  const y1 = Math.max(r.y0, r.y1)
+  const componentes = esq.componentes
+    .filter((c) => {
+      const k = cajaEnLienzo(c)
+      return k.x0 >= x0 && k.x1 <= x1 && k.y0 >= y0 && k.y1 <= y1
+    })
+    .map((c) => c.id)
+  const ids = new Set(componentes)
+  const cables = esq.cables.filter((w) => ids.has(w.desde.componente) && ids.has(w.hasta.componente)).map((w) => w.id)
+  return { componentes, cables }
+}
 
 /** Lee un esquema guardado. Si no sirve, devuelve null. */
 export function leerEsquema(texto: string | null): Esquema | null {

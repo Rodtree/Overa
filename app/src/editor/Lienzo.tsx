@@ -1,13 +1,28 @@
 import { useEffect, useRef, useState, type MouseEvent as ME, type PointerEvent as PE } from 'react'
 import type { Esquema, PuntoConexion } from '../motor-pkg/motor.js'
 import { Dibujo } from './Dibujo'
-import { cablear, conectados, dividirCable, mover, moverQuiebre, posicionBorne, posicionesBornes, ruta, vertices } from './estado'
+import {
+  cablear,
+  conectados,
+  dentroDe,
+  dividirCable,
+  mover,
+  moverGrupo,
+  moverQuiebre,
+  posicionBorne,
+  posicionesBornes,
+  ruta,
+  vertices,
+} from './estado'
+import { comoGrupo, seleccionDe, type Seleccion } from './seleccion'
 import { G, ajustar, caja, girar, simbolo, type Punto } from './simbolos'
 
 /** Cable a medio hacer: desde qué borne sale y por qué quiebres pasa. */
 export type Cableado = { desde: PuntoConexion; puntos: Punto[] } | null
 
-export type Seleccion = { tipo: 'componente' | 'cable'; id: string } | null
+export type { Seleccion }
+
+const alternar = (lista: string[], id: string) => (lista.includes(id) ? lista.filter((x) => x !== id) : [...lista, id])
 
 export interface Vista {
   ox: number
@@ -32,6 +47,8 @@ type Arrastre =
   | { tipo: 'mover'; id: string; dx: number; dy: number; movio: boolean; union?: PuntoConexion }
   | { tipo: 'quiebre'; cable: string; i: number; movio: boolean }
   | { tipo: 'pinza'; d0: number; m0: Punto; v0: Vista }
+  | { tipo: 'grupo'; ids: string[]; x0: number; y0: number; base: Esquema; movio: boolean }
+  | { tipo: 'caja'; x0: number; y0: number; cx: number; cy: number; sumar: boolean; movio: boolean }
   | { tipo: 'desplazar'; x0: number; y0: number; ox: number; oy: number; movio: boolean }
 
 export const ESCALA_MIN = 0.3
@@ -41,6 +58,8 @@ export function Lienzo(p: Props) {
   const svg = useRef<SVGSVGElement>(null)
   const arrastre = useRef<Arrastre | null>(null)
   const [cursor, setCursor] = useState<Punto | null>(null)
+  // Rectángulo de selección mientras se arrastra (en coordenadas del lienzo).
+  const [rect, setRect] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null)
   const { esquema, vista } = p
 
   const aMundo = (e: { clientX: number; clientY: number }): Punto => {
@@ -94,9 +113,13 @@ export function Lienzo(p: Props) {
 
   /** Se mira antes que los componentes: filtra botones y arranca la pinza al apoyar el segundo dedo. */
   const alApoyar = (e: PE) => {
-    // Solo el botón izquierdo del mouse dibuja; el derecho y la rueda no hacen nada.
+    // Con el mouse, el botón izquierdo dibuja y selecciona; la rueda o el derecho apretados desplazan el lienzo.
     if (e.pointerType === 'mouse' && e.button !== 0) {
       e.stopPropagation()
+      if (e.button === 1 || e.button === 2) {
+        e.preventDefault()
+        empezar(e, { tipo: 'desplazar', x0: e.clientX, y0: e.clientY, ox: vista.ox, oy: vista.oy, movio: false })
+      }
       return
     }
     if (e.pointerType === 'mouse') return
@@ -118,6 +141,18 @@ export function Lienzo(p: Props) {
     // El botón se soltó fuera de la ventana o detrás de un menú: se corta el arrastre.
     if (e.pointerType === 'mouse' && e.buttons === 0) {
       arrastre.current = null
+      return
+    }
+    if (a.tipo === 'caja') {
+      if (Math.abs(e.clientX - a.cx) + Math.abs(e.clientY - a.cy) > 3) a.movio = true
+      if (a.movio) setRect({ x0: a.x0, y0: a.y0, x1: m.x, y1: m.y })
+      return
+    }
+    if (a.tipo === 'grupo') {
+      const dx = ajustar(m.x - a.x0)
+      const dy = ajustar(m.y - a.y0)
+      p.cambiar(moverGrupo(a.base, a.ids, dx, dy), !a.movio)
+      if (dx || dy) a.movio = true
       return
     }
     if (a.tipo === 'pinza') {
@@ -162,7 +197,22 @@ export function Lienzo(p: Props) {
     }
     if (e.pointerType === 'mouse' && e.button !== 0) return
     arrastre.current = null
-    if (a?.tipo === 'desplazar' && !a.movio) {
+    if (a?.tipo === 'caja' && a.movio) {
+      // Rectángulo: elige lo que quedó adentro (con Shift, lo suma a lo que ya estaba elegido).
+      const m = aMundo(e)
+      const nuevo = dentroDe(esquema, { x0: a.x0, y0: a.y0, x1: m.x, y1: m.y })
+      const previo = a.sumar ? comoGrupo(p.seleccion) : { componentes: [], cables: [] }
+      p.setSeleccion(
+        seleccionDe({
+          componentes: [...new Set([...previo.componentes, ...nuevo.componentes])],
+          cables: [...new Set([...previo.cables, ...nuevo.cables])],
+        }),
+      )
+      setRect(null)
+      return
+    }
+    setRect(null)
+    if ((a?.tipo === 'desplazar' || a?.tipo === 'caja') && !a.movio) {
       // Tocar el fondo mientras se cablea deja un quiebre; si no, deselecciona.
       if (p.cableando) {
         const m = aMundo(e)
@@ -177,9 +227,25 @@ export function Lienzo(p: Props) {
   const tomar = (e: PE, id: string, x: number, y: number) => {
     if (!p.editable || p.cableando) return
     e.stopPropagation()
-    p.setSeleccion({ tipo: 'componente', id })
+    const g = comoGrupo(p.seleccion)
+    // Shift + clic: suma o saca el componente de la selección.
+    if (e.shiftKey) {
+      p.setSeleccion(seleccionDe({ ...g, componentes: alternar(g.componentes, id) }))
+      return
+    }
     const m = aMundo(e)
+    // Si ya era parte de una selección de varios, se arrastra todo el grupo.
+    if (p.seleccion?.tipo === 'grupo' && g.componentes.includes(id)) {
+      empezar(e, { tipo: 'grupo', ids: g.componentes, x0: m.x, y0: m.y, base: esquema, movio: false })
+      return
+    }
+    p.setSeleccion({ tipo: 'componente', id })
     empezar(e, { tipo: 'mover', id, dx: m.x - x, dy: m.y - y, movio: false })
+  }
+
+  const elegido = (tipo: 'componente' | 'cable', id: string) => {
+    const g = comoGrupo(p.seleccion)
+    return (tipo === 'componente' ? g.componentes : g.cables).includes(id)
   }
 
   const tocarBorne = (e: PE, punto: PuntoConexion) => {
@@ -208,7 +274,10 @@ export function Lienzo(p: Props) {
     if (!p.editable) return
     e.stopPropagation()
     if (!p.cableando) {
-      p.setSeleccion({ tipo: 'cable', id: cableId })
+      if (e.shiftKey) {
+        const g = comoGrupo(p.seleccion)
+        p.setSeleccion(seleccionDe({ ...g, cables: alternar(g.cables, cableId) }))
+      } else p.setSeleccion({ tipo: 'cable', id: cableId })
       return
     }
     const [partido, union] = dividirCable(esquema, cableId, aMundo(e))
@@ -234,7 +303,14 @@ export function Lienzo(p: Props) {
       ref={svg}
       className={`lienzo ${p.cableando ? 'cableando' : ''}`}
       onPointerDownCapture={alApoyar}
-      onPointerDown={(e) => empezar(e, { tipo: 'desplazar', x0: e.clientX, y0: e.clientY, ox: vista.ox, oy: vista.oy, movio: false })}
+      onPointerDown={(e) => {
+        // Con el mouse, arrastrar el fondo dibuja un rectángulo de selección; con el dedo, desplaza.
+        if (e.pointerType === 'mouse' && p.editable) {
+          const m = aMundo(e)
+          empezar(e, { tipo: 'caja', x0: m.x, y0: m.y, cx: e.clientX, cy: e.clientY, sumar: e.shiftKey, movio: false })
+        } else empezar(e, { tipo: 'desplazar', x0: e.clientX, y0: e.clientY, ox: vista.ox, oy: vista.oy, movio: false })
+      }}
+      onContextMenu={(e) => e.preventDefault()}
       onPointerMove={alMover}
       onPointerUp={alSoltar}
       onPointerCancel={alSoltar}
@@ -253,18 +329,19 @@ export function Lienzo(p: Props) {
           const a = posicionBorne(esquema, w.desde)
           const b = posicionBorne(esquema, w.hasta)
           if (!a || !b) return null
-          const elegido = p.seleccion?.tipo === 'cable' && p.seleccion.id === w.id
+          const esElegido = elegido('cable', w.id)
           const d = ruta(vertices(a, w.puntos ?? [], b))
           return (
             <g
               key={w.id}
-              className={`cable ${elegido ? 'elegido' : ''}`}
+              className={`cable ${esElegido ? 'elegido' : ''}`}
               onPointerDown={(e) => tocarCable(e, w.id)}
               onDoubleClick={(e) => derivar(e, w.id)}
             >
               <path d={d} className="toque" />
               <path d={d} />
-              {elegido &&
+              {esElegido &&
+                p.seleccion?.tipo === 'cable' &&
                 p.editable &&
                 (w.puntos ?? []).map((q, i) => (
                   <rect
@@ -287,7 +364,7 @@ export function Lienzo(p: Props) {
         {esquema.componentes.map((c) => {
           const def = simbolo(c.simbolo)
           if (!def) return null
-          const elegido = p.seleccion?.tipo === 'componente' && p.seleccion.id === c.id
+          const esElegido = elegido('componente', c.id)
           const k = caja(def)
           const bornes = posicionesBornes(c)
           // Caja girada, para ubicar la designación a la izquierda.
@@ -305,7 +382,7 @@ export function Lienzo(p: Props) {
             const q = bornes[0].p
             const punto = { componente: c.id, borne: '1' }
             return (
-              <g key={c.id} className={`componente union ${elegido ? 'elegido' : ''}`}>
+              <g key={c.id} className={`componente union ${esElegido ? 'elegido' : ''}`}>
                 <circle cx={q.x} cy={q.y} r={4} className={`borne ${unidos.has(`${c.id}:1`) ? 'conectado' : 'suelto'}`} />
                 <circle
                   cx={q.x}
@@ -315,6 +392,7 @@ export function Lienzo(p: Props) {
                   onPointerDown={(e) => {
                     if (!p.editable) return
                     if (p.cableando) return tocarBorne(e, punto)
+                    if (e.shiftKey || (p.seleccion?.tipo === 'grupo' && elegido('componente', c.id))) return tomar(e, c.id, c.x, c.y)
                     e.stopPropagation()
                     p.setSeleccion({ tipo: 'componente', id: c.id })
                     const m = aMundo(e)
@@ -327,7 +405,7 @@ export function Lienzo(p: Props) {
             )
           }
           return (
-            <g key={c.id} className={`componente ${elegido ? 'elegido' : ''}`}>
+            <g key={c.id} className={`componente ${esElegido ? 'elegido' : ''}`}>
               <g
                 transform={`translate(${c.x} ${c.y}) rotate(${c.rotacion ?? 0})`}
                 onPointerDown={(e) => tomar(e, c.id, c.x, c.y)}
@@ -372,6 +450,15 @@ export function Lienzo(p: Props) {
           )
         })}
 
+        {rect && (
+          <rect
+            className="seleccion"
+            x={Math.min(rect.x0, rect.x1)}
+            y={Math.min(rect.y0, rect.y1)}
+            width={Math.abs(rect.x1 - rect.x0)}
+            height={Math.abs(rect.y1 - rect.y0)}
+          />
+        )}
         {origen && cursor && p.cableando && (
           <path
             d={ruta(vertices(origen, p.cableando.puntos, { x: ajustar(cursor.x), y: ajustar(cursor.y) }))}

@@ -552,3 +552,11 @@ kbd {
 .propiedades small.error {
   margin-top: -4px;
 }
+
+.lienzo .seleccion {
+  fill: color-mix(in srgb, #1f6feb 10%, transparent);
+  stroke: #1f6feb;
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}

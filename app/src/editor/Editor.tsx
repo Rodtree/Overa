@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Esquema } from '../motor-pkg/motor.js'
 import { PanelSimulacion } from '../PanelSimulacion'
-import { agregar, borrar, borrarCable, esquemaVacio, leerEsquema, posicionesBornes, rotar } from './estado'
-import { ESCALA_MAX, ESCALA_MIN, Lienzo, type Cableado, type Seleccion, type Vista } from './Lienzo'
+import { agregar, borrar, borrarCable, borrarGrupo, esquemaVacio, leerEsquema, posicionesBornes, rotar } from './estado'
+import { ESCALA_MAX, ESCALA_MIN, Lienzo, type Cableado, type Vista } from './Lienzo'
+import { seleccionDe, type Seleccion } from './seleccion'
 import { Paleta } from './Paleta'
 import { Campo, Propiedades } from './Propiedades'
 import { G, ajustar, caja, simbolo } from './simbolos'
@@ -78,7 +79,13 @@ export function Editor({ activo }: { activo: boolean }) {
 
   const borrarSeleccion = useCallback(() => {
     if (!seleccion) return
-    cambiar(seleccion.tipo === 'componente' ? borrar(esquema, seleccion.id) : borrarCable(esquema, seleccion.id))
+    cambiar(
+      seleccion.tipo === 'grupo'
+        ? borrarGrupo(esquema, seleccion)
+        : seleccion.tipo === 'componente'
+          ? borrar(esquema, seleccion.id)
+          : borrarCable(esquema, seleccion.id),
+    )
     setSeleccion(null)
     setCableando(null)
   }, [seleccion, esquema, cambiar])
@@ -186,6 +193,10 @@ export function Editor({ activo }: { activo: boolean }) {
       } else if (ctrl && e.key.toLowerCase() === 'y') {
         e.preventDefault()
         rehacer()
+      } else if (ctrl && e.key.toLowerCase() === 'a') {
+        e.preventDefault()
+        setCableando(null)
+        setSeleccion(seleccionDe({ componentes: esquema.componentes.map((c) => c.id), cables: esquema.cables.map((w) => w.id) }))
       } else if (ctrl || e.altKey) {
         return
       } else if (e.key === 'r' || e.key === 'R') {
@@ -200,7 +211,7 @@ export function Editor({ activo }: { activo: boolean }) {
     }
     window.addEventListener('keydown', tecla)
     return () => window.removeEventListener('keydown', tecla)
-  }, [deshacer, rehacer, rotarSeleccion, borrarSeleccion, simulando, activo])
+  }, [deshacer, rehacer, rotarSeleccion, borrarSeleccion, simulando, activo, esquema])
 
   return (
     <div className={`editor ${simulando ? 'simulando' : ''}`}>

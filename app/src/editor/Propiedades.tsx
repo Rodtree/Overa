@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type InputHTMLAttributes } from 'react'
 import type { Esquema } from '../motor-pkg/motor.js'
 import { cambiarParametros, contactores, enderezar, errorNombre, errorNumero, esNumerable, renombrar, renumerar } from './estado'
-import type { Seleccion } from './Lienzo'
+import type { Seleccion } from './seleccion'
 import { simbolo } from './simbolos'
 
 interface Props {
@@ -74,12 +74,27 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar }: Prop
     return (
       <aside className="propiedades">
         <p className="sub">
-          Tocá un componente de la lista para agregarlo; después arrastralo a su lugar. Para cablear, tocá un borne y después otro; en el medio podés tocar el fondo para hacer quiebres, o terminar sobre otro cable para unirlo. Dos cables que se cruzan no se conectan. Arrastrá el fondo
-          para moverte y usá la rueda para el zoom.
+          Tocá un componente de la lista para agregarlo; después arrastralo a su lugar. Para cablear, tocá un borne y después otro; en el medio podés tocar el fondo para hacer quiebres, o terminar sobre otro cable para unirlo. Dos cables que se cruzan no se conectan. Arrastrá el fondo para elegir varios (o Shift + clic de a uno). Para moverte por el lienzo arrastrá con la rueda o el botón derecho; en el celular, con un dedo. La rueda hace zoom.
         </p>
         <p className="sub atajos">
-          <kbd>R</kbd> rota · <kbd>Supr</kbd> borra · <kbd>Esc</kbd> cancela · <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace
+          <kbd>R</kbd> rota · <kbd>Supr</kbd> borra · <kbd>Esc</kbd> cancela · <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace · <kbd>Ctrl</kbd>+<kbd>A</kbd> elige todo
         </p>
+      </aside>
+    )
+  }
+
+  if (seleccion.tipo === 'grupo') {
+    const n = seleccion.componentes.filter((id) => !esquema.componentes.find((c) => c.id === id && c.tipo === 'borne')).length
+    return (
+      <aside className="propiedades">
+        <h3>Selección</h3>
+        <p>
+          {n} {n === 1 ? 'componente' : 'componentes'} y {seleccion.cables.length} {seleccion.cables.length === 1 ? 'cable' : 'cables'}
+        </p>
+        <small className="sub">Arrastrá cualquiera de los elegidos para mover todo junto. Shift + clic suma o saca uno.</small>
+        <div className="fila chica">
+          <button onClick={borrar}>Borrar todo (Supr)</button>
+        </div>
       </aside>
     )
   }
