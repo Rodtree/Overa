@@ -37,6 +37,16 @@ Plan completo: [`docs/PLAN.md`](docs/PLAN.md). Página publicada: https://rodtre
 - **Bornes según IEC 60947:** auxiliares x1-x2 NC y x3-x4 NA; temporizados x5-x6 NC y x7-x8 NA;
   polos 1-2, 3-4, 5-6; relé térmico 95-96 NC y 97-98 NA. Ver `motor/src/bornes.rs`.
 
+## Rutina de cierre de cada bloque
+
+Cuando Rodrigo confirma un bloque, OpenCode hace tres tareas, cada una en su rama `opencode/<tarea>`:
+1. **Pruebas extra** del bloque (motor o `app/src/editor/*.test.ts`).
+2. **Preguntas frecuentes** del README actualizadas con lo nuevo.
+3. **Cacería de errores de solo lectura:** un informe con pasos para reproducir; no toca código.
+
+Todo agente pega la salida completa de `cargo test` / `npm test` en su respuesta. Sin esa salida, la tarea no
+se da por hecha. Claude revisa cada rama antes de unirla.
+
 ## Comandos
 
 ```bash
@@ -70,8 +80,8 @@ dejes por las dudas.
 | 1. Motor: red y mando | Hecho y confirmado por Rodrigo |
 | 2. Motor: tiempo | Hecho y confirmado por Rodrigo |
 | 3. Motor: potencia y fallas | Hecho y confirmado por Rodrigo |
-| 4. Lienzo | Rodrigo lo probó; se agregaron quiebres y uniones, falta que los confirme |
-| 5. Símbolos y propiedades | Pendiente |
+| 4. Lienzo | Hecho y confirmado por Rodrigo |
+| 5. Símbolos y propiedades | En curso |
 | 6. Simulación visual | Pendiente |
 | 7. Guardar y exportar | Pendiente |
 | 8. Publicación | Pendiente |
@@ -79,8 +89,11 @@ dejes por las dudas.
 ### Paso actual
 
 Decidido: Claude hace la interfaz (bloques 4–8); OpenCode queda para tareas chicas en ramas `opencode/*`.
-Bloque 4 publicado; espera la prueba de Rodrigo (criterio: dibujar a mano un arranque directo y simularlo).
-Cómo quedó:
+Bloque 4 confirmado. Bloque 5 en curso, en este orden: (1) motor: fuente de 24 Vcc (+ y −) y tensión nominal
+por bobina; (2) set IEC prolijo (guardamotor magnetotérmico, termomagnética, auxiliares 13-14/21-22) y propiedades
+(color de luz piloto); (3) referencias cruzadas bajo las bobinas; (4) abrir los ejemplos en el editor.
+Componentes nuevos (presostato, termostato, otros temporizadores) quedan para la etapa 2.
+Cómo quedó el editor (bloque 4):
 - `Componente.simbolo` (id del catálogo) y `Componente.bornes` (bornes que muestra). El motor los ignora.
 - `app/src/editor/`: `simbolos.ts` (catálogo y geometría en cuadros de 20 px), `estado.ts` (funciones puras:
   agregar, mover, rotar, borrar, renombrar, renumerar, cablear; pruebas en `estado.test.ts`), `Dibujo.tsx`
