@@ -95,6 +95,35 @@ npm test                                    # pruebas de la app
 npm run dev                                 # abre la app en http://localhost:5173
 ```
 
+## Preguntas frecuentes
+
+### ¿Qué ejemplos hay en la página?
+Tres circuitos para probar lo que simula el motor:
+- **Arranque directo**: S1 arranca, 13-14 retiene, S0 para y se puede disparar el térmico.
+- **Inversión de giro**: doble enclavamiento; para cambiar de sentido hay que parar con S0. Si quemás un solo fusible (F3, F4 o F5), el motor queda en falta de fase y a los 4 s dispara el relé térmico.
+- **Estrella-triángulo**: arranca en estrella y a los 4 s pasa a triángulo.
+
+Cada ejemplo trae debajo una ayuda con qué probar.
+
+### ¿Para qué sirven la cámara lenta y el paso a paso?
+La simulación corre en tiempo real, y la podés frenar para ver detalles:
+- **Cámara lenta** (×0,1 y ×0,01): en la más lenta se ven los retardos de cada contactor (cierra a los 20 ms y abre a los 15 ms), por ejemplo cuando KM2 suelta antes de que cierre KM3 en el estrella-triángulo.
+- **Paso a paso**: en Pausa aparece el botón "Siguiente cambio ▸", que avanza justo hasta el próximo cambio. Sirve para seguir la secuencia exacta de enclavamientos y temporizadores.
+
+### ¿Cómo se accionan los pulsadores?
+- **Pulsadores NA y NC**: hay que **mantenerlos apretados**, como en el tablero real. Al soltar vuelven a reposo.
+- **Selectores y seta de emergencia**: se accionan con un clic y quedan en esa posición hasta el siguiente clic.
+
+### ¿Qué pasa cuando dispara una protección?
+- **Cortocircuito**: dispara sola la protección más cercana a la falla (fusible, termomagnética o guardamotor) y aparece un aviso. Lo que está aguas abajo queda sin tensión.
+- **Falta de fase**: el motor no gira y zumba; a los 4 s dispara el relé térmico o el guardamotor que lo protege.
+- **Sobrecarga**: se simula con el botón "Disparar" del relé térmico. Su contacto 95-96 abre (corta el mando) y el 97-98 cierra (enciende el piloto de falla).
+
+### ¿Cómo se rearma?
+- **Fusible**: botón "Reponer".
+- **Relé térmico, termomagnética y guardamotor**: botón "Rearmar".
+- Si la falla sigue presente (por ejemplo, el cortocircuito), la protección vuelve a disparar en el acto.
+
 ## Autor
 
 Rodrigo ([@Rodtree](https://github.com/Rodtree)), estudiante de la Tecnicatura Superior en Automatización y Robótica.
