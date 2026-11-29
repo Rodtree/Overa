@@ -24,7 +24,7 @@ export function Paleta({ agregar }: { agregar: (simboloId: string) => void }) {
         <details key={cat} open>
           <summary>{cat}</summary>
           <div className="items">
-            {SIMBOLOS.filter((s) => s.categoria === cat).map((s) => (
+            {SIMBOLOS.filter((s) => s.categoria === cat && !s.oculto).map((s) => (
               <button key={s.id} onClick={() => agregar(s.id)} title={`Agregar ${s.rotulo}`}>
                 <Icono def={s} />
                 <span>{s.rotulo}</span>

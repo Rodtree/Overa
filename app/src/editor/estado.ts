@@ -150,8 +150,8 @@ export function renumerar(esq: Esquema, id: string, n: number): Esquema {
 export const cambiarParametros = (esq: Esquema, id: string, parametros: Componente['parametros']) =>
   cambiar(esq, id, (c) => ({ ...c, parametros }))
 
-/** Une dos bornes con un cable. No repite cables ni une un borne consigo mismo. */
-export function cablear(esq: Esquema, a: PuntoConexion, b: PuntoConexion): [Esquema, string | null] {
+/** Une dos bornes con un cable, pasando por los puntos de quiebre. No repite cables ni une un borne consigo mismo. */
+export function cablear(esq: Esquema, a: PuntoConexion, b: PuntoConexion, puntos: Punto[] = []): [Esquema, string | null] {
   if (clave(a) === clave(b)) return [esq, null]
   const repetido = esq.cables.some(
     (w) => (clave(w.desde) === clave(a) && clave(w.hasta) === clave(b)) || (clave(w.desde) === clave(b) && clave(w.hasta) === clave(a)),
@@ -161,8 +161,69 @@ export function cablear(esq: Esquema, a: PuntoConexion, b: PuntoConexion): [Esqu
     esq.cables.map((w) => w.id),
     'w',
   )
-  const cable: Cable = { id, desde: a, hasta: b }
+  const cable: Cable = { id, desde: a, hasta: b, ...(puntos.length ? { puntos } : {}) }
   return [{ ...esq, cables: [...esq.cables, cable] }, id]
+}
+
+/** Mueve un punto de quiebre de un cable. */
+export const moverQuiebre = (esq: Esquema, cableId: string, i: number, p: Punto): Esquema => ({
+  ...esq,
+  cables: esq.cables.map((w) => (w.id === cableId ? { ...w, puntos: (w.puntos ?? []).map((q, j) => (j === i ? p : q)) } : w)),
+})
+
+/** Saca los quiebres de un cable: vuelve al recorrido automático. */
+export const enderezar = (esq: Esquema, cableId: string): Esquema => ({
+  ...esq,
+  cables: esq.cables.map((w) => (w.id === cableId ? { id: w.id, desde: w.desde, hasta: w.hasta } : w)),
+})
+
+/** Distancia de un punto a un segmento. */
+function distancia(p: Punto, a: Punto, b: Punto) {
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  const l = dx * dx + dy * dy
+  const t = l ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l)) : 0
+  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy))
+}
+
+/** Lleva un punto al segmento más cercano de una poligonal ortogonal. Devuelve el punto y el índice del segmento. */
+function sobreRecorrido(vs: Punto[], p: Punto): [Punto, number] {
+  let mejor = 0
+  for (let i = 1; i < vs.length - 1; i++) if (distancia(p, vs[i], vs[i + 1]) < distancia(p, vs[mejor], vs[mejor + 1])) mejor = i
+  const a = vs[mejor]
+  const b = vs[mejor + 1]
+  const q = a.x === b.x ? { x: a.x, y: ajustarG(p.y) } : { x: ajustarG(p.x), y: a.y }
+  // Que no se salga del segmento.
+  q.x = Math.min(Math.max(q.x, Math.min(a.x, b.x)), Math.max(a.x, b.x))
+  q.y = Math.min(Math.max(q.y, Math.min(a.y, b.y)), Math.max(a.y, b.y))
+  return [q, mejor]
+}
+
+const ajustarG = (v: number) => Math.round(v / G) * G
+
+/**
+ * Pone un punto de unión sobre un cable, en el lugar tocado, y lo parte en dos.
+ * El dibujo no cambia: los quiebres de cada mitad quedan fijos.
+ */
+export function dividirCable(esq: Esquema, cableId: string, p: Punto): [Esquema, string | null] {
+  const w = esq.cables.find((x) => x.id === cableId)
+  const a = w && posicionBorne(esq, w.desde)
+  const b = w && posicionBorne(esq, w.hasta)
+  if (!w || !a || !b) return [esq, null]
+  const vs = vertices(a, w.puntos ?? [], b)
+  const [q, i] = sobreRecorrido(vs, p)
+  const [conUnion, union] = agregar(esq, 'union', q.x, q.y)
+  const u: PuntoConexion = { componente: union, borne: '1' }
+  const primeros = vs.slice(1, i + 1).filter((v) => !(v.x === q.x && v.y === q.y))
+  const ultimos = vs.slice(i + 1, -1).filter((v) => !(v.x === q.x && v.y === q.y))
+  const resto = conUnion.cables.filter((x) => x.id !== cableId)
+  const idNuevo = proximoId(
+    esq.cables.map((x) => x.id),
+    'w',
+  )
+  const mitad1: Cable = { id: w.id, desde: w.desde, hasta: u, ...(primeros.length ? { puntos: primeros } : {}) }
+  const mitad2: Cable = { id: idNuevo, desde: u, hasta: w.hasta, ...(ultimos.length ? { puntos: ultimos } : {}) }
+  return [{ ...conUnion, cables: [...resto, mitad1, mitad2] }, union]
 }
 
 /** Bornes con al menos un cable, como "c3:A1". */
@@ -184,12 +245,29 @@ export function posicionBorne(esq: Esquema, p: PuntoConexion): Punto | undefined
   return c && posicionesBornes(c).find((b) => b.borne === p.borne)?.p
 }
 
-/** Recorrido ortogonal de un cable: baja (o sube) hasta la mitad, cruza y sigue. */
-export function ruta(a: Punto, b: Punto): string {
-  if (a.x === b.x || a.y === b.y) return `M${a.x} ${a.y}L${b.x} ${b.y}`
-  const my = Math.round((a.y + b.y) / 2 / (G / 2)) * (G / 2)
-  return `M${a.x} ${a.y}V${my}H${b.x}V${b.y}`
+/**
+ * Vértices del recorrido ortogonal de un cable. Sin quiebres: baja (o sube) hasta la mitad, cruza y sigue.
+ * Con quiebres: sale del borne en vertical, entre quiebres va primero en horizontal y llega al borne en vertical.
+ */
+export function vertices(a: Punto, puntos: Punto[], b: Punto): Punto[] {
+  const alineados = (p: Punto, q: Punto) => p.x === q.x || p.y === q.y
+  if (!puntos.length) {
+    if (alineados(a, b)) return [a, b]
+    const my = Math.round((a.y + b.y) / 2 / (G / 2)) * (G / 2)
+    return [a, { x: a.x, y: my }, { x: b.x, y: my }, b]
+  }
+  const sec = [a, ...puntos, b]
+  const vs = [a]
+  for (let i = 1; i < sec.length; i++) {
+    const p = sec[i - 1]
+    const q = sec[i]
+    if (!alineados(p, q)) vs.push(i === 1 ? { x: p.x, y: q.y } : { x: q.x, y: p.y })
+    vs.push(q)
+  }
+  return vs
 }
+
+export const ruta = (vs: Punto[]) => vs.map((v, i) => `${i ? 'L' : 'M'}${v.x} ${v.y}`).join('')
 
 /** Lee un esquema guardado. Si no sirve, devuelve null. */
 export function leerEsquema(texto: string | null): Esquema | null {

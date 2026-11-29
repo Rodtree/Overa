@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { Esquema, PuntoConexion } from '../motor-pkg/motor.js'
+import type { Esquema } from '../motor-pkg/motor.js'
 import { PanelSimulacion } from '../PanelSimulacion'
 import { agregar, borrar, borrarCable, esquemaVacio, leerEsquema, posicionesBornes, rotar } from './estado'
-import { ESCALA_MAX, ESCALA_MIN, Lienzo, type Seleccion, type Vista } from './Lienzo'
+import { ESCALA_MAX, ESCALA_MIN, Lienzo, type Cableado, type Seleccion, type Vista } from './Lienzo'
 import { Paleta } from './Paleta'
 import { Propiedades } from './Propiedades'
 import { G, ajustar, caja, simbolo } from './simbolos'
@@ -28,7 +28,7 @@ const MAX_HISTORIA = 100
 export function Editor() {
   const [historia, setHistoria] = useState<Historia>(() => ({ pasado: [], presente: cargarBorrador(), futuro: [] }))
   const [seleccion, setSeleccion] = useState<Seleccion>(null)
-  const [cableando, setCableando] = useState<PuntoConexion | null>(null)
+  const [cableando, setCableando] = useState<Cableado>(null)
   const [vista, setVista] = useState<Vista>({ ox: 80, oy: 40, escala: 1 })
   const [simulando, setSimulando] = useState(false)
   const contenedor = useRef<HTMLDivElement>(null)
@@ -233,7 +233,7 @@ export function Editor() {
             cableando={cableando}
             setCableando={setCableando}
           />
-          {cableando && <p className="cartel">Tocá otro borne para terminar el cable (Esc cancela)</p>}
+          {cableando && <p className="cartel">Tocá el fondo para hacer un quiebre, y un borne o un cable para terminar (Esc cancela)</p>}
         </div>
         {!simulando && (
           <Propiedades

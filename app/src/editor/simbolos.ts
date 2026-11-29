@@ -28,6 +28,7 @@ export type Forma =
   | 'piloto'
   | 'motor'
   | 'enclavamiento'
+  | 'union'
 
 export interface DefSimbolo {
   id: string
@@ -45,6 +46,8 @@ export interface DefSimbolo {
   enlaza?: boolean
   /** Contacto auxiliar con numeración automática: NA → n3-n4, NC → n1-n2. */
   contacto?: 'na' | 'nc'
+  /** No aparece en la paleta (el punto de unión se crea tocando un cable). */
+  oculto?: boolean
   /** Rótulo dentro del símbolo (motores, alimentación). */
   texto?: string
 }
@@ -292,6 +295,17 @@ export const SIMBOLOS: DefSimbolo[] = [
     bornes: [],
     posiciones: [],
   },
+  {
+    id: 'union',
+    rotulo: 'Punto de unión',
+    categoria: 'Cables',
+    tipo: 'borne',
+    prefijo: 'X',
+    forma: 'union',
+    bornes: ['1'],
+    posiciones: [{ x: 0, y: 0 }],
+    oculto: true,
+  },
   // Temporizadores
   {
     id: 'tcon_bobina',
@@ -410,7 +424,7 @@ export function simbolo(id: string | undefined): DefSimbolo | undefined {
   return id ? POR_ID.get(id) : undefined
 }
 
-export const CATEGORIAS = [...new Set(SIMBOLOS.map((s) => s.categoria))]
+export const CATEGORIAS = [...new Set(SIMBOLOS.filter((s) => !s.oculto).map((s) => s.categoria))]
 
 /** Gira un punto 90° por cada cuarto de vuelta, en sentido horario (y hacia abajo). */
 export function girar(p: Punto, rotacion: number): Punto {
@@ -422,6 +436,7 @@ export function girar(p: Punto, rotacion: number): Punto {
 /** Caja que encierra los bornes de un símbolo, en cuadros, sin girar. */
 export function caja(def: DefSimbolo) {
   if (def.forma === 'enclavamiento') return { x: -1, y: -1, w: 2, h: 2 }
+  if (def.forma === 'union') return { x: -0.5, y: -0.5, w: 1, h: 1 }
   const xs = def.posiciones.map((p) => p.x)
   const ys = def.posiciones.map((p) => p.y)
   const x0 = Math.min(...xs)

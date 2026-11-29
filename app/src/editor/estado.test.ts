@@ -14,6 +14,10 @@ import {
   renumerar,
   rotar,
   ruta,
+  dividirCable,
+  enderezar,
+  moverQuiebre,
+  vertices,
 } from './estado'
 import { G, SIMBOLOS, girar } from './simbolos'
 
@@ -124,11 +128,11 @@ describe('cables', () => {
   })
 
   it('ruta vertical devuelve segmentos rectos', () => {
-    expect(ruta({ x: 0, y: 0 }, { x: 0, y: 80 })).toBe('M0 0L0 80')
+    expect(ruta(vertices({ x: 0, y: 0 }, [], { x: 0, y: 80 }))).toBe('M0 0L0 80')
   })
 
   it('ruta horizontal devuelve segmentos rectos', () => {
-    expect(ruta({ x: 0, y: 0 }, { x: 80, y: 0 })).toBe('M0 0L80 0')
+    expect(ruta(vertices({ x: 0, y: 0 }, [], { x: 80, y: 0 }))).toBe('M0 0L80 0')
   })
 
   it('rotar mueve los bornes y el cable es ortogonal', () => {
@@ -139,7 +143,7 @@ describe('cables', () => {
       { borne: '13', p: { x: 100, y: 100 } },
       { borne: '14', p: { x: 100 - 4 * G, y: 100 } },
     ])
-    expect(ruta({ x: 0, y: 0 }, { x: 40, y: 80 })).toBe('M0 0V40H40V80')
+    expect(ruta(vertices({ x: 0, y: 0 }, [], { x: 40, y: 80 }))).toBe('M0 0L0 40L40 40L40 80')
   })
 })
 
@@ -178,5 +182,45 @@ describe('leer esquema', () => {
     expect(leerEsquema(JSON.stringify({ version: 1, titulo: 'T' }))).toBeNull()
     expect(leerEsquema(JSON.stringify({ version: 1, componentes: [] }))).toBeNull()
     expect(leerEsquema(JSON.stringify({ version: 1, cables: [] }))).toBeNull()
+  })
+})
+
+describe('quiebres y uniones', () => {
+  it('con quiebres sale en vertical, sigue en horizontal y llega en vertical', () => {
+    expect(vertices({ x: 0, y: 0 }, [{ x: 100, y: 40 }], { x: 200, y: 120 })).toEqual([
+      { x: 0, y: 0 },
+      { x: 0, y: 40 },
+      { x: 100, y: 40 },
+      { x: 200, y: 40 },
+      { x: 200, y: 120 },
+    ])
+  })
+
+  it('mover y enderezar un quiebre', () => {
+    let e = armar('pulsador_na', 'contactor_bobina')
+    ;[e] = cablear(e, { componente: 'c1', borne: '14' }, { componente: 'c2', borne: 'A1' }, [{ x: 20, y: 120 }])
+    e = moverQuiebre(e, 'w1', 0, { x: 40, y: 140 })
+    expect(e.cables[0].puntos).toEqual([{ x: 40, y: 140 }])
+    expect(enderezar(e, 'w1').cables[0].puntos).toBeUndefined()
+  })
+
+  it('una unión parte el cable en dos sin mover el dibujo', () => {
+    let e = esquemaVacio()
+    ;[e] = agregar(e, 'pulsador_na', 0, 0) // 14 en (0, 80)
+    ;[e] = agregar(e, 'contactor_bobina', 200, 160) // A1 en (200, 160)
+    ;[e] = cablear(e, { componente: 'c1', borne: '14' }, { componente: 'c2', borne: 'A1' })
+    // Recorrido: (0,80) → (0,120) → (200,120) → (200,160). Se toca cerca de (97, 118).
+    const [partido, union] = dividirCable(e, 'w1', { x: 97, y: 118 })
+    expect(union).toBe('c3')
+    expect(partido.componentes[2]).toMatchObject({ tipo: 'borne', nombre: 'X1', x: 100, y: 120, bornes: ['1'] })
+    expect(partido.cables).toEqual([
+      { id: 'w1', desde: { componente: 'c1', borne: '14' }, hasta: { componente: 'c3', borne: '1' }, puntos: [{ x: 0, y: 120 }] },
+      { id: 'w2', desde: { componente: 'c3', borne: '1' }, hasta: { componente: 'c2', borne: 'A1' }, puntos: [{ x: 200, y: 120 }] },
+    ])
+  })
+
+  it('cada unión tiene su propia designación', () => {
+    const e = armar('union', 'union')
+    expect(e.componentes.map((c) => c.nombre)).toEqual(['X1', 'X2'])
   })
 })

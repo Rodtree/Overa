@@ -70,7 +70,7 @@ dejes por las dudas.
 | 1. Motor: red y mando | Hecho y confirmado por Rodrigo |
 | 2. Motor: tiempo | Hecho y confirmado por Rodrigo |
 | 3. Motor: potencia y fallas | Hecho y confirmado por Rodrigo |
-| 4. Lienzo | Hecho, falta que Rodrigo lo confirme |
+| 4. Lienzo | Rodrigo lo probó; se agregaron quiebres y uniones, falta que los confirme |
 | 5. Símbolos y propiedades | Pendiente |
 | 6. Simulación visual | Pendiente |
 | 7. Guardar y exportar | Pendiente |
@@ -89,8 +89,14 @@ Cómo quedó:
   Ctrl+Z/Y, borrador en localStorage `overa.borrador`, botón Simular).
 - Los contactos y polos toman la designación del último aparato de su tipo. Auxiliares n3-n4 NA y n1-n2 NC
   con el próximo número libre; temporizados 55-56 y 67-68. Al renombrar un contacto se renumera.
+- Cables: `Cable.puntos` (quiebres, el motor los ignora). Al cablear, tocar el fondo deja un quiebre; terminar
+  sobre un cable o hacerle doble clic pone un punto de unión (componente `tipo: borne`, `simbolo: union`,
+  borne "1", designación X1, X2… única) y lo parte en dos. Dos cables que se cruzan sin unión no se conectan.
 - `app/src/PanelSimulacion.tsx`: panel de mando (lo usan el editor y la pestaña Ejemplos).
-- Pendiente para el bloque 5: set IEC prolijo, referencias cruzadas, abrir los ejemplos en el editor.
+- Pendiente para el bloque 5: set IEC prolijo, referencias cruzadas, abrir los ejemplos en el editor (rescatar el
+  botón de la rama rechazada `opencode/ejemplos-en-editor`, que rompió los ejemplos), alimentación de continua
+  24 Vcc (+ y −) con tensión nominal elegible por bobina (220 Vca / 24 Vcc) en el motor.
+- Bloque 6: contactos que se dibujan abiertos/cerrados, cables con color de fase, accionar tocando el símbolo.
 
 ### Cómo quedó el motor (bloques 1–3)
 

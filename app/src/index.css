@@ -521,3 +521,18 @@ kbd {
     height: 55vh;
   }
 }
+
+.lienzo .quiebre {
+  fill: var(--fondo);
+  stroke: #1f6feb;
+  stroke-width: 1.5;
+  cursor: move;
+}
+
+.lienzo .union .borne.conectado {
+  fill: var(--texto);
+}
+
+.lienzo .union.elegido .borne {
+  fill: #1f6feb;
+}
