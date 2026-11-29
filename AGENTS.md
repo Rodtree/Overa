@@ -93,6 +93,9 @@ Bloque 4 confirmado. Bloque 5 en curso, en este orden: (1) motor: fuente de 24 V
 por bobina; (2) set IEC prolijo (guardamotor magnetotérmico, termomagnética, auxiliares 13-14/21-22) y propiedades
 (color de luz piloto); (3) referencias cruzadas bajo las bobinas; (4) abrir los ejemplos en el editor.
 Componentes nuevos (presostato, termostato, otros temporizadores) quedan para la etapa 2.
+- (1) Hecho: `alimentacion_continua` (bornes "+" y "-", símbolo `fuente_continua`, designación G), potenciales
+  `Mas`/`Menos` (bits 32 y 64), `parametros.tensionNominal` (220 por defecto, 24 para continua). Con menos
+  tensión que la nominal la bobina no cierra; con más, cierra y avisa. Pruebas en `motor/tests/continua.rs`.
 Cómo quedó el editor (bloque 4):
 - `Componente.simbolo` (id del catálogo) y `Componente.bornes` (bornes que muestra). El motor los ignora.
 - `app/src/editor/`: `simbolos.ts` (catálogo y geometría en cuadros de 20 px), `estado.ts` (funciones puras:
