@@ -207,7 +207,7 @@ export function Editor({ activo }: { activo: boolean }) {
       <div className="fila barra">
         <Campo
           className="titulo"
-          valor={esquema.titulo}
+          valor={esquema.titulo ?? ''}
           aplicar={(v) => actualizar((e) => ({ ...e, titulo: v.trim() || 'Esquema nuevo' }))}
           aria-label="Título del esquema"
           disabled={simulando}
