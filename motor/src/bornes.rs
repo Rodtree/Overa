@@ -123,6 +123,7 @@ pub fn validez(tipo: TipoComponente, borne: &str) -> Validez {
     let ok = match tipo {
         T::AlimentacionTrifasica => matches!(borne, "L1" | "L2" | "L3" | "N" | "PE"),
         T::AlimentacionMonofasica => matches!(borne, "L" | "N" | "PE"),
+        T::AlimentacionContinua => matches!(borne, "+" | "-"),
         T::InterruptorTermomagnetico => es_polo(borne),
         T::Fusible => es_polo(borne),
         T::Guardamotor => es_polo(borne) || es_aux(borne),

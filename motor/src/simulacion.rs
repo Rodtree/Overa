@@ -27,8 +27,10 @@ use crate::validacion::revisar;
 
 /// Iteraciones máximas para estabilizar el circuito en un mismo instante.
 const MAX_ITERACIONES: usize = 64;
-/// Tensión nominal de bobinas y pilotos.
+/// Tensión nominal de bobinas y pilotos si el esquema no indica otra.
 const TENSION_NOMINAL: u16 = 220;
+/// Tensión de la fuente de continua.
+const TENSION_CONTINUA: u16 = 24;
 /// Tiempo que tarda un contactor en cerrar desde que su bobina recibe tensión.
 pub const RETARDO_CIERRE_MS: u64 = 20;
 /// Tiempo que tarda un contactor en abrir desde que su bobina pierde tensión.
@@ -55,16 +57,34 @@ pub enum Potencial {
     L3,
     N,
     PE,
+    /// Positivo de la fuente de continua.
+    Mas,
+    /// Negativo de la fuente de continua.
+    Menos,
 }
 
 impl Potencial {
-    const TODOS: [Potencial; 5] = [
+    const TODOS: [Potencial; 7] = [
         Potencial::L1,
         Potencial::L2,
         Potencial::L3,
         Potencial::N,
         Potencial::PE,
+        Potencial::Mas,
+        Potencial::Menos,
     ];
+
+    fn rotulo(self) -> &'static str {
+        match self {
+            Potencial::L1 => "L1",
+            Potencial::L2 => "L2",
+            Potencial::L3 => "L3",
+            Potencial::N => "N",
+            Potencial::PE => "PE",
+            Potencial::Mas => "+",
+            Potencial::Menos => "−",
+        }
+    }
 
     fn bit(self) -> u8 {
         match self {
@@ -73,6 +93,8 @@ impl Potencial {
             Potencial::L3 => 4,
             Potencial::N => 8,
             Potencial::PE => 16,
+            Potencial::Mas => 32,
+            Potencial::Menos => 64,
         }
     }
 
@@ -270,7 +292,7 @@ impl ErrorAccion {
 fn mensaje_falla(f: &Falla) -> String {
     match f {
         Falla::Cortocircuito { potenciales, .. } => {
-            let p: Vec<String> = potenciales.iter().map(|p| format!("{p:?}")).collect();
+            let p: Vec<&str> = potenciales.iter().map(|p| p.rotulo()).collect();
             format!(
                 "Cortocircuito: se juntan {} sin una carga en el medio. La simulación se detuvo.",
                 p.join(" y ")
@@ -289,7 +311,11 @@ fn mensaje_advertencia(a: &Advertencia) -> String {
             nombre,
             aplicada,
             nominal,
-        } => format!("{nombre} es de {nominal} V y recibe {aplicada} V."),
+        } => format!(
+            "{nombre} es de {} y recibe {}.",
+            volts(*nominal),
+            volts(*aplicada)
+        ),
         Advertencia::Bloqueado { nombre } => format!(
             "{nombre} tiene tensión en la bobina pero el enclavamiento mecánico no lo deja cerrar."
         ),
@@ -327,6 +353,8 @@ struct Aparato {
     bloqueado: bool,
     /// Tiempo de un temporizador.
     retardo_ms: u64,
+    /// Tensión nominal de la bobina o el piloto.
+    tension_nominal: u16,
     /// Contactores vinculados por enclavamiento mecánico.
     vinculados: Vec<usize>,
     /// Cambio agendado: estado al que va e instante en que llega.
@@ -360,6 +388,7 @@ impl Aparato {
             energizado: false,
             bloqueado: false,
             retardo_ms: RETARDO_TEMPORIZADOR_MS,
+            tension_nominal: TENSION_NOMINAL,
             vinculados: Vec::new(),
             pendiente: None,
             generacion: 0,
@@ -385,6 +414,7 @@ impl Aparato {
                 .is_some_and(|m| matches!(m.marcha, Marcha::Horario | Marcha::Antihorario)),
             T::AlimentacionTrifasica
             | T::AlimentacionMonofasica
+            | T::AlimentacionContinua
             | T::LuzPiloto
             | T::Borne
             | T::EnclavamientoMecanico => false,
@@ -576,6 +606,9 @@ impl Simulador {
             if let Some(ms) = c.parametros.retardo_ms {
                 aparatos[idx].retardo_ms = u64::from(ms);
             }
+            if let Some(v) = c.parametros.tension_nominal {
+                aparatos[idx].tension_nominal = v;
+            }
             if c.tipo == TipoComponente::EnclavamientoMecanico {
                 vincula.push((idx, c.parametros.vincula.clone()));
             }
@@ -703,13 +736,15 @@ impl Simulador {
                 }
             };
             match aparato.tipo {
-                T::AlimentacionTrifasica | T::AlimentacionMonofasica => {
+                T::AlimentacionTrifasica | T::AlimentacionMonofasica | T::AlimentacionContinua => {
                     for b in &usados[ap] {
                         let p = match b.as_str() {
                             "L1" | "L" => Potencial::L1,
                             "L2" => Potencial::L2,
                             "L3" => Potencial::L3,
                             "N" => Potencial::N,
+                            "+" => Potencial::Mas,
+                            "-" => Potencial::Menos,
                             _ => Potencial::PE,
                         };
                         fuentes.push((borne(ap, b).expect("borne usado"), p));
@@ -1072,13 +1107,15 @@ impl Simulador {
             let mut advertencias = Vec::new();
             for c in &self.cargas {
                 let t = tension(self.potencial_borne[c.a], self.potencial_borne[c.b]);
+                let nominal = self.aparatos[c.aparato].tension_nominal;
                 if t > 0 {
-                    energizado[c.aparato] = true;
-                    if t != TENSION_NOMINAL {
+                    // Con menos tensión que la nominal la bobina no llega a cerrar.
+                    energizado[c.aparato] = t >= nominal;
+                    if t != nominal {
                         advertencias.push(Advertencia::TensionIncorrecta {
                             nombre: self.aparatos[c.aparato].nombre.clone(),
                             aplicada: t,
-                            nominal: TENSION_NOMINAL,
+                            nominal,
                         });
                     }
                 }
@@ -1456,9 +1493,18 @@ fn sumar(fs: &[Fasor]) -> Fasor {
 
 /// ¿La máscara de potenciales junta dos fuentes distintas?
 fn es_corto(m: u8) -> bool {
-    let vivos = m & 0b1111; // L1 L2 L3 N
+    let vivos = m & 0b110_1111; // L1 L2 L3 N + −
     let tierra = m & Potencial::PE.bit() != 0;
     vivos.count_ones() >= 2 || (tierra && m & 0b0111 != 0)
+}
+
+/// Texto de una tensión: la de continua lleva "Vcc", las de alterna "V".
+fn volts(t: u16) -> String {
+    if t == TENSION_CONTINUA {
+        format!("{t} Vcc")
+    } else {
+        format!("{t} V")
+    }
 }
 
 /// Tensión entre dos nodos (0 si no hay tensión válida).
@@ -1467,7 +1513,10 @@ fn tension(a: u8, b: u8) -> u16 {
     let fb = b & 0b0111;
     let na = a & Potencial::N.bit() != 0;
     let nb = b & Potencial::N.bit() != 0;
-    if (fa != 0 && nb) || (fb != 0 && na) {
+    let continua = |x: u8, y: u8| x & Potencial::Mas.bit() != 0 && y & Potencial::Menos.bit() != 0;
+    if continua(a, b) || continua(b, a) {
+        TENSION_CONTINUA
+    } else if (fa != 0 && nb) || (fb != 0 && na) {
         220
     } else if fa != 0 && fb != 0 && fa != fb {
         380

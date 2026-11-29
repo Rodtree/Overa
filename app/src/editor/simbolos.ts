@@ -91,6 +91,17 @@ export const SIMBOLOS: DefSimbolo[] = [
     posiciones: fila(3, 2),
     texto: '1~ 220 V',
   },
+  {
+    id: 'fuente_continua',
+    rotulo: 'Fuente de continua 24 Vcc',
+    categoria: 'Alimentación',
+    tipo: 'alimentacion_continua',
+    prefijo: 'G',
+    forma: 'alimentacion',
+    bornes: ['+', '-'],
+    posiciones: fila(2, 2),
+    texto: '24 Vcc',
+  },
   // Protecciones
   {
     id: 'termomagnetica',

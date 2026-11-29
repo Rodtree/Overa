@@ -64,11 +64,15 @@ pub struct Parametros {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[tsify(optional)]
     pub vincula: Vec<String>,
+    /// Tensión nominal de una bobina o piloto, en volts: 220 (alterna, por defecto) o 24 (continua).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
+    pub tension_nominal: Option<u16>,
 }
 
 impl Parametros {
     pub fn es_vacio(&self) -> bool {
-        self.retardo_ms.is_none() && self.vincula.is_empty()
+        self.retardo_ms.is_none() && self.vincula.is_empty() && self.tension_nominal.is_none()
     }
 }
 
@@ -83,6 +87,8 @@ fn hoja_por_defecto() -> u32 {
 pub enum TipoComponente {
     AlimentacionTrifasica,
     AlimentacionMonofasica,
+    /// Fuente de continua de 24 V, bornes "+" y "-".
+    AlimentacionContinua,
     InterruptorTermomagnetico,
     Fusible,
     Guardamotor,

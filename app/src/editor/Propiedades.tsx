@@ -192,6 +192,22 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar }: Prop
         </label>
       )}
 
+      {(def.forma === 'bobina' || def.forma === 'bobina_temporizada' || def.forma === 'piloto') && (
+        <label>
+          Tensión nominal
+          <select
+            value={c.parametros?.tensionNominal ?? 220}
+            onChange={(ev) => {
+              const v = Number(ev.target.value)
+              cambiar((e) => cambiarParametros(e, c.id, { ...c.parametros, tensionNominal: v === 220 ? undefined : v }))
+            }}
+          >
+            <option value={220}>220 Vca</option>
+            <option value={24}>24 Vcc</option>
+          </select>
+        </label>
+      )}
+
       {def.tipo === 'enclavamiento_mecanico' &&
         [0, 1].map((i) => (
           <label key={i}>
