@@ -55,6 +55,7 @@ fn detecta_cable_a_componente_inexistente() {
             componente: "fantasma".into(),
             borne: "1".into(),
         },
+        puntos: Vec::new(),
     });
     let resumen = revisar(&esquema);
     assert_eq!(
@@ -77,6 +78,7 @@ fn detecta_cable_sobre_si_mismo() {
         id: "w50".into(),
         desde: punta.clone(),
         hasta: punta,
+        puntos: Vec::new(),
     });
     let resumen = revisar(&esquema);
     assert_eq!(

@@ -110,6 +110,17 @@ pub struct Cable {
     pub id: String,
     pub desde: PuntoConexion,
     pub hasta: PuntoConexion,
+    /// Puntos de quiebre del recorrido, en píxeles del lienzo. El motor no los usa.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[tsify(optional)]
+    pub puntos: Vec<Punto>,
+}
+
+/// Un punto del lienzo, en píxeles.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, Tsify)]
+pub struct Punto {
+    pub x: f64,
+    pub y: f64,
 }
 
 /// Un borne concreto de un componente, por ejemplo KM1 → "A1".

@@ -79,6 +79,7 @@ impl Armado {
             id,
             desde: punto(desde),
             hasta: punto(hasta),
+            puntos: Vec::new(),
         });
         self
     }

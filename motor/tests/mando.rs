@@ -62,6 +62,7 @@ fn cable(id: &str, c1: &str, b1: &str, c2: &str, b2: &str) -> Cable {
             componente: c2.into(),
             borne: b2.into(),
         },
+        puntos: Vec::new(),
     }
 }
 
