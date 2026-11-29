@@ -67,7 +67,10 @@ export default function App() {
         </div>
       </header>
 
-      {pestana === 'editor' && <Editor />}
+      {/* El editor queda montado (oculto) al ir a Ejemplos, así no se pierde el deshacer. */}
+      <div hidden={pestana !== 'editor'}>
+        <Editor activo={pestana === 'editor'} />
+      </div>
 
       {pestana === 'ejemplos' && (
         <>

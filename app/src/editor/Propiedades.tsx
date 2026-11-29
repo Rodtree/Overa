@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type InputHTMLAttributes } from 'react'
 import type { Esquema } from '../motor-pkg/motor.js'
-import { cambiarParametros, contactores, enderezar, esNumerable, renombrar, renumerar } from './estado'
+import { cambiarParametros, contactores, enderezar, errorNombre, errorNumero, esNumerable, renombrar, renumerar } from './estado'
 import type { Seleccion } from './Lienzo'
 import { simbolo } from './simbolos'
 
@@ -13,22 +13,31 @@ interface Props {
   borrar: () => void
 }
 
+type PropsCampo = {
+  valor: string
+  aplicar: (v: string) => void
+  /** Si devuelve un mensaje, el valor no se aplica y se muestra el mensaje. */
+  validar?: (v: string) => string | null
+} & InputHTMLAttributes<HTMLInputElement>
+
 /**
  * Campo de texto que se aplica al salir, con Enter o al elegir otro componente
  * (así un nombre a medio escribir no rompe nada, y tampoco se pierde).
+ * Después de aplicar muestra lo que quedó guardado de verdad.
  */
-function Campo({ valor, aplicar, ...resto }: { valor: string; aplicar: (v: string) => void } & InputHTMLAttributes<HTMLInputElement>) {
+export function Campo({ valor, aplicar, validar, ...resto }: PropsCampo) {
   const [texto, setTexto] = useState(valor)
   const [previo, setPrevio] = useState(valor)
-  const ultimo = useRef({ texto, valor, aplicar })
+  const [error, setError] = useState<string | null>(null)
+  const ultimo = useRef({ texto, valor, aplicar, validar })
   useEffect(() => {
-    ultimo.current = { texto, valor, aplicar }
+    ultimo.current = { texto, valor, aplicar, validar }
   })
-  // Si el campo desaparece (se eligió otro componente) con un cambio sin aplicar, se aplica.
+  // Si el campo desaparece (se eligió otro componente) con un cambio sin aplicar, se aplica si es válido.
   useEffect(
     () => () => {
       const u = ultimo.current
-      if (u.texto !== u.valor) u.aplicar(u.texto)
+      if (u.texto !== u.valor && !u.validar?.(u.texto)) u.aplicar(u.texto)
     },
     [],
   )
@@ -36,14 +45,27 @@ function Campo({ valor, aplicar, ...resto }: { valor: string; aplicar: (v: strin
     setPrevio(valor)
     setTexto(valor)
   }
+  const confirmar = () => {
+    if (texto === valor) return
+    const mensaje = validar?.(texto) ?? null
+    setError(mensaje)
+    if (!mensaje) aplicar(texto)
+    setTexto(valor)
+  }
   return (
-    <input
-      {...resto}
-      value={texto}
-      onChange={(e) => setTexto(e.target.value)}
-      onBlur={() => texto !== valor && aplicar(texto)}
-      onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-    />
+    <>
+      <input
+        {...resto}
+        value={texto}
+        onChange={(e) => {
+          setTexto(e.target.value)
+          setError(null)
+        }}
+        onBlur={confirmar}
+        onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+      />
+      {error && <small className="error">{error}</small>}
+    </>
   )
 }
 
@@ -107,7 +129,13 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar }: Prop
       <h3>{def.rotulo}</h3>
       <label>
         Designación
-        <Campo key={`nombre-${c.id}`} valor={c.nombre} aplicar={(v) => cambiar((e) => renombrar(e, c.id, v))} autoCapitalize="characters" />
+        <Campo
+          key={`nombre-${c.id}`}
+          valor={c.nombre}
+          aplicar={(v) => cambiar((e) => renombrar(e, c.id, v))}
+          validar={(v) => errorNombre(esquema, c.id, v)}
+          autoCapitalize="characters"
+        />
       </label>
       {def.enlaza && <small className="sub">Los símbolos con la misma designación son el mismo aparato.</small>}
 
@@ -118,6 +146,7 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar }: Prop
             key={`numero-${c.id}`}
             valor={(c.bornes?.[0] ?? '')[0] ?? ''}
             aplicar={(v) => cambiar((e) => renumerar(e, c.id, Number(v)))}
+            validar={(v) => errorNumero(esquema, c.id, v)}
             inputMode="numeric"
             maxLength={1}
           />
@@ -136,8 +165,11 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar }: Prop
             valor={String((c.parametros?.retardoMs ?? 5000) / 1000)}
             aplicar={(v) => {
               const s = Number(v.replace(',', '.'))
-              if (Number.isFinite(s) && s >= 0)
-                cambiar((e) => cambiarParametros(e, c.id, { ...c.parametros, retardoMs: Math.round(s * 1000) }))
+              cambiar((e) => cambiarParametros(e, c.id, { ...c.parametros, retardoMs: Math.round(s * 1000) }))
+            }}
+            validar={(v) => {
+              const s = Number(v.replace(',', '.'))
+              return v.trim() && Number.isFinite(s) && s >= 0 && s <= 3600 ? null : 'Poné un tiempo entre 0 y 3600 segundos.'
             }}
             inputMode="decimal"
           />
@@ -157,12 +189,22 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar }: Prop
               }}
             >
               <option value="">—</option>
-              {opcionesVincula.map((n) => (
-                <option key={n}>{n}</option>
-              ))}
+              {opcionesVincula
+                .filter((n) => n !== vincula[1 - i])
+                .map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
             </select>
           </label>
         ))}
+      {def.tipo === 'enclavamiento_mecanico' &&
+        (vincula.length !== 2 || vincula.some((n) => !opcionesVincula.includes(n)) || vincula[0] === vincula[1]) && (
+          <small className="error">
+            {opcionesVincula.length < 2
+              ? 'Hacen falta dos contactores dibujados para este enclavamiento.'
+              : 'Elegí dos contactores distintos.'}
+          </small>
+        )}
 
       <div className="fila chica">
         <button onClick={rotar}>Rotar (R)</button>

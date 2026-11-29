@@ -18,6 +18,8 @@ import {
   enderezar,
   moverQuiebre,
   vertices,
+  errorNombre,
+  errorNumero,
 } from './estado'
 import { G, SIMBOLOS, girar } from './simbolos'
 
@@ -227,5 +229,48 @@ describe('quiebres y uniones', () => {
   it('cada unión tiene su propia designación', () => {
     const e = armar('union', 'union')
     expect(e.componentes.map((c) => c.nombre)).toEqual(['X1', 'X2'])
+  })
+})
+
+describe('arreglos de la revisión del bloque 4', () => {
+  it('renombrar un contacto lleva sus cables a los bornes nuevos', () => {
+    // c4 es el 13-14 de KM2; al pasar a KM1 (que ya tiene 13-14) queda 23-24 y el cable lo sigue.
+    let e = armar('contactor_bobina', 'contactor_na', 'contactor_bobina', 'contactor_na', 'pulsador_na')
+    ;[e] = cablear(e, { componente: 'c4', borne: '14' }, { componente: 'c5', borne: '13' })
+    e = renombrar(e, 'c4', 'KM1')
+    expect(e.componentes[3].bornes).toEqual(['23', '24'])
+    expect(e.cables[0].desde).toEqual({ componente: 'c4', borne: '24' })
+  })
+
+  it('no deja renombrar a una designación de otro tipo de aparato', () => {
+    const e = armar('pulsador_na', 'contactor_bobina')
+    expect(renombrar(e, 'c2', 'S1')).toBe(e)
+    expect(errorNombre(e, 'c2', 's1')).toMatch(/S1 ya es otro aparato/)
+    expect(errorNombre(e, 'c2', '  ')).toMatch(/vacía/)
+  })
+
+  it('no deja repetir el número de contacto en el mismo aparato', () => {
+    const e = armar('contactor_bobina', 'contactor_na', 'contactor_na')
+    expect(renumerar(e, 'c3', 1)).toBe(e)
+    expect(errorNumero(e, 'c3', '1')).toMatch(/KM1 ya tiene un contacto con el borne 13/)
+    expect(errorNumero(e, 'c3', '0')).toMatch(/del 1 al 9/)
+  })
+
+  it('los enclavamientos siguen al contactor renombrado y se vacían si se borra', () => {
+    let e = armar('contactor_bobina', 'contactor_bobina', 'enclavamiento')
+    e = renombrar(e, 'c2', 'KM5')
+    expect(e.componentes[2].parametros?.vincula).toEqual(['KM1', 'KM5'])
+    e = borrar(e, 'c1')
+    expect(e.componentes[1].parametros?.vincula).toEqual(['', 'KM5'])
+  })
+
+  it('no crea cables hacia componentes que no existen', () => {
+    const e = armar('pulsador_na')
+    expect(cablear(e, { componente: 'c1', borne: '13' }, { componente: 'c9', borne: 'A1' })[1]).toBeNull()
+  })
+
+  it('los polos del térmico toman el nombre del contacto 95-96 dibujado antes', () => {
+    const e = armar('termico_nc', 'termico_polos')
+    expect(e.componentes.map((c) => c.nombre)).toEqual(['F1', 'F1'])
   })
 })

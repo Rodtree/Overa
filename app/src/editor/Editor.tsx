@@ -4,7 +4,7 @@ import { PanelSimulacion } from '../PanelSimulacion'
 import { agregar, borrar, borrarCable, esquemaVacio, leerEsquema, posicionesBornes, rotar } from './estado'
 import { ESCALA_MAX, ESCALA_MIN, Lienzo, type Cableado, type Seleccion, type Vista } from './Lienzo'
 import { Paleta } from './Paleta'
-import { Propiedades } from './Propiedades'
+import { Campo, Propiedades } from './Propiedades'
 import { G, ajustar, caja, simbolo } from './simbolos'
 
 const CLAVE_BORRADOR = 'overa.borrador'
@@ -25,7 +25,11 @@ interface Historia {
 
 const MAX_HISTORIA = 100
 
-export function Editor() {
+/** Un cambio que no cambia nada no ocupa un paso de deshacer. */
+const igual = (a: Esquema, b: Esquema) => a === b || JSON.stringify(a) === JSON.stringify(b)
+
+/** `activo`: la pestaña Editor está a la vista (si no, los atajos de teclado no actúan). */
+export function Editor({ activo }: { activo: boolean }) {
   const [historia, setHistoria] = useState<Historia>(() => ({ pasado: [], presente: cargarBorrador(), futuro: [] }))
   const [seleccion, setSeleccion] = useState<Seleccion>(null)
   const [cableando, setCableando] = useState<Cableado>(null)
@@ -44,18 +48,17 @@ export function Editor() {
   }, [esquema])
 
   const cambiar = useCallback((e: Esquema, registrar = true) => {
-    setHistoria((h) =>
-      registrar
-        ? { pasado: [...h.pasado, h.presente].slice(-MAX_HISTORIA), presente: e, futuro: [] }
-        : { ...h, presente: e },
-    )
+    setHistoria((h) => {
+      if (igual(e, h.presente)) return h
+      return registrar ? { pasado: [...h.pasado, h.presente].slice(-MAX_HISTORIA), presente: e, futuro: [] } : { ...h, presente: e }
+    })
   }, [])
 
   /** Cambio sobre el esquema más reciente, con deshacer. Lo usa el panel de propiedades. */
   const actualizar = useCallback((f: (e: Esquema) => Esquema) => {
     setHistoria((h) => {
       const e = f(h.presente)
-      return e === h.presente ? h : { pasado: [...h.pasado, h.presente].slice(-MAX_HISTORIA), presente: e, futuro: [] }
+      return igual(e, h.presente) ? h : { pasado: [...h.pasado, h.presente].slice(-MAX_HISTORIA), presente: e, futuro: [] }
     })
   }, [])
 
@@ -77,24 +80,28 @@ export function Editor() {
     if (!seleccion) return
     cambiar(seleccion.tipo === 'componente' ? borrar(esquema, seleccion.id) : borrarCable(esquema, seleccion.id))
     setSeleccion(null)
+    setCableando(null)
   }, [seleccion, esquema, cambiar])
 
   const rotarSeleccion = useCallback(() => {
     if (seleccion?.tipo === 'componente') cambiar(rotar(esquema, seleccion.id))
   }, [seleccion, esquema, cambiar])
 
-  // El componente nuevo aparece en el centro de lo que se ve, sin taparse con otro.
+  // El componente nuevo aparece arriba al centro de lo que se ve, sin taparse con otro. Si no entra en la
+  // fila, sigue en la de abajo.
   const agregarSimbolo = (simboloId: string) => {
     const r = contenedor.current?.getBoundingClientRect()
-    const w = r?.width ?? 600
-    const h = r?.height ?? 400
-    let x = ajustar((w / 2 - vista.ox) / vista.escala)
-    const y = ajustar((h / 3 - vista.oy) / vista.escala)
+    const w = r?.width || 600
+    const h = r?.height || 400
     const def = simbolo(simboloId)
     if (!def) return
     const k = caja(def)
-    // Corre el nuevo a la derecha mientras se pise con otro (con un margen de 2 cuadros para los rótulos).
-    const pisa = (nx: number) =>
+    const izq = ajustar((2 * G - vista.ox) / vista.escala) - (k.x - 1) * G
+    const der = (w - 2 * G - vista.ox) / vista.escala
+    let x = ajustar((w / 2 - vista.ox) / vista.escala)
+    let y = ajustar((h / 3 - vista.oy) / vista.escala)
+    // Margen de un cuadro alrededor de cada caja, para los rótulos.
+    const pisa = (nx: number, ny: number) =>
       esquema.componentes.some((c) => {
         const o = simbolo(c.simbolo)
         if (!o) return false
@@ -103,13 +110,19 @@ export function Editor() {
         const ax1 = nx + (k.x + k.w + 1) * G
         const bx0 = c.x + (ko.x - 1) * G
         const bx1 = c.x + (ko.x + ko.w + 1) * G
-        const ay0 = y + k.y * G
-        const ay1 = y + (k.y + Math.max(k.h, 1)) * G
+        const ay0 = ny + k.y * G
+        const ay1 = ny + (k.y + Math.max(k.h, 1)) * G
         const by0 = c.y + ko.y * G
         const by1 = c.y + (ko.y + Math.max(ko.h, 1)) * G
         return ax0 < bx1 && bx0 < ax1 && ay0 < by1 && by0 < ay1
       })
-    while (pisa(x)) x += G
+    for (let i = 0; i < 2000 && pisa(x, y); i++) {
+      x += G
+      if (x + (k.x + k.w) * G > der) {
+        x = izq
+        y += 7 * G
+      }
+    }
     const [nuevo, id] = agregar(esquema, simboloId, x, y)
     cambiar(nuevo)
     setSeleccion({ tipo: 'componente', id })
@@ -128,7 +141,8 @@ export function Editor() {
   const encuadrar = () => {
     const puntos = esquema.componentes.flatMap((c) => [{ x: c.x, y: c.y }, ...posicionesBornes(c).map((b) => b.p)])
     const r = contenedor.current?.getBoundingClientRect()
-    if (!puntos.length || !r) return setVista({ ox: 80, oy: 40, escala: 1 })
+    if (!r?.width) return // oculto: se encuadra al mostrarse
+    if (!puntos.length) return setVista({ ox: 80, oy: 40, escala: 1 })
     const x0 = Math.min(...puntos.map((p) => p.x)) - 3 * G
     const x1 = Math.max(...puntos.map((p) => p.x)) + 3 * G
     const y0 = Math.min(...puntos.map((p) => p.y)) - 2 * G
@@ -142,11 +156,15 @@ export function Editor() {
   useEffect(() => {
     encuadrarRef.current = encuadrar
   })
+  // La primera vez que el editor se ve, encuadrar el borrador.
+  const encuadrado = useRef(false)
   useEffect(() => {
+    if (!activo || encuadrado.current) return
+    encuadrado.current = true
     if (esquema.componentes.length) encuadrarRef.current()
-    // Solo al montar.
+    // Solo depende de que se muestre.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [activo])
 
   const nuevo = () => {
     if (esquema.componentes.length && !confirm('¿Empezar un esquema nuevo? El dibujo actual se borra (podés deshacer).')) return
@@ -159,7 +177,7 @@ export function Editor() {
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement
-      if (t.closest('input, select, textarea')) return
+      if (!activo || simulando || t.closest('input, select, textarea')) return
       const ctrl = e.ctrlKey || e.metaKey
       if (ctrl && e.key.toLowerCase() === 'z') {
         e.preventDefault()
@@ -168,7 +186,7 @@ export function Editor() {
       } else if (ctrl && e.key.toLowerCase() === 'y') {
         e.preventDefault()
         rehacer()
-      } else if (simulando || ctrl || e.altKey) {
+      } else if (ctrl || e.altKey) {
         return
       } else if (e.key === 'r' || e.key === 'R') {
         rotarSeleccion()
@@ -182,15 +200,15 @@ export function Editor() {
     }
     window.addEventListener('keydown', tecla)
     return () => window.removeEventListener('keydown', tecla)
-  }, [deshacer, rehacer, rotarSeleccion, borrarSeleccion, simulando])
+  }, [deshacer, rehacer, rotarSeleccion, borrarSeleccion, simulando, activo])
 
   return (
     <div className={`editor ${simulando ? 'simulando' : ''}`}>
       <div className="fila barra">
-        <input
+        <Campo
           className="titulo"
-          value={esquema.titulo}
-          onChange={(e) => cambiar({ ...esquema, titulo: e.target.value }, false)}
+          valor={esquema.titulo}
+          aplicar={(v) => actualizar((e) => ({ ...e, titulo: v.trim() || 'Esquema nuevo' }))}
           aria-label="Título del esquema"
           disabled={simulando}
         />

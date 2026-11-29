@@ -536,3 +536,19 @@ kbd {
 .lienzo .union.elegido .borne {
   fill: #1f6feb;
 }
+
+.cable path {
+  stroke-linecap: round;
+}
+
+.rotulo-borne {
+  pointer-events: none;
+}
+
+.lienzo .designacion {
+  cursor: move;
+}
+
+.propiedades small.error {
+  margin-top: -4px;
+}

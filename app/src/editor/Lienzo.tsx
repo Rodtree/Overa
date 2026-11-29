@@ -31,6 +31,7 @@ interface Props {
 type Arrastre =
   | { tipo: 'mover'; id: string; dx: number; dy: number; movio: boolean; union?: PuntoConexion }
   | { tipo: 'quiebre'; cable: string; i: number; movio: boolean }
+  | { tipo: 'pinza'; d0: number; m0: Punto; v0: Vista }
   | { tipo: 'desplazar'; x0: number; y0: number; ox: number; oy: number; movio: boolean }
 
 export const ESCALA_MIN = 0.3
@@ -68,16 +69,65 @@ export function Lienzo(p: Props) {
     return () => el.removeEventListener('wheel', rueda)
   }, [setVista])
 
+  /** Sigue al puntero aunque salga del lienzo. Si el navegador ya no lo tiene activo, no pasa nada. */
+  const capturar = (id: number) => {
+    try {
+      svg.current!.setPointerCapture(id)
+    } catch {
+      // Puntero ya soltado: se ignora.
+    }
+  }
+
   const empezar = (e: PE, a: Arrastre) => {
-    svg.current!.setPointerCapture(e.pointerId)
+    if (arrastre.current?.tipo === 'pinza') return
+    capturar(e.pointerId)
     arrastre.current = a
   }
 
+  // Dedos apoyados (el mouse no cuenta), para el zoom con dos dedos.
+  const punteros = useRef(new Map<number, Punto>())
+  const pinza = () => {
+    const [a, b] = [...punteros.current.values()]
+    const r = svg.current!.getBoundingClientRect()
+    return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, m: { x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top } }
+  }
+
+  /** Se mira antes que los componentes: filtra botones y arranca la pinza al apoyar el segundo dedo. */
+  const alApoyar = (e: PE) => {
+    // Solo el botón izquierdo del mouse dibuja; el derecho y la rueda no hacen nada.
+    if (e.pointerType === 'mouse' && e.button !== 0) {
+      e.stopPropagation()
+      return
+    }
+    if (e.pointerType === 'mouse') return
+    punteros.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (punteros.current.size === 2) {
+      e.stopPropagation()
+      const { d, m } = pinza()
+      for (const id of punteros.current.keys()) capturar(id)
+      arrastre.current = { tipo: 'pinza', d0: d, m0: m, v0: vista }
+    } else if (punteros.current.size > 2) e.stopPropagation()
+  }
+
   const alMover = (e: PE) => {
+    if (punteros.current.has(e.pointerId)) punteros.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
     const m = aMundo(e)
     if (p.cableando) setCursor(m)
     const a = arrastre.current
     if (!a) return
+    // El botón se soltó fuera de la ventana o detrás de un menú: se corta el arrastre.
+    if (e.pointerType === 'mouse' && e.buttons === 0) {
+      arrastre.current = null
+      return
+    }
+    if (a.tipo === 'pinza') {
+      if (punteros.current.size < 2) return
+      const { d, m: medio } = pinza()
+      const escala = Math.min(ESCALA_MAX, Math.max(ESCALA_MIN, (a.v0.escala * d) / a.d0))
+      const f = escala / a.v0.escala
+      p.setVista({ escala, ox: medio.x - (a.m0.x - a.v0.ox) * f, oy: medio.y - (a.m0.y - a.v0.oy) * f })
+      return
+    }
     if (a.tipo === 'desplazar') {
       const dx = e.clientX - a.x0
       const dy = e.clientY - a.y0
@@ -103,7 +153,14 @@ export function Lienzo(p: Props) {
   }
 
   const alSoltar = (e: PE) => {
+    punteros.current.delete(e.pointerId)
     const a = arrastre.current
+    if (a?.tipo === 'pinza') {
+      // Al levantar un dedo termina la pinza; no se toma como toque.
+      if (punteros.current.size < 2) arrastre.current = null
+      return
+    }
+    if (e.pointerType === 'mouse' && e.button !== 0) return
     arrastre.current = null
     if (a?.tipo === 'desplazar' && !a.movio) {
       // Tocar el fondo mientras se cablea deja un quiebre; si no, deselecciona.
@@ -114,6 +171,15 @@ export function Lienzo(p: Props) {
     }
     // Tocar un punto de unión sin arrastrarlo empieza un cable desde ahí.
     if (a?.tipo === 'mover' && a.union && !a.movio) p.setCableando({ desde: a.union, puntos: [] })
+  }
+
+  /** Tocar un componente (o su designación): se elige y se puede arrastrar. */
+  const tomar = (e: PE, id: string, x: number, y: number) => {
+    if (!p.editable || p.cableando) return
+    e.stopPropagation()
+    p.setSeleccion({ tipo: 'componente', id })
+    const m = aMundo(e)
+    empezar(e, { tipo: 'mover', id, dx: m.x - x, dy: m.y - y, movio: false })
   }
 
   const tocarBorne = (e: PE, punto: PuntoConexion) => {
@@ -133,6 +199,8 @@ export function Lienzo(p: Props) {
   }
 
   const unidos = conectados(esquema)
+  // Área de toque de los bornes: no menos de ~10 px en pantalla aunque se aleje el zoom.
+  const radioToque = Math.min(18, Math.max(9, 12 / vista.escala))
   const origen = p.cableando && posicionBorne(esquema, p.cableando.desde)
 
   /** Toque sobre un cable: si se está cableando, termina ahí con un punto de unión. */
@@ -165,6 +233,7 @@ export function Lienzo(p: Props) {
     <svg
       ref={svg}
       className={`lienzo ${p.cableando ? 'cableando' : ''}`}
+      onPointerDownCapture={alApoyar}
       onPointerDown={(e) => empezar(e, { tipo: 'desplazar', x0: e.clientX, y0: e.clientY, ox: vista.ox, oy: vista.oy, movio: false })}
       onPointerMove={alMover}
       onPointerUp={alSoltar}
@@ -241,7 +310,7 @@ export function Lienzo(p: Props) {
                 <circle
                   cx={q.x}
                   cy={q.y}
-                  r={9}
+                  r={radioToque}
                   className="toque-borne"
                   onPointerDown={(e) => {
                     if (!p.editable) return
@@ -261,18 +330,12 @@ export function Lienzo(p: Props) {
             <g key={c.id} className={`componente ${elegido ? 'elegido' : ''}`}>
               <g
                 transform={`translate(${c.x} ${c.y}) rotate(${c.rotacion ?? 0})`}
-                onPointerDown={(e) => {
-                  if (!p.editable || p.cableando) return
-                  e.stopPropagation()
-                  p.setSeleccion({ tipo: 'componente', id: c.id })
-                  const m = aMundo(e)
-                  empezar(e, { tipo: 'mover', id: c.id, dx: m.x - c.x, dy: m.y - c.y, movio: false })
-                }}
+                onPointerDown={(e) => tomar(e, c.id, c.x, c.y)}
               >
                 <rect className="toque" x={k.x * G} y={k.y * G} width={k.w * G} height={Math.max(k.h, 1) * G} />
                 <Dibujo def={def} />
               </g>
-              <text x={izq - 4} y={medio + 4} textAnchor="end" className="designacion">
+              <text x={izq - 4} y={medio + 4} textAnchor="end" className="designacion" onPointerDown={(e) => tomar(e, c.id, c.x, c.y)}>
                 {c.nombre}
               </text>
               {bornes.map(({ borne, p: q }) => {
@@ -296,7 +359,7 @@ export function Lienzo(p: Props) {
                     <circle
                       cx={q.x}
                       cy={q.y}
-                      r={9}
+                      r={radioToque}
                       className="toque-borne"
                       onPointerDown={(e) => tocarBorne(e, { componente: c.id, borne })}
                     >

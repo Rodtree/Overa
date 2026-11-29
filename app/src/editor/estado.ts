@@ -1,7 +1,7 @@
 // Operaciones del editor sobre el esquema. Son funciones puras: reciben un esquema
 // y devuelven otro nuevo, así el deshacer es guardar los esquemas anteriores.
 import type { Cable, Componente, Esquema, PuntoConexion } from '../motor-pkg/motor.js'
-import { G, girar, simbolo, type DefSimbolo, type Punto } from './simbolos'
+import { G, SIMBOLOS, girar, simbolo, type DefSimbolo, type Punto } from './simbolos'
 
 export const esquemaVacio = (): Esquema => ({ version: 1, titulo: 'Esquema nuevo', componentes: [], cables: [] })
 
@@ -71,6 +71,12 @@ export const contactores = (esq: Esquema) => [
 /** Un enclavamiento nuevo vincula los dos últimos contactores dibujados. */
 const ultimosContactores = (esq: Esquema) => contactores(esq).slice(-2)
 
+/** Símbolo que define al aparato (bobina, polos del térmico): los demás de su tipo se enlazan a él. */
+const esPrincipal = (id?: string) => {
+  const d = simbolo(id)
+  return !!d && !d.enlaza && SIMBOLOS.some((o) => o.tipo === d.tipo && o.enlaza)
+}
+
 /** Agrega un símbolo en (x, y) y devuelve el esquema nuevo y el id del componente. */
 export function agregar(esq: Esquema, simboloId: string, x: number, y: number): [Esquema, string] {
   const def = simbolo(simboloId)
@@ -80,18 +86,14 @@ export function agregar(esq: Esquema, simboloId: string, x: number, y: number): 
     'c',
   )
   // Un contacto o los polos toman la designación del último aparato de ese tipo.
-  // Una bobina toma el nombre del último aparato de su tipo que todavía no tiene bobina (por ejemplo, si se
-  // dibujaron primero los polos de KM1).
-  const esBobina = (id?: string) => {
-    const f = simbolo(id)?.forma
-    return f === 'bobina' || f === 'bobina_temporizada'
-  }
-  const sinBobina = esBobina(def.id)
+  // El símbolo principal de un aparato (bobina, polos del térmico) toma el nombre del último aparato de su tipo
+  // que todavía no lo tiene: por ejemplo, si se dibujaron primero los contactos de KM1.
+  const sinPrincipal = esPrincipal(def.id)
     ? esq.componentes.findLast(
-        (c) => c.tipo === def.tipo && !esq.componentes.some((o) => o.nombre === c.nombre && esBobina(o.simbolo)),
+        (c) => c.tipo === def.tipo && !esq.componentes.some((o) => o.nombre === c.nombre && esPrincipal(o.simbolo)),
       )
     : undefined
-  const ultimo = def.enlaza ? esq.componentes.findLast((c) => c.tipo === def.tipo) : sinBobina
+  const ultimo = def.enlaza ? esq.componentes.findLast((c) => c.tipo === def.tipo) : sinPrincipal
   const nombre = ultimo?.nombre ?? proximoNombre(esq, def.prefijo)
   const comp: Componente = {
     id,
@@ -120,36 +122,35 @@ export const rotar = (esq: Esquema, id: string) =>
 
 /** Borra un componente y los cables que llegan a él. */
 export function borrar(esq: Esquema, id: string): Esquema {
-  return {
+  const comp = esq.componentes.find((c) => c.id === id)
+  if (!comp) return esq
+  const e = {
     ...esq,
     componentes: esq.componentes.filter((c) => c.id !== id),
     cables: esq.cables.filter((w) => w.desde.componente !== id && w.hasta.componente !== id),
   }
+  return seguirVinculos(e, comp.nombre, null)
 }
 
-export const borrarCable = (esq: Esquema, id: string): Esquema => ({
-  ...esq,
-  cables: esq.cables.filter((w) => w.id !== id),
-})
-
-/** Cambia la designación de un símbolo. Si es un contacto, se renumera para no chocar con el aparato nuevo. */
-export function renombrar(esq: Esquema, id: string, nombre: string): Esquema {
-  const limpio = nombre.trim().toUpperCase()
-  if (!limpio) return esq
-  return cambiar(esq, id, (c) => {
-    const def = simbolo(c.simbolo)
-    const bornes = esNumerable(def) && c.nombre !== limpio ? numerarContacto(def!, bornesUsados(esq, limpio, id)) : c.bornes
-    return { ...c, nombre: limpio, bornes }
-  })
+/**
+ * Los enclavamientos guardan nombres de contactores. Si ya no queda ningún contactor con el nombre viejo,
+ * se cambia por el nuevo (o se deja vacío si se borró).
+ */
+function seguirVinculos(esq: Esquema, viejo: string, nuevo: string | null): Esquema {
+  if (esq.componentes.some((c) => c.nombre === viejo && (c.tipo === 'contactor' || c.tipo === 'rele_auxiliar'))) return esq
+  return {
+    ...esq,
+    componentes: esq.componentes.map((c) =>
+      c.tipo === 'enclavamiento_mecanico' && c.parametros?.vincula?.includes(viejo)
+        ? { ...c, parametros: { ...c.parametros, vincula: c.parametros.vincula.map((n) => (n === viejo ? (nuevo ?? '') : n)) } }
+        : c,
+    ),
+  }
 }
 
-/** Cambia el número de orden de un contacto (el 1 de 13-14). Los cables siguen al borne. */
-export function renumerar(esq: Esquema, id: string, n: number): Esquema {
-  const comp = esq.componentes.find((c) => c.id === id)
-  const def = simbolo(comp?.simbolo)
-  if (!comp || !esNumerable(def) || !Number.isInteger(n) || n < 1 || n > 9) return esq
-  const viejos = comp.bornes ?? []
-  const nuevos = conNumero(def!, n)
+/** Cambia los bornes de un símbolo y lleva sus cables a los bornes nuevos (en el mismo orden). */
+function conBornes(esq: Esquema, id: string, nuevos: string[]): Esquema {
+  const viejos = esq.componentes.find((c) => c.id === id)?.bornes ?? []
   const traducir = (p: PuntoConexion) =>
     p.componente === id && viejos.includes(p.borne) ? { ...p, borne: nuevos[viejos.indexOf(p.borne)] } : p
   return {
@@ -158,12 +159,69 @@ export function renumerar(esq: Esquema, id: string, n: number): Esquema {
   }
 }
 
+export const borrarCable = (esq: Esquema, id: string): Esquema => ({
+  ...esq,
+  cables: esq.cables.filter((w) => w.id !== id),
+})
+
+/** Por qué no se puede usar esa designación en ese símbolo, o null si se puede. */
+export function errorNombre(esq: Esquema, id: string, nombre: string): string | null {
+  const limpio = nombre.trim().toUpperCase()
+  const comp = esq.componentes.find((c) => c.id === id)
+  if (!comp) return null
+  if (!limpio) return 'La designación no puede quedar vacía.'
+  const otro = esq.componentes.find((c) => c.nombre === limpio && c.tipo !== comp.tipo)
+  if (otro) return `${limpio} ya es otro aparato (${simbolo(otro.simbolo)?.rotulo ?? otro.tipo}).`
+  return null
+}
+
+/**
+ * Cambia la designación de un símbolo. Si es un contacto, se renumera para no chocar con el aparato nuevo
+ * y sus cables lo siguen. Si el nombre no sirve (vacío o de otro tipo de aparato), no cambia nada.
+ */
+export function renombrar(esq: Esquema, id: string, nombre: string): Esquema {
+  const limpio = nombre.trim().toUpperCase()
+  const comp = esq.componentes.find((c) => c.id === id)
+  if (!comp || comp.nombre === limpio || errorNombre(esq, id, limpio)) return esq
+  const def = simbolo(comp.simbolo)
+  let e = cambiar(esq, id, (c) => ({ ...c, nombre: limpio }))
+  if (esNumerable(def)) e = conBornes(e, id, numerarContacto(def!, bornesUsados(esq, limpio, id)))
+  return seguirVinculos(e, comp.nombre, limpio)
+}
+
+/**
+ * Cambia el número de orden de un contacto (el 1 de 13-14). Los cables siguen al borne.
+ * No deja repetir un número que ya usa otro contacto del mismo aparato.
+ */
+export function renumerar(esq: Esquema, id: string, n: number): Esquema {
+  const comp = esq.componentes.find((c) => c.id === id)
+  const def = simbolo(comp?.simbolo)
+  if (!comp || !esNumerable(def) || !Number.isInteger(n) || n < 1 || n > 9) return esq
+  const nuevos = conNumero(def!, n)
+  const usados = bornesUsados(esq, comp.nombre, id)
+  if (nuevos.some((b) => usados.includes(b))) return esq
+  return conBornes(esq, id, nuevos)
+}
+
+/** Por qué no se puede usar ese número de contacto, o null si se puede. */
+export function errorNumero(esq: Esquema, id: string, texto: string): string | null {
+  const comp = esq.componentes.find((c) => c.id === id)
+  const def = simbolo(comp?.simbolo)
+  const n = Number(texto)
+  if (!comp || !def) return null
+  if (!Number.isInteger(n) || n < 1 || n > 9) return 'Tiene que ser un número del 1 al 9.'
+  const usado = conNumero(def, n).find((b) => bornesUsados(esq, comp.nombre, id).includes(b))
+  return usado ? `${comp.nombre} ya tiene un contacto con el borne ${usado}.` : null
+}
+
 export const cambiarParametros = (esq: Esquema, id: string, parametros: Componente['parametros']) =>
   cambiar(esq, id, (c) => ({ ...c, parametros }))
 
 /** Une dos bornes con un cable, pasando por los puntos de quiebre. No repite cables ni une un borne consigo mismo. */
 export function cablear(esq: Esquema, a: PuntoConexion, b: PuntoConexion, puntos: Punto[] = []): [Esquema, string | null] {
   if (clave(a) === clave(b)) return [esq, null]
+  const existe = (p: PuntoConexion) => esq.componentes.some((c) => c.id === p.componente)
+  if (!existe(a) || !existe(b)) return [esq, null]
   const repetido = esq.cables.some(
     (w) => (clave(w.desde) === clave(a) && clave(w.hasta) === clave(b)) || (clave(w.desde) === clave(b) && clave(w.hasta) === clave(a)),
   )
