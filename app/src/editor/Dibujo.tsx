@@ -1,10 +1,11 @@
 // Dibujo de cada símbolo en coordenadas locales (sin girar), en píxeles.
 // Los bornes de un símbolo de dos bornes están en (0, 0) y (0, 80).
-// Son trazos simples: el set IEC 60617 prolijo llega en el bloque 5.
+// Trazos según IEC 60617, simplificados.
 import type { ReactNode } from 'react'
-import { G, type DefSimbolo } from './simbolos'
+import { COLORES, G, type DefSimbolo } from './simbolos'
 
 const L = 4 * G // largo de un símbolo de dos bornes
+
 
 function ContactoNA({ x = 0 }: { x?: number }) {
   return <path d={`M${x} 0V30M${x} ${L}V50L${x - 13} 28`} />
@@ -26,7 +27,7 @@ function Mando({ children }: { children: ReactNode }) {
 
 const pulsador = <path d="M-26 31V47M-26 31h-4M-26 47h-4" />
 
-function Dos({ forma }: { forma: DefSimbolo['forma'] }) {
+function Dos({ forma, color }: { forma: DefSimbolo['forma']; color?: string }) {
   switch (forma) {
     case 'contacto_na':
       return <ContactoNA />
@@ -97,8 +98,13 @@ function Dos({ forma }: { forma: DefSimbolo['forma'] }) {
       return (
         <>
           <path d={`M0 0V28M0 ${L}V52`} />
-          <circle cx={0} cy={40} r={12} />
+          <circle cx={0} cy={40} r={12} fill={color ? COLORES[color]?.tinte : 'none'} />
           <path d="M-8.5 31.5l17 17M8.5 31.5l-17 17" />
+          {color && COLORES[color] && (
+            <text x={16} y={44} fontSize={10} stroke="none" fill="currentColor">
+              {COLORES[color].codigo}
+            </text>
+          )}
         </>
       )
     case 'fusible':
@@ -117,7 +123,26 @@ function Fusible({ x = 0 }: { x?: number }) {
   )
 }
 
-function Tripolar({ forma }: { forma: DefSimbolo['forma'] }) {
+/**
+ * Disparadores de un interruptor (IEC 60617): magnético (I>) arriba y térmico (bimetal) abajo,
+ * unidos a los polos. El guardamotor suma el accionamiento manual.
+ */
+function Disparadores({ manual }: { manual: boolean }) {
+  return (
+    <>
+      <path d="M-22 39h15" strokeDasharray="3 3" />
+      <rect x={-36} y={25} width={14} height={14} />
+      <text x={-29} y={35.5} textAnchor="middle" fontSize={8} stroke="none" fill="currentColor">
+        I&gt;
+      </text>
+      <rect x={-36} y={39} width={14} height={14} />
+      <path d="M-33 49h4v-6h4" />
+      {manual && <path d="M-29 25V13M-35 13h12" />}
+    </>
+  )
+}
+
+function Tripolar({ forma, tipo }: { forma: DefSimbolo['forma']; tipo: DefSimbolo['tipo'] }) {
   const xs = [0, 2 * G, 4 * G]
   if (forma === 'polos_fusible') return <>{xs.map((x) => <Fusible key={x} x={x} />)}</>
   if (forma === 'polos_termico')
@@ -138,8 +163,7 @@ function Tripolar({ forma }: { forma: DefSimbolo['forma'] }) {
         </g>
       ))}
       <path d={`M-7 39H${4 * G - 7}`} strokeDasharray="3 3" />
-      {forma === 'polos_interruptor' && <rect x={-36} y={32} width={14} height={14} />}
-      {forma === 'polos_interruptor' && <path d="M-22 39h15" strokeDasharray="3 3" />}
+      {forma === 'polos_interruptor' && <Disparadores manual={tipo === 'guardamotor'} />}
     </>
   )
 }
@@ -188,7 +212,7 @@ function Alimentacion({ def }: { def: DefSimbolo }) {
   )
 }
 
-export function Dibujo({ def }: { def: DefSimbolo }) {
+export function Dibujo({ def, color }: { def: DefSimbolo; color?: string }) {
   if (def.forma === 'enclavamiento')
     return (
       <>
@@ -198,6 +222,6 @@ export function Dibujo({ def }: { def: DefSimbolo }) {
     )
   if (def.forma === 'motor') return <Motor def={def} />
   if (def.forma === 'alimentacion') return <Alimentacion def={def} />
-  if (def.forma.startsWith('polos_')) return <Tripolar forma={def.forma} />
-  return <Dos forma={def.forma} />
+  if (def.forma.startsWith('polos_')) return <Tripolar forma={def.forma} tipo={def.tipo} />
+  return <Dos forma={def.forma} color={color} />
 }

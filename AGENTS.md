@@ -96,6 +96,9 @@ Componentes nuevos (presostato, termostato, otros temporizadores) quedan para la
 - (1) Hecho: `alimentacion_continua` (bornes "+" y "-", símbolo `fuente_continua`, designación G), potenciales
   `Mas`/`Menos` (bits 32 y 64), `parametros.tensionNominal` (220 por defecto, 24 para continua). Con menos
   tensión que la nominal la bobina no cierra; con más, cierra y avisa. Pruebas en `motor/tests/continua.rs`.
+- (2) Hecho: termomagnética y guardamotor con disparadores magnético (I>) y térmico; el guardamotor suma el
+  mando manual y sus contactos 13-14 / 21-22 en la paleta. `parametros.color` de la luz piloto (rojo, verde,
+  amarillo, azul, blanco; código IEC RD/GN/YE/BU/WH en `COLORES` de `simbolos.ts`). El motor lo ignora.
 Cómo quedó el editor (bloque 4):
 - `Componente.simbolo` (id del catálogo) y `Componente.bornes` (bornes que muestra). El motor los ignora.
 - `app/src/editor/`: `simbolos.ts` (catálogo y geometría en cuadros de 20 px), `estado.ts` (funciones puras:

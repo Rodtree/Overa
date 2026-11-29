@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type InputHTMLAttributes } from 'react'
 import type { Esquema } from '../motor-pkg/motor.js'
 import { cambiarParametros, contactores, enderezar, errorNombre, errorNumero, esNumerable, renombrar, renumerar } from './estado'
 import type { Seleccion } from './seleccion'
-import { simbolo } from './simbolos'
+import { COLORES, simbolo } from './simbolos'
 
 interface Props {
   esquema: Esquema
@@ -204,6 +204,26 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar }: Prop
           >
             <option value={220}>220 Vca</option>
             <option value={24}>24 Vcc</option>
+          </select>
+        </label>
+      )}
+
+      {def.forma === 'piloto' && (
+        <label>
+          Color
+          <select
+            value={c.parametros?.color ?? ''}
+            onChange={(ev) => {
+              const v = ev.target.value
+              cambiar((e) => cambiarParametros(e, c.id, { ...c.parametros, color: v || undefined }))
+            }}
+          >
+            <option value="">Sin indicar</option>
+            {Object.entries(COLORES).map(([nombre, { codigo }]) => (
+              <option key={nombre} value={nombre}>
+                {nombre[0].toUpperCase() + nombre.slice(1)} ({codigo})
+              </option>
+            ))}
           </select>
         </label>
       )}

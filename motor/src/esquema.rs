@@ -68,11 +68,18 @@ pub struct Parametros {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[tsify(optional)]
     pub tension_nominal: Option<u16>,
+    /// Color de una luz piloto (rojo, verde, amarillo, azul, blanco). Solo lo usa el dibujo.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
+    pub color: Option<String>,
 }
 
 impl Parametros {
     pub fn es_vacio(&self) -> bool {
-        self.retardo_ms.is_none() && self.vincula.is_empty() && self.tension_nominal.is_none()
+        self.retardo_ms.is_none()
+            && self.vincula.is_empty()
+            && self.tension_nominal.is_none()
+            && self.color.is_none()
     }
 }
 

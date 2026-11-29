@@ -67,6 +67,15 @@ const POS_TRIPOLAR = [
 ]
 const fila = (n: number, y = 0) => Array.from({ length: n }, (_, i) => ({ x: i * 2, y }))
 
+/** Colores de luz piloto (IEC 60073) con su código IEC 60757. */
+export const COLORES: Record<string, { codigo: string; tinte: string }> = {
+  rojo: { codigo: 'RD', tinte: 'rgba(220, 38, 38, 0.35)' },
+  verde: { codigo: 'GN', tinte: 'rgba(22, 163, 74, 0.35)' },
+  amarillo: { codigo: 'YE', tinte: 'rgba(234, 179, 8, 0.45)' },
+  azul: { codigo: 'BU', tinte: 'rgba(37, 99, 235, 0.35)' },
+  blanco: { codigo: 'WH', tinte: 'rgba(255, 255, 255, 0.9)' },
+}
+
 export const SIMBOLOS: DefSimbolo[] = [
   // Alimentación
   {
@@ -122,6 +131,30 @@ export const SIMBOLOS: DefSimbolo[] = [
     forma: 'polos_interruptor',
     bornes: TRIPOLAR,
     posiciones: POS_TRIPOLAR,
+  },
+  {
+    id: 'guardamotor_na',
+    rotulo: 'Guardamotor: contacto NA',
+    categoria: 'Protecciones',
+    tipo: 'guardamotor',
+    prefijo: 'Q',
+    forma: 'contacto_na',
+    bornes: ['13', '14'],
+    posiciones: DOS,
+    enlaza: true,
+    contacto: 'na',
+  },
+  {
+    id: 'guardamotor_nc',
+    rotulo: 'Guardamotor: contacto NC',
+    categoria: 'Protecciones',
+    tipo: 'guardamotor',
+    prefijo: 'Q',
+    forma: 'contacto_nc',
+    bornes: ['21', '22'],
+    posiciones: DOS,
+    enlaza: true,
+    contacto: 'nc',
   },
   {
     id: 'fusible',

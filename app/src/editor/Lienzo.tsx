@@ -411,7 +411,7 @@ export function Lienzo(p: Props) {
                 onPointerDown={(e) => tomar(e, c.id, c.x, c.y)}
               >
                 <rect className="toque" x={k.x * G} y={k.y * G} width={k.w * G} height={Math.max(k.h, 1) * G} />
-                <Dibujo def={def} />
+                <Dibujo def={def} color={c.parametros?.color} />
               </g>
               <text x={izq - 4} y={medio + 4} textAnchor="end" className="designacion" onPointerDown={(e) => tomar(e, c.id, c.x, c.y)}>
                 {c.nombre}
