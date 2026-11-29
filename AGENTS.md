@@ -92,10 +92,15 @@ Cómo quedó:
 - Cables: `Cable.puntos` (quiebres, el motor los ignora). Al cablear, tocar el fondo deja un quiebre; terminar
   sobre un cable o hacerle doble clic pone un punto de unión (componente `tipo: borne`, `simbolo: union`,
   borne "1", designación X1, X2… única) y lo parte en dos. Dos cables que se cruzan sin unión no se conectan.
+- Selección (`app/src/editor/seleccion.ts`): Shift+clic, rectángulo arrastrando el fondo con el mouse, Ctrl+A.
+  El lienzo se desplaza con la rueda o el botón derecho (táctil: un dedo; dos dedos hacen zoom). Grupo: mover
+  (arrastre o flechas), rotar (R), borrar, copiar/pegar/duplicar (Ctrl+C/V/D; un aparato copiado con su símbolo
+  principal pasa a ser uno nuevo). Se puede arrastrar desde la paleta al lienzo.
 - `app/src/PanelSimulacion.tsx`: panel de mando (lo usan el editor y la pestaña Ejemplos).
 - Pendiente para el bloque 5: set IEC prolijo, referencias cruzadas, abrir los ejemplos en el editor (rescatar el
   botón de la rama rechazada `opencode/ejemplos-en-editor`, que rompió los ejemplos), alimentación de continua
   24 Vcc (+ y −) con tensión nominal elegible por bobina (220 Vca / 24 Vcc) en el motor.
+- Más adelante: que los cables se acomoden solos al mover un componente sin pasar por encima de otros símbolos.
 - Bloque 6: contactos que se dibujan abiertos/cerrados, cables con color de fase, accionar tocando el símbolo.
 
 ### Cómo quedó el motor (bloques 1–3)

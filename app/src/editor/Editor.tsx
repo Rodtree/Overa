@@ -1,9 +1,23 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type DragEvent } from 'react'
 import type { Esquema } from '../motor-pkg/motor.js'
 import { PanelSimulacion } from '../PanelSimulacion'
-import { agregar, borrar, borrarCable, borrarGrupo, esquemaVacio, leerEsquema, posicionesBornes, rotar } from './estado'
+import {
+  agregar,
+  borrar,
+  borrarCable,
+  borrarGrupo,
+  copiar,
+  esquemaVacio,
+  leerEsquema,
+  moverGrupo,
+  pegar,
+  posicionesBornes,
+  rotar,
+  rotarGrupo,
+  type Recorte,
+} from './estado'
 import { ESCALA_MAX, ESCALA_MIN, Lienzo, type Cableado, type Vista } from './Lienzo'
-import { seleccionDe, type Seleccion } from './seleccion'
+import { comoGrupo, seleccionDe, type Seleccion } from './seleccion'
 import { Paleta } from './Paleta'
 import { Campo, Propiedades } from './Propiedades'
 import { G, ajustar, caja, simbolo } from './simbolos'
@@ -92,7 +106,39 @@ export function Editor({ activo }: { activo: boolean }) {
 
   const rotarSeleccion = useCallback(() => {
     if (seleccion?.tipo === 'componente') cambiar(rotar(esquema, seleccion.id))
+    else if (seleccion?.tipo === 'grupo') cambiar(rotarGrupo(esquema, seleccion.componentes))
   }, [seleccion, esquema, cambiar])
+
+  // Portapapeles propio: cada pegado del mismo recorte se corre un poco más, para que no queden encimados.
+  const recorte = useRef<{ r: Recorte; veces: number } | null>(null)
+  const copiarSeleccion = useCallback(() => {
+    const ids = comoGrupo(seleccion).componentes
+    if (ids.length) recorte.current = { r: copiar(esquema, ids), veces: 0 }
+  }, [seleccion, esquema])
+  const pegarRecorte = useCallback(() => {
+    const c = recorte.current
+    if (!c?.r.componentes.length) return
+    c.veces++
+    const [nuevo, ids] = pegar(esquema, c.r, 2 * G * c.veces, 2 * G * c.veces)
+    cambiar(nuevo)
+    setCableando(null)
+    const idsSet = new Set(ids)
+    setSeleccion(
+      seleccionDe({
+        componentes: ids,
+        cables: nuevo.cables.filter((w) => idsSet.has(w.desde.componente) && idsSet.has(w.hasta.componente)).map((w) => w.id),
+      }),
+    )
+  }, [esquema, cambiar])
+
+  /** Mueve lo elegido con las flechas. */
+  const empujar = useCallback(
+    (dx: number, dy: number) => {
+      const ids = comoGrupo(seleccion).componentes
+      if (ids.length) cambiar(moverGrupo(esquema, ids, dx, dy))
+    },
+    [seleccion, esquema, cambiar],
+  )
 
   // El componente nuevo aparece arriba al centro de lo que se ve, sin taparse con otro. Si no entra en la
   // fila, sigue en la de abajo.
@@ -133,6 +179,21 @@ export function Editor({ activo }: { activo: boolean }) {
     const [nuevo, id] = agregar(esquema, simboloId, x, y)
     cambiar(nuevo)
     setSeleccion({ tipo: 'componente', id })
+    setCableando(null)
+  }
+
+  /** Soltar un símbolo arrastrado desde la lista: queda donde se soltó. */
+  const soltarSimbolo = (e: DragEvent) => {
+    const id = e.dataTransfer.getData('text/overa-simbolo')
+    const r = contenedor.current?.getBoundingClientRect()
+    if (!id || !r || simulando) return
+    e.preventDefault()
+    const x = ajustar((e.clientX - r.left - vista.ox) / vista.escala)
+    const y = ajustar((e.clientY - r.top - vista.oy) / vista.escala)
+    const [nuevo, nid] = agregar(esquema, id, x, y)
+    if (!nid) return
+    cambiar(nuevo)
+    setSeleccion({ tipo: 'componente', id: nid })
     setCableando(null)
   }
 
@@ -197,8 +258,21 @@ export function Editor({ activo }: { activo: boolean }) {
         e.preventDefault()
         setCableando(null)
         setSeleccion(seleccionDe({ componentes: esquema.componentes.map((c) => c.id), cables: esquema.cables.map((w) => w.id) }))
+      } else if (ctrl && e.key.toLowerCase() === 'c') {
+        copiarSeleccion()
+      } else if (ctrl && e.key.toLowerCase() === 'v') {
+        pegarRecorte()
+      } else if (ctrl && e.key.toLowerCase() === 'd') {
+        e.preventDefault()
+        copiarSeleccion()
+        pegarRecorte()
       } else if (ctrl || e.altKey) {
         return
+      } else if (e.key.startsWith('Arrow') && seleccion) {
+        e.preventDefault()
+        const paso = e.shiftKey ? 5 * G : G
+        const [dx, dy] = { ArrowLeft: [-paso, 0], ArrowRight: [paso, 0], ArrowUp: [0, -paso], ArrowDown: [0, paso] }[e.key] ?? [0, 0]
+        empujar(dx, dy)
       } else if (e.key === 'r' || e.key === 'R') {
         rotarSeleccion()
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
@@ -211,7 +285,7 @@ export function Editor({ activo }: { activo: boolean }) {
     }
     window.addEventListener('keydown', tecla)
     return () => window.removeEventListener('keydown', tecla)
-  }, [deshacer, rehacer, rotarSeleccion, borrarSeleccion, simulando, activo, esquema])
+  }, [deshacer, rehacer, rotarSeleccion, borrarSeleccion, copiarSeleccion, pegarRecorte, empujar, seleccion, simulando, activo, esquema])
 
   return (
     <div className={`editor ${simulando ? 'simulando' : ''}`}>
@@ -258,7 +332,12 @@ export function Editor({ activo }: { activo: boolean }) {
 
       <div className="area">
         {!simulando && <Paleta agregar={agregarSimbolo} />}
-        <div className="marco" ref={contenedor}>
+        <div
+          className="marco"
+          ref={contenedor}
+          onDragOver={(e) => e.dataTransfer.types.includes('text/overa-simbolo') && e.preventDefault()}
+          onDrop={soltarSimbolo}
+        >
           <Lienzo
             esquema={esquema}
             seleccion={seleccion}

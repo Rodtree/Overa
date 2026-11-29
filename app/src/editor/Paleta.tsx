@@ -25,7 +25,16 @@ export function Paleta({ agregar }: { agregar: (simboloId: string) => void }) {
           <summary>{cat}</summary>
           <div className="items">
             {SIMBOLOS.filter((s) => s.categoria === cat && !s.oculto).map((s) => (
-              <button key={s.id} onClick={() => agregar(s.id)} title={`Agregar ${s.rotulo}`}>
+              <button
+                key={s.id}
+                onClick={() => agregar(s.id)}
+                draggable
+                onDragStart={(e) => {
+                  e.dataTransfer.setData('text/overa-simbolo', s.id)
+                  e.dataTransfer.effectAllowed = 'copy'
+                }}
+                title={`Tocá para agregar o arrastrá al lienzo: ${s.rotulo}`}
+              >
                 <Icono def={s} />
                 <span>{s.rotulo}</span>
               </button>

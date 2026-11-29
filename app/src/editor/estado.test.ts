@@ -23,6 +23,9 @@ import {
   moverGrupo,
   borrarGrupo,
   dentroDe,
+  copiar,
+  pegar,
+  rotarGrupo,
 } from './estado'
 import { G, SIMBOLOS, girar } from './simbolos'
 
@@ -308,5 +311,37 @@ describe('selección de varios', () => {
     const e = borrarGrupo(armado(), { componentes: ['c1', 'c2'], cables: [] })
     expect(e.componentes.map((c) => c.id)).toEqual(['c3'])
     expect(e.cables).toEqual([])
+  })
+})
+
+describe('copiar, pegar y rotar grupos', () => {
+  it('pegar un contactor con su contacto crea KM2 con los mismos bornes y sus cables', () => {
+    let e = armar('pulsador_na', 'contactor_bobina', 'contactor_na')
+    ;[e] = cablear(e, { componente: 'c3', borne: '14' }, { componente: 'c2', borne: 'A1' })
+    const [pegado, ids] = pegar(e, copiar(e, ['c1', 'c2', 'c3']), 40, 0)
+    expect(ids).toEqual(['c4', 'c5', 'c6'])
+    expect(pegado.componentes.slice(3).map((c) => [c.nombre, c.bornes, c.x])).toEqual([
+      ['S2', ['13', '14'], 40],
+      ['KM2', ['A1', 'A2'], 40],
+      ['KM2', ['13', '14'], 40],
+    ])
+    expect(pegado.cables[1]).toMatchObject({ desde: { componente: 'c6', borne: '14' }, hasta: { componente: 'c5', borne: 'A1' } })
+  })
+
+  it('pegar solo un contacto lo deja en el mismo aparato con el próximo número', () => {
+    const e = armar('contactor_bobina', 'contactor_na')
+    const [pegado] = pegar(e, copiar(e, ['c2']), 40, 0)
+    expect(pegado.componentes[2]).toMatchObject({ nombre: 'KM1', bornes: ['23', '24'] })
+  })
+
+  it('rotar un grupo gira las posiciones alrededor del centro', () => {
+    let e = esquemaVacio()
+    ;[e] = agregar(e, 'pulsador_na', 0, 0)
+    ;[e] = agregar(e, 'pulsador_na', 80, 0)
+    e = rotarGrupo(e, ['c1', 'c2'])
+    expect(e.componentes.map((c) => [c.x, c.y, c.rotacion])).toEqual([
+      [40, -40, 90],
+      [40, 40, 90],
+    ])
   })
 })

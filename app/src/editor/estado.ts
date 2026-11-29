@@ -405,6 +405,111 @@ export function dentroDe(esq: Esquema, r: { x0: number; y0: number; x1: number; 
   return { componentes, cables }
 }
 
+/** Lo que se copia: los componentes elegidos y los cables que unen dos de ellos. */
+export interface Recorte {
+  componentes: Componente[]
+  cables: Cable[]
+}
+
+export function copiar(esq: Esquema, ids: string[]): Recorte {
+  const dentro = new Set(ids)
+  return {
+    componentes: esq.componentes.filter((c) => dentro.has(c.id)),
+    cables: esq.cables.filter((w) => dentro.has(w.desde.componente) && dentro.has(w.hasta.componente)),
+  }
+}
+
+/**
+ * Pega un recorte corrido (dx, dy). Cada aparato copiado con su símbolo principal (bobina, pulsador, motor…)
+ * pasa a ser uno nuevo con la próxima designación libre, y todos sus símbolos lo siguen. Si se copiaron solo
+ * contactos de un aparato, siguen siendo de ese aparato y se renumeran para no repetir bornes.
+ * Devuelve el esquema y los ids nuevos.
+ */
+export function pegar(esq: Esquema, r: Recorte, dx: number, dy: number): [Esquema, string[]] {
+  let e = esq
+  const nombres = new Map<string, string>()
+  for (const c of r.componentes) {
+    if (nombres.has(c.nombre)) continue
+    const def = simbolo(c.simbolo)
+    const conPrincipal = r.componentes.some((o) => o.nombre === c.nombre && !simbolo(o.simbolo)?.enlaza)
+    if (!def || !conPrincipal) {
+      nombres.set(c.nombre, c.nombre)
+      continue
+    }
+    // Se reserva el nombre agregando un marcador, para que el próximo aparato no lo repita.
+    const nuevo = proximoNombre(e, def.prefijo)
+    nombres.set(c.nombre, nuevo)
+    e = { ...e, componentes: [...e.componentes, { ...c, id: '__reserva', nombre: nuevo }] }
+  }
+  e = { ...e, componentes: e.componentes.filter((c) => c.id !== '__reserva') }
+
+  const ids = new Map<string, string>()
+  const nuevos: Componente[] = []
+  for (const c of r.componentes) {
+    const id = proximoId([...e.componentes, ...nuevos].map((x) => x.id), 'c')
+    ids.set(c.id, id)
+    const nombre = nombres.get(c.nombre)!
+    const def = simbolo(c.simbolo)
+    // Contactos que siguen en el mismo aparato: próximo número libre.
+    const bornes =
+      nombre === c.nombre && esNumerable(def)
+        ? numerarContacto(def!, [...e.componentes, ...nuevos].filter((o) => o.nombre === nombre).flatMap((o) => o.bornes ?? []))
+        : c.bornes
+    const vincula = c.parametros?.vincula?.map((n) => nombres.get(n) ?? n)
+    nuevos.push({
+      ...c,
+      id,
+      nombre,
+      bornes,
+      x: c.x + dx,
+      y: c.y + dy,
+      parametros: vincula ? { ...c.parametros, vincula } : c.parametros,
+    })
+  }
+  // Los bornes de los contactos renumerados cambian: los cables los siguen.
+  const borneNuevo = (p: PuntoConexion) => {
+    const viejo = r.componentes.find((c) => c.id === p.componente)
+    const nuevo = nuevos.find((c) => c.id === ids.get(p.componente))
+    const i = viejo?.bornes?.indexOf(p.borne) ?? -1
+    return { componente: ids.get(p.componente)!, borne: i >= 0 && nuevo?.bornes ? nuevo.bornes[i] : p.borne }
+  }
+  const cables: Cable[] = []
+  for (const w of r.cables) {
+    const id = proximoId([...e.cables, ...cables].map((x) => x.id), 'w')
+    cables.push({
+      id,
+      desde: borneNuevo(w.desde),
+      hasta: borneNuevo(w.hasta),
+      ...(w.puntos?.length ? { puntos: w.puntos.map((q) => ({ x: q.x + dx, y: q.y + dy })) } : {}),
+    })
+  }
+  return [{ ...e, componentes: [...e.componentes, ...nuevos], cables: [...e.cables, ...cables] }, nuevos.map((c) => c.id)]
+}
+
+/** Gira 90° un grupo de componentes alrededor de su centro (con los quiebres de sus cables internos). */
+export function rotarGrupo(esq: Esquema, ids: string[]): Esquema {
+  const dentro = new Set(ids)
+  const comps = esq.componentes.filter((c) => dentro.has(c.id))
+  if (!comps.length) return esq
+  const cx = ajustarG((Math.min(...comps.map((c) => c.x)) + Math.max(...comps.map((c) => c.x))) / 2)
+  const cy = ajustarG((Math.min(...comps.map((c) => c.y)) + Math.max(...comps.map((c) => c.y))) / 2)
+  const girarPunto = (q: Punto) => {
+    const g = girar({ x: q.x - cx, y: q.y - cy }, 90)
+    return { x: ajustarG(cx + g.x), y: ajustarG(cy + g.y) }
+  }
+  return {
+    ...esq,
+    componentes: esq.componentes.map((c) =>
+      dentro.has(c.id) ? { ...c, ...girarPunto(c), rotacion: ((c.rotacion ?? 0) + 90) % 360 } : c,
+    ),
+    cables: esq.cables.map((w) =>
+      w.puntos?.length && dentro.has(w.desde.componente) && dentro.has(w.hasta.componente)
+        ? { ...w, puntos: w.puntos.map(girarPunto) }
+        : w,
+    ),
+  }
+}
+
 /** Lee un esquema guardado. Si no sirve, devuelve null. */
 export function leerEsquema(texto: string | null): Esquema | null {
   if (!texto) return null

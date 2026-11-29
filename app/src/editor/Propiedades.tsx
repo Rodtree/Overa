@@ -74,10 +74,10 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar }: Prop
     return (
       <aside className="propiedades">
         <p className="sub">
-          Tocá un componente de la lista para agregarlo; después arrastralo a su lugar. Para cablear, tocá un borne y después otro; en el medio podés tocar el fondo para hacer quiebres, o terminar sobre otro cable para unirlo. Dos cables que se cruzan no se conectan. Arrastrá el fondo para elegir varios (o Shift + clic de a uno). Para moverte por el lienzo arrastrá con la rueda o el botón derecho; en el celular, con un dedo. La rueda hace zoom.
+          Tocá un componente de la lista para agregarlo, o arrastralo directo a su lugar en el lienzo. Para cablear, tocá un borne y después otro; en el medio podés tocar el fondo para hacer quiebres, o terminar sobre otro cable para unirlo. Dos cables que se cruzan no se conectan. Arrastrá el fondo para elegir varios (o Shift + clic de a uno). Para moverte por el lienzo arrastrá con la rueda o el botón derecho; en el celular, con un dedo. La rueda hace zoom.
         </p>
         <p className="sub atajos">
-          <kbd>R</kbd> rota · <kbd>Supr</kbd> borra · <kbd>Esc</kbd> cancela · <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace · <kbd>Ctrl</kbd>+<kbd>A</kbd> elige todo
+          <kbd>R</kbd> rota · <kbd>Supr</kbd> borra · <kbd>Esc</kbd> cancela · <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace · <kbd>Ctrl</kbd>+<kbd>A</kbd> elige todo · <kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>V</kbd>/<kbd>D</kbd> copia, pega y duplica · flechas mueven
         </p>
       </aside>
     )
@@ -91,8 +91,9 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar }: Prop
         <p>
           {n} {n === 1 ? 'componente' : 'componentes'} y {seleccion.cables.length} {seleccion.cables.length === 1 ? 'cable' : 'cables'}
         </p>
-        <small className="sub">Arrastrá cualquiera de los elegidos para mover todo junto. Shift + clic suma o saca uno.</small>
+        <small className="sub">Arrastrá cualquiera de los elegidos (o usá las flechas) para mover todo junto. Shift + clic suma o saca uno. Ctrl+C / Ctrl+V copia y pega, Ctrl+D duplica.</small>
         <div className="fila chica">
+          <button onClick={rotar}>Rotar todo (R)</button>
           <button onClick={borrar}>Borrar todo (Supr)</button>
         </div>
       </aside>
