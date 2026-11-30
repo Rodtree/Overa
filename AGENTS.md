@@ -97,7 +97,12 @@ ramas `gpt/*`. Bloque 7 (guardar y exportar) en curso. Menú **Archivo** (`edito
 - Link para compartir: esquema comprimido (deflate-raw, base64url) en `#e=…`; App lo abre al cargar. Hecho.
 - Exportar PDF (A4 con marco y rótulo, jsPDF cargado aparte), PNG (x3) y SVG (`editor/exportar.ts`: copia el SVG
   del lienzo con estilos calculados en tema claro, sin grilla ni zonas de toque). Hecho.
-- Falta: aviso de polos/95-96 dibujados dos veces, y cables que se acomodan solos al mover (pendientes de PLAN.md).
+- Cables que se acomodan solos (`editor/rutear.ts`): al mover, rotar o empujar con flechas, `reacomodar` vuelve a
+  trazar (A* en la grilla, sin pisar cajas de símbolos ni bornes ajenos, castiga correr encima de otro cable y los
+  giros) los cables que llegan desde afuera a lo movido y los que quedan pasando por encima. Hecho.
+- Aviso de bornes dibujados dos veces (`bornesRepetidos`, `avisoRepetidos` en `estado.ts`): cartel arriba del lienzo
+  y el componente en rojo. Hecho.
+- Falta que Rodrigo lo pruebe y confirme.
 
 Bloque 6 (simulación visual), confirmado y cerrado:
 1. Contactos, pulsadores y demás que se dibujan abiertos o cerrados según el estado de la simulación. Hecho.

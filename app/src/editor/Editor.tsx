@@ -1,12 +1,15 @@
-import { useCallback, useEffect, useRef, useState, type DragEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
 import type { Esquema } from '../motor-pkg/motor.js'
 import { PanelSimulacion } from '../PanelSimulacion'
 import { useSimulacion } from '../useSimulacion'
 import { Leyenda } from './Leyenda'
 import { MenuArchivo } from './MenuArchivo'
+import { reacomodar } from './rutear'
 import {
   agregar,
+  avisoRepetidos,
   borrar,
+  bornesRepetidos,
   borrarCable,
   borrarGrupo,
   copiar,
@@ -68,6 +71,8 @@ export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Aper
     const t = setTimeout(() => setAviso(null), 5000)
     return () => clearTimeout(t)
   }, [aviso])
+  const repetidos = useMemo(() => bornesRepetidos(esquema), [esquema])
+  const marcados = useMemo(() => new Set(repetidos.flatMap((r) => r.ids)), [repetidos])
   const accionesArchivo = useRef<{ guardar: () => void; abrir: () => void } | null>(null)
   const sim = useSimulacion(esquema, simulando, !activo)
 
@@ -128,8 +133,8 @@ export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Aper
   }, [seleccion, esquema, cambiar, cableando])
 
   const rotarSeleccion = useCallback(() => {
-    if (seleccion?.tipo === 'componente') cambiar(rotar(esquema, seleccion.id))
-    else if (seleccion?.tipo === 'grupo') cambiar(rotarGrupo(esquema, seleccion.componentes))
+    if (seleccion?.tipo === 'componente') cambiar(reacomodar(rotar(esquema, seleccion.id), [seleccion.id]))
+    else if (seleccion?.tipo === 'grupo') cambiar(reacomodar(rotarGrupo(esquema, seleccion.componentes), seleccion.componentes))
   }, [seleccion, esquema, cambiar])
 
   // Portapapeles propio: cada pegado del mismo recorte se corre un poco más, para que no queden encimados.
@@ -158,7 +163,7 @@ export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Aper
   const empujar = useCallback(
     (dx: number, dy: number) => {
       const ids = comoGrupo(seleccion).componentes
-      if (ids.length) cambiar(moverGrupo(esquema, ids, dx, dy))
+      if (ids.length) cambiar(reacomodar(moverGrupo(esquema, ids, dx, dy), ids))
     },
     [seleccion, esquema, cambiar],
   )
@@ -403,6 +408,14 @@ export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Aper
         </button>
       </div>
 
+      {!simulando && repetidos.length > 0 && (
+        <ul className="avisos-dibujo" role="status">
+          {repetidos.map((r) => (
+            <li key={r.nombre}>⚠ {avisoRepetidos(r)}</li>
+          ))}
+        </ul>
+      )}
+
       <div className="area">
         {!simulando && <Paleta agregar={agregarSimbolo} />}
         <div
@@ -422,6 +435,7 @@ export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Aper
             cableando={cableando}
             setCableando={setCableando}
             vivo={simulando ? sim : undefined}
+            marcados={simulando ? undefined : marcados}
           />
           {cableando && (
             <p className="cartel">

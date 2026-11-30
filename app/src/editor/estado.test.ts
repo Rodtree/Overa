@@ -27,6 +27,8 @@ import {
   pegar,
   rotarGrupo,
   referencias,
+  bornesRepetidos,
+  avisoRepetidos,
 } from './estado'
 import { G, SIMBOLOS, girar } from './simbolos'
 
@@ -387,5 +389,37 @@ describe('referencias cruzadas', () => {
   it('la bobina temporizada lista sus contactos NA y NC', () => {
     const e = armar('tcon_bobina', 'tcon_nc', 'tcon_na')
     expect(referencias(e, e.componentes[0].id)).toEqual(['NA 67-68', 'NC 55-56'])
+  })
+})
+
+describe('bornesRepetidos', () => {
+  it('avisa cuando los polos de un contactor se dibujan dos veces', () => {
+    let e = esquemaVacio()
+    ;[e] = agregar(e, 'contactor_polos', 0, 0)
+    const [e2, id2] = agregar(e, 'contactor_polos', 200, 0)
+    e = renombrar(e2, id2, e2.componentes[0].nombre)
+    const r = bornesRepetidos(e)
+    expect(r).toHaveLength(1)
+    expect(r[0].bornes).toEqual(['1', '2', '3', '4', '5', '6'])
+    expect(r[0].ids).toHaveLength(2)
+    expect(avisoRepetidos(r[0])).toContain('1-2 3-4 5-6')
+  })
+
+  it('no avisa por un NA y un NC del mismo contactor', () => {
+    let e = esquemaVacio()
+    ;[e] = agregar(e, 'contactor_bobina', 0, 0)
+    ;[e] = agregar(e, 'contactor_na', 100, 0)
+    ;[e] = agregar(e, 'contactor_nc', 200, 0)
+    expect(bornesRepetidos(e)).toEqual([])
+  })
+
+  it('avisa por dos 95-96 del mismo relé térmico', () => {
+    let e = esquemaVacio()
+    ;[e] = agregar(e, 'termico_nc', 0, 0)
+    const [e2, id2] = agregar(e, 'termico_nc', 100, 0)
+    e = renombrar(e2, id2, e2.componentes[0].nombre)
+    const r = bornesRepetidos(e)
+    expect(r.map((x) => x.bornes)).toEqual([['95', '96']])
+    expect(avisoRepetidos(r[0])).toContain('95-96')
   })
 })

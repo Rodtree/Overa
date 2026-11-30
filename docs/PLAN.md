@@ -243,11 +243,11 @@ Ideas que surgieron probando y que tienen un lugar en la hoja de ruta, para que 
 | Abrir los ejemplos en el editor (con su dibujo) | Bloque 5 — hecho |
 | Selector con contacto NC (11-12) en la paleta | Etapa 2 (componentes) |
 | Más temporizadores (como en CADe_SIMU): conexión y desconexión combinado, intermitente/cíclico, a impulso, etc. | Etapa 2 (componentes) |
-| Avisar al dibujar dos veces los mismos polos o el mismo 95-96 de un aparato | Bloque 6 |
+| Avisar al dibujar dos veces los mismos polos o el mismo 95-96 de un aparato | Bloque 7 — hecho |
 | Bobina con mucha más tensión que la nominal: que se queme en vez de cerrar | Etapa 2 |
 | Fuentes de continua en serie, + o − a PE, bobina entre fase y PE | Etapa 2 (hoy: simplificación) |
-| Contactos que se dibujan abiertos/cerrados y accionar tocando el símbolo | Bloque 6 |
-| Cables que se acomodan solos al mover un componente, sin pasar por encima de otros símbolos | Entre el bloque 6 y el 7: necesita los símbolos definitivos del bloque 5 |
+| Contactos que se dibujan abiertos/cerrados y accionar tocando el símbolo | Bloque 6 — hecho |
+| Cables que se acomodan solos al mover un componente, sin pasar por encima de otros símbolos | Bloque 7 — hecho |
 | Selección múltiple en el celular (hoy es solo con mouse) | Junto con el anterior |
 | Mostrar las rpm del motor | Bloque 6 — hecho (rpm de chapa, `parametros.rpm`) |
 | rpm que cambien con la carga y el arranque (aceleración, estrella más lenta, frenado al cortar) | Etapa 2 (necesita modelo mecánico) |

@@ -29,6 +29,41 @@ export function proximoNombre(esq: Esquema, prefijo: string) {
   return `${prefijo}${max + 1}`
 }
 
+/**
+ * Bornes de un aparato dibujados más de una vez (por ejemplo, los polos 1-2 3-4 5-6 de KM1 en dos símbolos, o
+ * dos 95-96 del mismo relé térmico). Para el simulador son el mismo borne: quedarían conectados entre sí.
+ */
+export function bornesRepetidos(esq: Esquema): { nombre: string; bornes: string[]; ids: string[] }[] {
+  const porAparato = new Map<string, Map<string, string[]>>()
+  for (const c of esq.componentes) {
+    if (c.tipo === 'borne') continue
+    const m = porAparato.get(c.nombre) ?? new Map<string, string[]>()
+    porAparato.set(c.nombre, m)
+    const bornes = c.bornes?.length ? c.bornes : (simbolo(c.simbolo)?.bornes ?? [])
+    for (const b of new Set(bornes)) m.set(b, [...(m.get(b) ?? []), c.id])
+  }
+  const salida: { nombre: string; bornes: string[]; ids: string[] }[] = []
+  for (const [nombre, m] of porAparato) {
+    const rep = [...m].filter(([, ids]) => ids.length > 1)
+    if (rep.length) salida.push({ nombre, bornes: rep.map(([b]) => b), ids: [...new Set(rep.flatMap(([, ids]) => ids))] })
+  }
+  return salida
+}
+
+/** Texto del aviso: "KM1: 1-2 3-4 5-6 dibujados dos veces". Junta los bornes de a pares cuando se puede. */
+export function avisoRepetidos(r: { nombre: string; bornes: string[] }): string {
+  const bs = r.bornes
+  const pares: string[] = []
+  for (let i = 0; i < bs.length; i++) {
+    const a = Number(bs[i])
+    if (i + 1 < bs.length && Number(bs[i + 1]) === a + 1 && a % 2 === 1) {
+      pares.push(`${bs[i]}-${bs[i + 1]}`)
+      i++
+    } else pares.push(bs[i])
+  }
+  return `${r.nombre}: ${pares.join(' ')} ${bs.length > 1 ? 'están dibujados' : 'está dibujado'} más de una vez (quedan conectados entre sí)`
+}
+
 /** Bornes que ya usan los símbolos de un aparato (todos los que comparten designación). */
 function bornesUsados(esq: Esquema, nombre: string, salvo?: string) {
   return esq.componentes.filter((c) => c.nombre === nombre && c.id !== salvo).flatMap((c) => c.bornes ?? [])

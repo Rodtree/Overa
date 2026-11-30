@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent as ME, type PointerEvent a
 import type { Esquema, PuntoConexion, TipoComponente } from '../motor-pkg/motor.js'
 import type { Sim } from '../useSimulacion'
 import { Dibujo } from './Dibujo'
+import { reacomodar } from './rutear'
 import { accionAlTocar, clasePotencial } from './vivo'
 import {
   cablear,
@@ -46,6 +47,8 @@ interface Props {
   setCableando: (c: Cableado) => void
   /** Simulación en marcha: colorea los cables, dibuja el estado de cada aparato y deja accionarlos tocándolos. */
   vivo?: Sim
+  /** Componentes que se marcan en rojo (bornes dibujados dos veces). */
+  marcados?: Set<string>
 }
 
 type Arrastre =
@@ -156,7 +159,7 @@ export function Lienzo(p: Props) {
     if (a.tipo === 'grupo') {
       const dx = ajustar(m.x - a.x0)
       const dy = ajustar(m.y - a.y0)
-      p.cambiar(moverGrupo(a.base, a.ids, dx, dy), !a.movio)
+      p.cambiar(reacomodar(moverGrupo(a.base, a.ids, dx, dy), a.ids), !a.movio)
       if (dx || dy) a.movio = true
       return
     }
@@ -188,7 +191,7 @@ export function Lienzo(p: Props) {
     const x = ajustar(m.x - a.dx)
     const y = ajustar(m.y - a.dy)
     if (x === comp.x && y === comp.y) return
-    p.cambiar(mover(esquema, a.id, x, y), !a.movio)
+    p.cambiar(reacomodar(mover(esquema, a.id, x, y), [a.id]), !a.movio)
     a.movio = true
   }
 
@@ -454,7 +457,7 @@ export function Lienzo(p: Props) {
           return (
             <g
               key={c.id}
-              className={`componente ${esElegido ? 'elegido' : ''} ${manual ? 'manual' : ''} ${dispositivo?.disparado ? 'disparado' : ''}`}
+              className={`componente ${esElegido ? 'elegido' : ''} ${manual ? 'manual' : ''} ${dispositivo?.disparado ? 'disparado' : ''} ${p.marcados?.has(c.id) ? 'repetido' : ''}`}
             >
               <g
                 transform={`translate(${c.x} ${c.y}) rotate(${c.rotacion ?? 0})`}
