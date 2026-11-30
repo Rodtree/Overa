@@ -84,14 +84,22 @@ dejes por las dudas.
 | 4. Lienzo | Hecho y confirmado por Rodrigo |
 | 5. Símbolos y propiedades | Hecho y confirmado por Rodrigo |
 | 6. Simulación visual | Hecho y confirmado por Rodrigo |
-| 7. Guardar y exportar | Pendiente |
+| 7. Guardar y exportar | En curso |
 | 8. Publicación | Pendiente |
 
 ### Paso actual
 
 Claude hace la interfaz (bloques 4–8). El agente externo (ChatGPT) hace la rutina de cierre y tareas chicas en
-ramas `gpt/*`. Bloque 6 (simulación visual) confirmado y con la rutina de cierre hecha (pruebas en `motor/tests/visual.rs` y
-`Leyenda.test.ts`, FAQ, y los 4 errores del informe corregidos). Sigue el bloque 7 (guardar y exportar).
+ramas `gpt/*`. Bloque 7 (guardar y exportar) en curso. Menú **Archivo** (`editor/MenuArchivo.tsx`):
+- Archivo propio **`.ovc`** ("Overá circuito", JSON del esquema; `editor/archivo.ts`: `nombreArchivo`, `aTexto`,
+  `leerArchivo` con aviso si la versión es más nueva). Ctrl+S guarda, Ctrl+O abre. Hecho.
+- Mis esquemas: lista en localStorage `overa.esquemas` (por título; mismo título reemplaza). Hecho.
+- Link para compartir: esquema comprimido (deflate-raw, base64url) en `#e=…`; App lo abre al cargar. Hecho.
+- Exportar PDF (A4 con marco y rótulo, jsPDF cargado aparte), PNG (x3) y SVG (`editor/exportar.ts`: copia el SVG
+  del lienzo con estilos calculados en tema claro, sin grilla ni zonas de toque). Hecho.
+- Falta: aviso de polos/95-96 dibujados dos veces, y cables que se acomodan solos al mover (pendientes de PLAN.md).
+
+Bloque 6 (simulación visual), confirmado y cerrado:
 1. Contactos, pulsadores y demás que se dibujan abiertos o cerrados según el estado de la simulación. Hecho.
 2. Cables coloreados según el potencial (AEA 90364: L1 castaño, L2 negro con borde claro en modo oscuro, L3 rojo,
    N celeste, PE verde con franja amarilla, + rojo con franja blanca, − azul oscuro; dos potenciales = corto en rojo punteado). Leyenda

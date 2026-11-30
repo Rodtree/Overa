@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { esquemaDelLink } from './editor/archivo'
 import { Editor, type Apertura } from './editor/Editor'
 import arranqueDirecto from './ejemplos/arranque-directo.json'
 import estrellaTriangulo from './ejemplos/estrella-triangulo.json'
@@ -54,6 +55,17 @@ export default function App() {
     aplicarTema(nuevo)
     setTema(nuevo)
   }
+
+  // Un link compartido (…/Overa/#e=…) abre ese esquema en el editor.
+  useEffect(() => {
+    void esquemaDelLink(location.hash).then((l) => {
+      if (!l) return
+      history.replaceState(null, '', location.pathname + location.search)
+      if ('error' in l) return alert(l.error)
+      setApertura({ esquema: l.esquema, n: 1 })
+      setPestana('editor')
+    })
+  }, [])
 
   const elegir = (p: Pestana) => {
     setPestana(p)

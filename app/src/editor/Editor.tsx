@@ -3,6 +3,7 @@ import type { Esquema } from '../motor-pkg/motor.js'
 import { PanelSimulacion } from '../PanelSimulacion'
 import { useSimulacion } from '../useSimulacion'
 import { Leyenda } from './Leyenda'
+import { MenuArchivo } from './MenuArchivo'
 import {
   agregar,
   borrar,
@@ -60,6 +61,14 @@ export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Aper
   const [simulando, setSimulando] = useState(false)
   const contenedor = useRef<HTMLDivElement>(null)
   const esquema = historia.presente
+  const [aviso, setAviso] = useState<{ texto: string; n: number } | null>(null)
+  const avisar = useCallback((texto: string) => setAviso((a) => ({ texto, n: (a?.n ?? 0) + 1 })), [])
+  useEffect(() => {
+    if (!aviso) return
+    const t = setTimeout(() => setAviso(null), 5000)
+    return () => clearTimeout(t)
+  }, [aviso])
+  const accionesArchivo = useRef<{ guardar: () => void; abrir: () => void } | null>(null)
   const sim = useSimulacion(esquema, simulando, !activo)
 
   // Borrador automático: si se cierra la pestaña, el dibujo sigue ahí.
@@ -265,6 +274,27 @@ export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Aper
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [abierto])
 
+  /** Abre un esquema (archivo, Mis esquemas): reemplaza el dibujo con un paso de deshacer y lo encuadra. */
+  const [aEncuadrar, setAEncuadrar] = useState(0)
+  const abrirEsquema = (e: Esquema) => {
+    setHistoria((h) => ({ pasado: [...h.pasado, h.presente].slice(-MAX_HISTORIA), presente: e, futuro: [] }))
+    setSeleccion(null)
+    setCableando(null)
+    setSimulando(false)
+    setAEncuadrar((n) => n + 1)
+  }
+  useEffect(() => {
+    if (aEncuadrar) encuadrarRef.current()
+  }, [aEncuadrar])
+
+  /** El SVG del lienzo para exportar: sin selección ni cable a medio hacer (espera a que se redibuje). */
+  const lienzoParaExportar = async () => {
+    setSeleccion(null)
+    setCableando(null)
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+    return contenedor.current?.querySelector('svg.lienzo') as SVGSVGElement | null
+  }
+
   const nuevo = () => {
     if (esquema.componentes.length && !confirm('¿Empezar un esquema nuevo? El dibujo actual se borra (podés deshacer).')) return
     cambiar(esquemaVacio())
@@ -278,7 +308,13 @@ export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Aper
       const t = e.target as HTMLElement
       if (!activo || simulando || t.closest('input, select, textarea')) return
       const ctrl = e.ctrlKey || e.metaKey
-      if (ctrl && e.key.toLowerCase() === 'z') {
+      if (ctrl && e.key.toLowerCase() === 's') {
+        e.preventDefault()
+        accionesArchivo.current?.guardar()
+      } else if (ctrl && e.key.toLowerCase() === 'o') {
+        e.preventDefault()
+        accionesArchivo.current?.abrir()
+      } else if (ctrl && e.key.toLowerCase() === 'z') {
         e.preventDefault()
         if (e.shiftKey) rehacer()
         else deshacer()
@@ -347,8 +383,13 @@ export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Aper
             <button onClick={rehacer} disabled={!historia.futuro.length} title="Rehacer (Ctrl+Y)">
               ↷
             </button>
-            <button onClick={nuevo}>Nuevo</button>
           </>
+        )}
+        <MenuArchivo esquema={esquema} abrir={abrirEsquema} nuevo={nuevo} lienzo={lienzoParaExportar} avisar={avisar} accionesRef={accionesArchivo} />
+        {aviso && (
+          <span className="aviso-archivo" role="status" key={aviso.n}>
+            {aviso.texto}
+          </span>
         )}
         <span className="separador" />
         <button onClick={() => zoom(1 / 1.25)} title="Alejar">

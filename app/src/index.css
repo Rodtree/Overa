@@ -867,3 +867,113 @@ kbd {
   line-height: 1;
   padding: 6px 10px;
 }
+
+/* ---- Menú Archivo y Mis esquemas (bloque 7) ---- */
+
+.menu {
+  position: relative;
+}
+
+.menu summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 8px 14px;
+  border: 1px solid var(--borde, color-mix(in srgb, var(--texto) 25%, transparent));
+  border-radius: 8px;
+  user-select: none;
+}
+
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu[open] summary {
+  background: color-mix(in srgb, var(--texto) 8%, transparent);
+}
+
+.menu-lista {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 260px;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--fondo);
+  border: 1px solid color-mix(in srgb, var(--texto) 20%, transparent);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.menu-lista button {
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+
+.menu-lista button:hover {
+  background: color-mix(in srgb, var(--texto) 10%, transparent);
+}
+
+.menu-lista hr {
+  width: 100%;
+  border: none;
+  border-top: 1px solid color-mix(in srgb, var(--texto) 15%, transparent);
+  margin: 4px 0;
+}
+
+.aviso-archivo {
+  font-size: 0.85rem;
+  color: var(--ok);
+  max-width: 340px;
+}
+
+.guardados {
+  width: min(520px, calc(100vw - 32px));
+  border: 1px solid color-mix(in srgb, var(--texto) 20%, transparent);
+  border-radius: 12px;
+  background: var(--fondo);
+  color: var(--texto);
+  padding: 20px;
+}
+
+.guardados::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.guardados h2 {
+  margin: 0 0 4px;
+  font-size: 1.2rem;
+}
+
+.guardados ul {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  max-height: 50vh;
+  overflow: auto;
+}
+
+.guardados li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--texto) 12%, transparent);
+}
+
+.guardados li span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.guardados li strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
