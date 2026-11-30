@@ -5,6 +5,7 @@ import estrellaTriangulo from './ejemplos/estrella-triangulo.json'
 import inversionDeGiro from './ejemplos/inversion-de-giro.json'
 import type { Esquema } from './motor'
 import { PanelSimulacion } from './PanelSimulacion'
+import { aplicarTema, temaDelSistema, temaGuardado, type Tema } from './tema'
 import { useSimulacion } from './useSimulacion'
 
 const EJEMPLOS: { id: string; esquema: Esquema; ayuda: string }[] = [
@@ -47,6 +48,12 @@ export default function App() {
   const [pestana, setPestana] = useState<Pestana>(pestanaInicial)
   const [ejemplo, setEjemplo] = useState(EJEMPLOS[0])
   const [apertura, setApertura] = useState<Apertura>(null)
+  const [tema, setTema] = useState<Tema>(() => temaGuardado() ?? temaDelSistema())
+  const cambiarTema = () => {
+    const nuevo = tema === 'oscuro' ? 'claro' : 'oscuro'
+    aplicarTema(nuevo)
+    setTema(nuevo)
+  }
 
   const elegir = (p: Pestana) => {
     setPestana(p)
@@ -64,6 +71,16 @@ export default function App() {
           <h1>Overá</h1>
           <p className="sub">Bloque 6 · simulación visual</p>
         </div>
+        <button
+          className="tema"
+          role="switch"
+          aria-checked={tema === 'oscuro'}
+          aria-label="Modo oscuro"
+          title={tema === 'oscuro' ? 'Pasar a modo claro' : 'Pasar a modo oscuro'}
+          onClick={cambiarTema}
+        >
+          {tema === 'oscuro' ? '☀' : '☾'}
+        </button>
         <div className="pestanas" role="tablist">
           <button role="tab" aria-selected={pestana === 'editor'} className={pestana === 'editor' ? 'elegido' : ''} onClick={() => elegir('editor')}>
             Editor

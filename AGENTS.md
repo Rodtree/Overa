@@ -105,6 +105,9 @@ Cómo quedó: `app/src/useSimulacion.ts` (hook que corre el motor; lo comparten 
 (`clasePotencial`, `accionAlTocar`, con pruebas en `vivo.test.ts`). Estilos al final de `index.css`.
 Textos y símbolos llevan un borde del color del fondo (`.halo`, `paint-order`). Con un cable a medio hacer, Supr/Borrar
 o el botón "Descartar" del cartel lo descartan.
+Tema claro/oscuro: botón ☾/☀ en la cabecera (`app/src/tema.ts`, atributo `data-tema` en <html>, localStorage
+`overa.tema`; sin elegir sigue al sistema). Cada regla de modo oscuro de `index.css` está dos veces: dentro de
+`@media (prefers-color-scheme: dark)` con `:root:not([data-tema='claro'])` y suelta con `:root[data-tema='oscuro']`.
 Pendientes anotados para más adelante: tabla "Pendientes anotados" en `docs/PLAN.md`. Lo nuevo que surja va ahí.
 
 ### Cómo quedó la interfaz (bloques 4 y 5)
