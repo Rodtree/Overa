@@ -3,7 +3,7 @@
 // Trazos según IEC 60617, simplificados.
 import type { ReactNode } from 'react'
 import type { EstadoSimulacion } from '../motor'
-import { COLORES, G, PLENO_SIN_COLOR, type DefSimbolo } from './simbolos'
+import { COLORES, G, PLENO_SIN_COLOR, RPM_POR_DEFECTO, type DefSimbolo } from './simbolos'
 
 export type EstadoDispositivo = EstadoSimulacion['dispositivos'][number]
 
@@ -216,7 +216,7 @@ function Giro({ cx, cy, r, marcha }: { cx: number; cy: number; r: number; marcha
   )
 }
 
-function Motor({ def, estado }: { def: DefSimbolo; estado?: EstadoDispositivo }) {
+function Motor({ def, estado, rpm }: { def: DefSimbolo; estado?: EstadoDispositivo; rpm?: number }) {
   const marcha = estado?.motor?.marcha
   const conexion = estado?.motor?.conexion
   const arriba = def.posiciones.filter((p) => p.y === 0)
@@ -236,7 +236,14 @@ function Motor({ def, estado }: { def: DefSimbolo; estado?: EstadoDispositivo })
       <text x={cx} y={cy + 5} textAnchor="middle" className="texto-simbolo">
         {def.texto}
       </text>
-      {(marcha === 'horario' || marcha === 'antihorario') && <Giro cx={cx} cy={cy} r={r} marcha={marcha} />}
+      {(marcha === 'horario' || marcha === 'antihorario') && (
+        <>
+          <Giro cx={cx} cy={cy} r={r} marcha={marcha} />
+          <text x={cx} y={cy + r + 26} textAnchor="middle" className="rpm">
+            {marcha === 'horario' ? '↻' : '↺'} {rpm ?? RPM_POR_DEFECTO} rpm
+          </text>
+        </>
+      )}
       {marcha === 'falta_de_fase' && (
         <text x={cx} y={cy - r - 6} textAnchor="middle" className="aviso-motor">
           falta de fase
@@ -274,7 +281,7 @@ function Alimentacion({ def }: { def: DefSimbolo }) {
 }
 
 /** `estado`: estado del aparato en la simulación (sin simulación, se dibuja en reposo). */
-export function Dibujo({ def, color, estado }: { def: DefSimbolo; color?: string; estado?: EstadoDispositivo }) {
+export function Dibujo({ def, color, estado, rpm }: { def: DefSimbolo; color?: string; estado?: EstadoDispositivo; rpm?: number }) {
   if (def.forma === 'enclavamiento')
     return (
       <>
@@ -282,7 +289,7 @@ export function Dibujo({ def, color, estado }: { def: DefSimbolo; color?: string
         <path d="M-40 0H-14M14 0H40" strokeDasharray="3 3" />
       </>
     )
-  if (def.forma === 'motor') return <Motor def={def} estado={estado} />
+  if (def.forma === 'motor') return <Motor def={def} estado={estado} rpm={rpm} />
   if (def.forma === 'alimentacion') return <Alimentacion def={def} />
   if (def.forma.startsWith('polos_')) return <Tripolar forma={def.forma} tipo={def.tipo} estado={estado} />
   return <Dos forma={def.forma} color={color} estado={estado} />

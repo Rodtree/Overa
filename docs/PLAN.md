@@ -249,6 +249,8 @@ Ideas que surgieron probando y que tienen un lugar en la hoja de ruta, para que 
 | Contactos que se dibujan abiertos/cerrados y accionar tocando el símbolo | Bloque 6 |
 | Cables que se acomodan solos al mover un componente, sin pasar por encima de otros símbolos | Entre el bloque 6 y el 7: necesita los símbolos definitivos del bloque 5 |
 | Selección múltiple en el celular (hoy es solo con mouse) | Junto con el anterior |
+| Mostrar las rpm del motor | Bloque 6 — hecho (rpm de chapa, `parametros.rpm`) |
+| rpm que cambien con la carga y el arranque (aceleración, estrella más lenta, frenado al cortar) | Etapa 2 (necesita modelo mecánico) |
 
 ## Riesgos y decisiones abiertas
 

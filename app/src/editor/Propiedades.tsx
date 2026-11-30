@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type InputHTMLAttributes } from 'react'
 import type { Esquema } from '../motor-pkg/motor.js'
 import { cambiarParametros, contactores, enderezar, errorNombre, errorNumero, esNumerable, renombrar, renumerar } from './estado'
 import type { Seleccion } from './seleccion'
-import { COLORES, simbolo } from './simbolos'
+import { COLORES, RPM_POR_DEFECTO, simbolo } from './simbolos'
 
 interface Props {
   esquema: Esquema
@@ -205,6 +205,26 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar }: Prop
             <option value={220}>220 Vca</option>
             <option value={24}>24 Vcc</option>
           </select>
+        </label>
+      )}
+
+      {def.forma === 'motor' && (
+        <label>
+          Velocidad nominal (rpm)
+          <Campo
+            key={`rpm-${c.id}`}
+            valor={String(c.parametros?.rpm ?? RPM_POR_DEFECTO)}
+            aplicar={(v) => {
+              const n = Math.round(Number(v))
+              cambiar((e) => cambiarParametros(e, c.id, { ...c.parametros, rpm: n === RPM_POR_DEFECTO ? undefined : n }))
+            }}
+            validar={(v) => {
+              const n = Number(v)
+              return v.trim() && Number.isInteger(n) && n >= 1 && n <= 10000 ? null : 'Poné las rpm de chapa, entre 1 y 10000.'
+            }}
+            inputMode="numeric"
+          />
+          <small className="sub">La de la chapa del motor. Típicas a 50 Hz: 2900 (2 polos), 1450 (4), 960 (6).</small>
         </label>
       )}
 

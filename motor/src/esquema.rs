@@ -72,6 +72,10 @@ pub struct Parametros {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[tsify(optional)]
     pub color: Option<String>,
+    /// Velocidad nominal de un motor (rpm de chapa). Solo la muestra el dibujo mientras gira.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
+    pub rpm: Option<u16>,
 }
 
 impl Parametros {
@@ -80,6 +84,7 @@ impl Parametros {
             && self.vincula.is_empty()
             && self.tension_nominal.is_none()
             && self.color.is_none()
+            && self.rpm.is_none()
     }
 }
 

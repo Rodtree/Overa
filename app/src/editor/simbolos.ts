@@ -77,6 +77,9 @@ export const COLORES: Record<string, { codigo: string; tinte: string; pleno: str
   blanco: { codigo: 'WH', tinte: 'rgba(148, 163, 184, 0.25)', pleno: '#f8fafc' },
 }
 
+/** Velocidad de chapa de un motor si no se indica otra: 4 polos a 50 Hz. */
+export const RPM_POR_DEFECTO = 1450
+
 /** Color de un piloto encendido sin color elegido. */
 export const PLENO_SIN_COLOR = '#fde68a'
 

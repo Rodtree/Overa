@@ -581,26 +581,29 @@ kbd {
 }
 
 .lienzo {
-  --pot-l1: #8b4a1c;
+  /* Colores de conductores según AEA 90364 (IRAM 2178): R castaño, S negro, T rojo, N celeste, PE verde-amarillo. */
+  --pot-l1: #9a5b2e;
   --pot-l2: #1d1d1b;
-  --pot-l3: #7c7c78;
-  --pot-n: #1e88e5;
+  --pot-l3: #e0352b;
+  --pot-n: #1aa3e8;
   --pot-pe: #2e9d3a;
-  --pot-mas: #d32f2f;
-  --pot-menos: #283593;
+  --pot-pe-franja: #f2c500;
+  --pot-mas: #e0352b;
+  --pot-menos: #1d1d1b;
   --energia: #f59e0b;
 }
 
 @media (prefers-color-scheme: dark) {
   .lienzo {
-    --pot-l1: #c47a45;
-    --pot-l2: #f2f2ef;
-    --pot-l3: #9e9e99;
-    --pot-n: #4fa8f0;
-    --pot-pe: #5cc66a;
-    --pot-mas: #ff6b6b;
-    --pot-menos: #7986cb;
+    --pot-l1: #c9814a;
+    --pot-l2: #0b0b0a;
+    --pot-l3: #ff5a4f;
+    --pot-n: #3fb7f5;
+    --pot-pe: #3fb54d;
+    --pot-mas: #ff5a4f;
+    --pot-menos: #0b0b0a;
   }
+
 }
 
 .editor.simulando .cable[class*='pot-'] path:not(.toque) {
@@ -611,9 +614,43 @@ kbd {
 .editor.simulando .cable.pot-l2 path:not(.toque) { stroke: var(--pot-l2); }
 .editor.simulando .cable.pot-l3 path:not(.toque) { stroke: var(--pot-l3); }
 .editor.simulando .cable.pot-n path:not(.toque) { stroke: var(--pot-n); }
-.editor.simulando .cable.pot-pe path:not(.toque) { stroke: var(--pot-pe); stroke-dasharray: 8 4; }
+.editor.simulando .cable.pot-pe path:not(.toque) { stroke: var(--pot-pe); }
 .editor.simulando .cable.pot-mas path:not(.toque) { stroke: var(--pot-mas); }
 .editor.simulando .cable.pot-menos path:not(.toque) { stroke: var(--pot-menos); }
+
+/* Negro sobre fondo oscuro: el cable lleva un borde claro (trazo claro ancho y el negro encima). */
+@media (prefers-color-scheme: dark) {
+  .editor.simulando .lienzo .cable.pot-l2 path:not(.toque, .franja),
+  .editor.simulando .lienzo .cable.pot-menos path:not(.toque, .franja) {
+    stroke: #d8d8d4;
+    stroke-width: 4.4;
+  }
+
+  .editor.simulando .lienzo .cable.pot-l2 path.franja,
+  .editor.simulando .lienzo .cable.pot-menos path.franja {
+    display: inline;
+    stroke: #0b0b0a;
+    stroke-width: 2.2;
+  }
+
+  .leyenda .pot-l2,
+  .leyenda .pot-menos {
+    box-shadow: 0 0 0 1.2px #d8d8d4;
+  }
+}
+
+/* La franja amarilla del PE va encima del verde; en los demás cables no se ve. */
+.lienzo .cable path.franja {
+  display: none;
+  pointer-events: none;
+}
+
+.editor.simulando .lienzo .cable.pot-pe path.franja {
+  display: inline;
+  stroke: var(--pot-pe-franja);
+  stroke-dasharray: 8 8;
+}
+
 .editor.simulando .cable.pot-corto path:not(.toque) {
   stroke: var(--error);
   stroke-width: 3.2;
@@ -679,3 +716,60 @@ kbd {
 .lienzo .girando ~ .aviso-motor {
   fill: var(--ok);
 }
+
+.lienzo .rpm {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--ok);
+  stroke: none;
+}
+
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12px;
+  color: var(--suave);
+  margin: 6px 0 0;
+  --pot-l1: #9a5b2e;
+  --pot-l2: #1d1d1b;
+  --pot-l3: #e0352b;
+  --pot-n: #1aa3e8;
+  --pot-pe: #2e9d3a;
+  --pot-mas: #e0352b;
+  --pot-menos: #1d1d1b;
+}
+
+@media (prefers-color-scheme: dark) {
+  .leyenda {
+    --pot-l1: #c9814a;
+    --pot-l2: #0b0b0a;
+    --pot-l3: #ff5a4f;
+    --pot-n: #3fb7f5;
+    --pot-pe: #3fb54d;
+    --pot-mas: #ff5a4f;
+    --pot-menos: #0b0b0a;
+  }
+}
+
+.leyenda span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.leyenda i {
+  display: inline-block;
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.leyenda .pot-l1 { background: var(--pot-l1); }
+.leyenda .pot-l2 { background: var(--pot-l2); }
+.leyenda .pot-l3 { background: var(--pot-l3); }
+.leyenda .pot-n { background: var(--pot-n); }
+.leyenda .pot-pe { background: repeating-linear-gradient(90deg, var(--pot-pe) 0 5px, #f2c500 5px 10px); }
+.leyenda .pot-mas { background: var(--pot-mas); }
+.leyenda .pot-menos { background: var(--pot-menos); }
+.leyenda .pot-corto { background: repeating-linear-gradient(90deg, var(--error) 0 3px, transparent 3px 6px); }

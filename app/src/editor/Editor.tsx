@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type DragEvent } from 'react'
 import type { Esquema } from '../motor-pkg/motor.js'
 import { PanelSimulacion } from '../PanelSimulacion'
 import { useSimulacion } from '../useSimulacion'
+import { Leyenda } from './Leyenda'
 import {
   agregar,
   borrar,
@@ -388,6 +389,7 @@ export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Aper
         )}
       </div>
 
+      {simulando && <Leyenda estado={sim.estado} />}
       {simulando && <PanelSimulacion sim={sim} />}
     </div>
   )

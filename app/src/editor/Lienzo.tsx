@@ -369,6 +369,7 @@ export function Lienzo(p: Props) {
             >
               <path d={d} className="toque" />
               <path d={d} />
+              {p.vivo && <path d={d} className="franja" />}
               {esElegido &&
                 p.seleccion?.tipo === 'cable' &&
                 p.editable &&
@@ -447,7 +448,7 @@ export function Lienzo(p: Props) {
                 onPointerDown={(e) => (p.vivo ? accionarAlTocar(e, c.nombre, c.tipo) : tomar(e, c.id, c.x, c.y))}
               >
                 <rect className="toque" x={k.x * G} y={k.y * G} width={k.w * G} height={Math.max(k.h, 1) * G} />
-                <Dibujo def={def} color={c.parametros?.color} estado={dispositivo} />
+                <Dibujo def={def} color={c.parametros?.color} estado={dispositivo} rpm={c.parametros?.rpm} />
                 {manual && <title>{`Tocá para accionar ${c.nombre}`}</title>}
               </g>
               <text x={izq - 4} y={medio + 4} textAnchor="end" className="designacion" onPointerDown={(e) => tomar(e, c.id, c.x, c.y)}>
