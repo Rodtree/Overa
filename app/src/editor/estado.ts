@@ -43,12 +43,14 @@ export function numerarContacto(def: DefSimbolo, usados: string[]): string[] {
   const temporizado = def.forma === 'temporizado_na' || def.forma === 'temporizado_nc'
   const nc = def.contacto === 'nc' || def.forma === 'temporizado_nc'
   if (!def.contacto && !temporizado) return def.bornes
-  const segundos = temporizado ? '5678' : '1234'
-  let max = temporizado ? (nc ? 4 : 5) : 0
-  for (const b of usados) {
-    if (b.length === 2 && segundos.includes(b[1]) && b[0] >= '1' && b[0] <= '9') max = Math.max(max, Number(b[0]))
+  // El NA arranca en 13-14 y el NC en 11-12 (temporizados 55-56 y 67-68), sin importar qué se dibujó antes.
+  // Solo si ese ya está en el aparato se pasa al siguiente número libre del mismo tipo.
+  const desde = temporizado ? (nc ? 5 : 6) : 1
+  for (let n = desde; n <= 9; n++) {
+    const bs = conNumero(def, n)
+    if (!bs.some((b) => usados.includes(b))) return bs
   }
-  return conNumero(def, Math.min(max + 1, 9))
+  return conNumero(def, 9)
 }
 
 /** Bornes de un contacto con el número de orden dado. */

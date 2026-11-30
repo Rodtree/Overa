@@ -198,8 +198,8 @@
       "y": 600,
       "simbolo": "contactor_nc",
       "bornes": [
-        "21",
-        "22"
+        "11",
+        "12"
       ]
     },
     {
@@ -246,8 +246,8 @@
       "y": 600,
       "simbolo": "contactor_nc",
       "bornes": [
-        "21",
-        "22"
+        "11",
+        "12"
       ]
     },
     {
@@ -270,8 +270,8 @@
       "y": 480,
       "simbolo": "contactor_na",
       "bornes": [
-        "43",
-        "44"
+        "23",
+        "24"
       ]
     },
     {
@@ -294,8 +294,8 @@
       "y": 480,
       "simbolo": "contactor_na",
       "bornes": [
-        "43",
-        "44"
+        "23",
+        "24"
       ]
     },
     {
@@ -758,7 +758,7 @@
       "id": "w7",
       "desde": {
         "componente": "KM2_1",
-        "borne": "21"
+        "borne": "11"
       },
       "hasta": {
         "componente": "x11",
@@ -769,7 +769,7 @@
       "id": "w8",
       "desde": {
         "componente": "KM2_1",
-        "borne": "22"
+        "borne": "12"
       },
       "hasta": {
         "componente": "KM1_2",
@@ -824,7 +824,7 @@
       "id": "w13",
       "desde": {
         "componente": "KM1_3",
-        "borne": "21"
+        "borne": "11"
       },
       "hasta": {
         "componente": "x19",
@@ -835,7 +835,7 @@
       "id": "w14",
       "desde": {
         "componente": "KM1_3",
-        "borne": "22"
+        "borne": "12"
       },
       "hasta": {
         "componente": "KM2_3",
@@ -867,7 +867,7 @@
       "id": "w16",
       "desde": {
         "componente": "KM1_4",
-        "borne": "43"
+        "borne": "23"
       },
       "hasta": {
         "componente": "x9",
@@ -878,7 +878,7 @@
       "id": "w17",
       "desde": {
         "componente": "KM1_4",
-        "borne": "44"
+        "borne": "24"
       },
       "hasta": {
         "componente": "H1",
@@ -900,7 +900,7 @@
       "id": "w19",
       "desde": {
         "componente": "KM2_4",
-        "borne": "43"
+        "borne": "23"
       },
       "hasta": {
         "componente": "x10",
@@ -911,7 +911,7 @@
       "id": "w20",
       "desde": {
         "componente": "KM2_4",
-        "borne": "44"
+        "borne": "24"
       },
       "hasta": {
         "componente": "H2",

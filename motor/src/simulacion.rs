@@ -244,7 +244,6 @@ pub enum ErrorEsquema {
     Estructura(String),
     BorneInvalido { nombre: String, borne: String },
     NombreConVariosTipos { nombre: String },
-    ContactoAmbiguo { nombre: String, numero: u8 },
     EnclavamientoInvalido { nombre: String },
 }
 
@@ -257,9 +256,6 @@ impl ErrorEsquema {
             }
             ErrorEsquema::NombreConVariosTipos { nombre } => format!(
                 "La designación {nombre} se usa para aparatos de distinto tipo. Cada aparato necesita un nombre propio."
-            ),
-            ErrorEsquema::ContactoAmbiguo { nombre, numero } => format!(
-                "En {nombre}, el contacto número {numero} aparece a la vez como NA y como NC."
             ),
             ErrorEsquema::EnclavamientoInvalido { nombre } => format!(
                 "El enclavamiento {nombre} tiene que vincular dos contactores existentes y distintos."
@@ -664,36 +660,6 @@ impl Simulador {
                 puntas[k] = *indice.entry((ap, p.borne.clone())).or_insert(n);
             }
             cables.push((cable.id.clone(), puntas[0], puntas[1]));
-        }
-
-        // Contactos ambiguos: mismo número como NA y NC en un aparato.
-        for (ap, bornes) in usados.iter().enumerate() {
-            if matches!(
-                aparatos[ap].tipo,
-                TipoComponente::ReleTermico
-                    | TipoComponente::Borne
-                    | TipoComponente::TemporizadorConexion
-                    | TipoComponente::TemporizadorDesconexion
-            ) {
-                continue;
-            }
-            let mut vistos: HashMap<u8, Clase> = HashMap::new();
-            for b in bornes {
-                if let Some(c) = Contacto::leer(b) {
-                    if let Some(&otra) = vistos.get(&c.numero) {
-                        if otra != c.clase {
-                            agregar_error(
-                                &mut errores,
-                                ErrorEsquema::ContactoAmbiguo {
-                                    nombre: aparatos[ap].nombre.clone(),
-                                    numero: c.numero,
-                                },
-                            );
-                        }
-                    }
-                    vistos.insert(c.numero, c.clase);
-                }
-            }
         }
 
         if !errores.is_empty() {

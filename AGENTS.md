@@ -105,6 +105,9 @@ Componentes nuevos (presostato, termostato, otros temporizadores) quedan para la
   "Abrir en el editor" en Ejemplos: `Editor` recibe `abrir={ esquema, n }` y lo abre con un paso de deshacer.
   Las pruebas del motor siguen usando los mismos JSON (por nombre; w1, w3, w4, w6, w8, c4 y c6 se conservan
   en arranque-directo). Si se edita un ejemplo a mano, corré `cargo test`.
+- Numeración de contactos (pedido de Rodrigo): NA siempre 13-14 y NC siempre 11-12, sin importar el orden en
+  que se dibujan; si el aparato ya tiene uno de ese tipo, sigue 23-24 / 21-22 (dos contactos no comparten borne).
+  Temporizados 55-56 y 67-68. El motor ya no rechaza 11-12 junto a 13-14 (se quitó `ContactoAmbiguo`).
 - Falta: que Rodrigo pruebe el bloque 5 en la página.Cómo quedó el editor (bloque 4):
 - `Componente.simbolo` (id del catálogo) y `Componente.bornes` (bornes que muestra). El motor los ignora.
 - `app/src/editor/`: `simbolos.ts` (catálogo y geometría en cuadros de 20 px), `estado.ts` (funciones puras:
@@ -112,8 +115,8 @@ Componentes nuevos (presostato, termostato, otros temporizadores) quedan para la
   (trazos de cada símbolo), `Lienzo.tsx` (SVG: zoom con rueda, desplazar con el fondo, arrastrar, cablear
   borne → borne), `Paleta.tsx`, `Propiedades.tsx`, `Editor.tsx` (deshacer/rehacer, atajos R, Supr, Esc,
   Ctrl+Z/Y, borrador en localStorage `overa.borrador`, botón Simular).
-- Los contactos y polos toman la designación del último aparato de su tipo. Auxiliares n3-n4 NA y n1-n2 NC
-  con el próximo número libre; temporizados 55-56 y 67-68. Al renombrar un contacto se renumera.
+- Los contactos y polos toman la designación del último aparato de su tipo. Auxiliares NA 13-14 y NC 11-12 (los
+  repetidos siguen 23-24 / 21-22); temporizados 55-56 y 67-68. Al renombrar un contacto se renumera.
 - Cables: `Cable.puntos` (quiebres, el motor los ignora). Al cablear, tocar el fondo deja un quiebre; terminar
   sobre un cable o hacerle doble clic pone un punto de unión (componente `tipo: borne`, `simbolo: union`,
   borne "1", designación X1, X2… única) y lo parte en dos. Dos cables que se cruzan sin unión no se conectan.

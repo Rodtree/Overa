@@ -308,16 +308,17 @@ fn bobina_de_220_entre_dos_fases_advierte() {
 }
 
 #[test]
-fn contacto_ambiguo_se_rechaza() {
+fn nc_11_12_y_na_13_14_conviven_en_un_contactor() {
+    // KM1 ya usa 13-14 (retención); su NC 11-12 alimenta una luz H3 de "parado".
     let mut esq = ejemplo();
-    // 23-24 ya es NA en KM1; usar 21 como NC choca con el número 2.
-    esq.cables.push(cable("w99", "c4", "12", "c6", "21"));
-    let errores = Simulador::nuevo(&esq).err().unwrap();
-    assert_eq!(
-        errores,
-        vec![ErrorEsquema::ContactoAmbiguo {
-            nombre: "KM1".into(),
-            numero: 2
-        }]
-    );
+    esq.componentes
+        .push(componente("h3", TipoComponente::LuzPiloto, "H3"));
+    esq.cables.push(cable("w97", "c4", "12", "c6", "11"));
+    esq.cables.push(cable("w98", "c6", "12", "h3", "X1"));
+    esq.cables.push(cable("w99", "h3", "X2", "c1", "N"));
+    let mut s = Simulador::nuevo(&esq).expect("11-12 y 13-14 en KM1 es válido");
+    assert!(energizado(&s, "H3"), "en reposo el NC 11-12 está cerrado");
+    pulsar(&mut s, "S1");
+    assert!(energizado(&s, "KM1"), "KM1 se retiene por 13-14");
+    assert!(!energizado(&s, "H3"), "con KM1 cerrado el NC 11-12 abre");
 }

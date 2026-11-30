@@ -63,9 +63,16 @@ describe('nombres automáticos', () => {
     expect(e.componentes.map((c) => c.nombre)).toEqual(['KM1', 'KM1', 'KM1', 'KM2'])
   })
 
-  it('numera los contactos auxiliares según IEC 60947', () => {
-    const e = armar('contactor_bobina', 'contactor_na', 'contactor_nc', 'contactor_na')
-    expect(e.componentes.map((c) => c.bornes)).toEqual([['A1', 'A2'], ['13', '14'], ['21', '22'], ['33', '34']])
+  it('NA siempre 13-14 y NC siempre 11-12, sin importar el orden; los repetidos siguen con 23-24 / 21-22', () => {
+    const e = armar('contactor_bobina', 'contactor_na', 'contactor_nc', 'contactor_na', 'contactor_nc')
+    expect(e.componentes.map((c) => c.bornes)).toEqual([['A1', 'A2'], ['13', '14'], ['11', '12'], ['23', '24'], ['21', '22']])
+    const f = armar('contactor_bobina', 'contactor_nc', 'contactor_na')
+    expect(f.componentes.map((c) => c.bornes)).toEqual([['A1', 'A2'], ['11', '12'], ['13', '14']])
+  })
+
+  it('los temporizados arrancan en 55-56 y 67-68', () => {
+    const e = armar('tcon_bobina', 'tcon_na', 'tcon_nc')
+    expect(e.componentes.map((c) => c.bornes)).toEqual([['A1', 'A2'], ['67', '68'], ['55', '56']])
   })
 
   it('numera los contactos temporizados 55-56 y 67-68', () => {
@@ -351,7 +358,7 @@ describe('referencias cruzadas', () => {
   it('la bobina lista los polos y los contactos de su aparato', () => {
     const e = armar('contactor_bobina', 'contactor_polos', 'contactor_nc', 'contactor_na', 'contactor_na')
     const bobina = e.componentes[0].id
-    expect(referencias(e, bobina)).toEqual(['1-2 3-4 5-6', 'NA 23-24 33-34', 'NC 11-12'])
+    expect(referencias(e, bobina)).toEqual(['1-2 3-4 5-6', 'NA 13-14 23-24', 'NC 11-12'])
   })
 
   it('no mezcla aparatos ni da referencias a un contacto', () => {

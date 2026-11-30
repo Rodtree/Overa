@@ -236,8 +236,8 @@
       "y": 720,
       "simbolo": "contactor_nc",
       "bornes": [
-        "21",
-        "22"
+        "11",
+        "12"
       ]
     },
     {
@@ -272,8 +272,8 @@
       "y": 720,
       "simbolo": "contactor_nc",
       "bornes": [
-        "31",
-        "32"
+        "11",
+        "12"
       ]
     },
     {
@@ -296,8 +296,8 @@
       "y": 600,
       "simbolo": "contactor_na",
       "bornes": [
-        "43",
-        "44"
+        "13",
+        "14"
       ]
     },
     {
@@ -840,14 +840,14 @@
       },
       "hasta": {
         "componente": "KM3_1",
-        "borne": "21"
+        "borne": "11"
       }
     },
     {
       "id": "w13",
       "desde": {
         "componente": "KM3_1",
-        "borne": "22"
+        "borne": "12"
       },
       "hasta": {
         "componente": "KM2_1",
@@ -884,14 +884,14 @@
       },
       "hasta": {
         "componente": "KM2_2",
-        "borne": "31"
+        "borne": "11"
       }
     },
     {
       "id": "w17",
       "desde": {
         "componente": "KM2_2",
-        "borne": "32"
+        "borne": "12"
       },
       "hasta": {
         "componente": "KM3_2",
@@ -913,7 +913,7 @@
       "id": "w19",
       "desde": {
         "componente": "KM3_3",
-        "borne": "43"
+        "borne": "13"
       },
       "hasta": {
         "componente": "x11",
@@ -924,7 +924,7 @@
       "id": "w20",
       "desde": {
         "componente": "KM3_3",
-        "borne": "44"
+        "borne": "14"
       },
       "hasta": {
         "componente": "H1",
