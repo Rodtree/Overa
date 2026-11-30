@@ -367,8 +367,7 @@ button.simular {
 
 .referencia {
   stroke: none;
-  fill: var(--texto);
-  opacity: 0.7;
+  fill: var(--suave);
   font-size: 9px;
   pointer-events: none;
 }
@@ -778,3 +777,25 @@ kbd {
 .leyenda .pot-mas { background: repeating-linear-gradient(90deg, var(--pot-mas) 0 5px, #ffffff 5px 7px); }
 .leyenda .pot-menos { background: var(--pot-menos); }
 .leyenda .pot-corto { background: repeating-linear-gradient(90deg, var(--error) 0 3px, transparent 3px 6px); }
+
+/* Textos y dibujos legibles aunque pasen por encima de cables u otros símbolos: llevan un borde del color del fondo. */
+.lienzo text {
+  paint-order: stroke fill;
+  stroke: var(--fondo) !important;
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+
+.lienzo .halo,
+.lienzo .halo * {
+  fill: none !important;
+  stroke: var(--fondo) !important;
+  stroke-width: 6px;
+  stroke-dasharray: none !important;
+  filter: none !important;
+  pointer-events: none;
+}
+
+.lienzo .halo text {
+  display: none;
+}

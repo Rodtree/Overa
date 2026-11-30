@@ -448,6 +448,10 @@ export function Lienzo(p: Props) {
                 onPointerDown={(e) => (p.vivo ? accionarAlTocar(e, c.nombre, c.tipo) : tomar(e, c.id, c.x, c.y))}
               >
                 <rect className="toque" x={k.x * G} y={k.y * G} width={k.w * G} height={Math.max(k.h, 1) * G} />
+                {/* Debajo, el mismo dibujo con trazo grueso del color del fondo: tapa los cables que pasan por detrás. */}
+                <g className="halo" aria-hidden="true">
+                  <Dibujo def={def} color={c.parametros?.color} estado={dispositivo} rpm={c.parametros?.rpm} />
+                </g>
                 <Dibujo def={def} color={c.parametros?.color} estado={dispositivo} rpm={c.parametros?.rpm} />
                 {manual && <title>{`Tocá para accionar ${c.nombre}`}</title>}
               </g>

@@ -239,19 +239,16 @@ function Motor({ def, estado, rpm }: { def: DefSimbolo; estado?: EstadoDispositi
       {(marcha === 'horario' || marcha === 'antihorario') && (
         <>
           <Giro cx={cx} cy={cy} r={r} marcha={marcha} />
-          <text x={cx} y={cy + r + 26} textAnchor="middle" className="rpm">
+          {/* A la derecha y abajo del motor, donde no pasan los cables de los bornes. */}
+          <text x={cx + r + 6} y={cy + 24} className="rpm">
             {marcha === 'horario' ? '↻' : '↺'} {rpm ?? RPM_POR_DEFECTO} rpm
+            {conexion && ` · ${conexion === 'estrella' ? 'Y' : 'Δ'}`}
           </text>
         </>
       )}
       {marcha === 'falta_de_fase' && (
-        <text x={cx} y={cy - r - 6} textAnchor="middle" className="aviso-motor">
+        <text x={cx + r + 6} y={cy + 24} className="aviso-motor">
           falta de fase
-        </text>
-      )}
-      {conexion && marcha !== 'detenido' && (
-        <text x={cx + r + 4} y={cy + r} className="aviso-motor">
-          {conexion === 'estrella' ? 'Y' : 'Δ'}
         </text>
       )}
       {arriba.slice(0, -1).map((p) => (
