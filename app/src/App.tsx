@@ -81,7 +81,7 @@ export default function App() {
       <header className="cabecera">
         <div>
           <h1>Overá</h1>
-          <p className="sub">Bloque 6 · simulación visual</p>
+          <p className="sub">Bloque 7 · guardar y exportar</p>
         </div>
         <button
           className="tema"
