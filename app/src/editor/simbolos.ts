@@ -73,7 +73,7 @@ export const COLORES: Record<string, { codigo: string; tinte: string }> = {
   verde: { codigo: 'GN', tinte: 'rgba(22, 163, 74, 0.35)' },
   amarillo: { codigo: 'YE', tinte: 'rgba(234, 179, 8, 0.45)' },
   azul: { codigo: 'BU', tinte: 'rgba(37, 99, 235, 0.35)' },
-  blanco: { codigo: 'WH', tinte: 'rgba(255, 255, 255, 0.9)' },
+  blanco: { codigo: 'WH', tinte: 'rgba(148, 163, 184, 0.25)' },
 }
 
 export const SIMBOLOS: DefSimbolo[] = [

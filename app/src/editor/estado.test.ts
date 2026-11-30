@@ -70,6 +70,12 @@ describe('nombres automáticos', () => {
     expect(f.componentes.map((c) => c.bornes)).toEqual([['A1', 'A2'], ['11', '12'], ['13', '14']])
   })
 
+  it('un décimo NA no repite número: va a un aparato nuevo', () => {
+    const e = armar('contactor_bobina', ...Array(10).fill('contactor_na'))
+    expect(e.componentes[9]).toMatchObject({ nombre: 'KM1', bornes: ['93', '94'] })
+    expect(e.componentes[10]).toMatchObject({ nombre: 'KM2', bornes: ['13', '14'] })
+  })
+
   it('los temporizados arrancan en 55-56 y 67-68', () => {
     const e = armar('tcon_bobina', 'tcon_na', 'tcon_nc')
     expect(e.componentes.map((c) => c.bornes)).toEqual([['A1', 'A2'], ['67', '68'], ['55', '56']])

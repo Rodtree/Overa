@@ -36,10 +36,11 @@ function bornesUsados(esq: Esquema, nombre: string, salvo?: string) {
 
 /**
  * Numeración IEC 60947 del próximo contacto de un aparato.
- * Auxiliares: el primer dígito es el orden (13-14, 21-22, 33-34…).
- * Temporizados: 55-56 NC y 67-68 NA, y después siguen 7x, 8x…
+ * Auxiliares: NA 13-14 y NC 11-12; si ya están, siguen 23-24 / 21-22, 33-34 / 31-32…
+ * Temporizados: NC 55-56, 65-66… y NA 67-68, 77-78…
+ * Devuelve null si el aparato ya usa todos los números de ese tipo de contacto.
  */
-export function numerarContacto(def: DefSimbolo, usados: string[]): string[] {
+export function numerarContacto(def: DefSimbolo, usados: string[]): string[] | null {
   const temporizado = def.forma === 'temporizado_na' || def.forma === 'temporizado_nc'
   const nc = def.contacto === 'nc' || def.forma === 'temporizado_nc'
   if (!def.contacto && !temporizado) return def.bornes
@@ -50,7 +51,7 @@ export function numerarContacto(def: DefSimbolo, usados: string[]): string[] {
     const bs = conNumero(def, n)
     if (!bs.some((b) => usados.includes(b))) return bs
   }
-  return conNumero(def, 9)
+  return null
 }
 
 /** Bornes de un contacto con el número de orden dado. */
@@ -121,7 +122,13 @@ export function agregar(esq: Esquema, simboloId: string, x: number, y: number): 
       )
     : undefined
   const ultimo = def.enlaza ? esq.componentes.findLast((c) => c.tipo === def.tipo) : sinPrincipal
-  const nombre = ultimo?.nombre ?? proximoNombre(esq, def.prefijo)
+  let nombre = ultimo?.nombre ?? proximoNombre(esq, def.prefijo)
+  let bornes = numerarContacto(def, bornesUsados(esq, nombre))
+  if (!bornes) {
+    // Ese aparato ya no tiene números libres para este contacto: va a uno nuevo.
+    nombre = proximoNombre(esq, def.prefijo)
+    bornes = numerarContacto(def, []) ?? def.bornes
+  }
   const comp: Componente = {
     id,
     tipo: def.tipo,
@@ -132,7 +139,7 @@ export function agregar(esq: Esquema, simboloId: string, x: number, y: number): 
     rotacion: 0,
     parametros: def.tipo === 'enclavamiento_mecanico' ? { vincula: ultimosContactores(esq) } : {},
     simbolo: def.id,
-    bornes: numerarContacto(def, bornesUsados(esq, nombre)),
+    bornes,
   }
   return [{ ...esq, componentes: [...esq.componentes, comp] }, id]
 }
@@ -199,6 +206,9 @@ export function errorNombre(esq: Esquema, id: string, nombre: string): string | 
   if (!limpio) return 'La designación no puede quedar vacía.'
   const otro = esq.componentes.find((c) => c.nombre === limpio && c.tipo !== comp.tipo)
   if (otro) return `${limpio} ya es otro aparato (${simbolo(otro.simbolo)?.rotulo ?? otro.tipo}).`
+  const def = simbolo(comp.simbolo)
+  if (limpio !== comp.nombre && esNumerable(def) && !numerarContacto(def!, bornesUsados(esq, limpio, id)))
+    return `${limpio} ya no tiene números libres para otro contacto de este tipo.`
   return null
 }
 
@@ -212,7 +222,7 @@ export function renombrar(esq: Esquema, id: string, nombre: string): Esquema {
   if (!comp || comp.nombre === limpio || errorNombre(esq, id, limpio)) return esq
   const def = simbolo(comp.simbolo)
   let e = cambiar(esq, id, (c) => ({ ...c, nombre: limpio }))
-  if (esNumerable(def)) e = conBornes(e, id, numerarContacto(def!, bornesUsados(esq, limpio, id)))
+  if (esNumerable(def)) e = conBornes(e, id, numerarContacto(def!, bornesUsados(esq, limpio, id)) ?? comp.bornes ?? [])
   return seguirVinculos(e, comp.nombre, limpio)
 }
 
@@ -482,6 +492,8 @@ export function pegar(esq: Esquema, r: Recorte, dx: number, dy: number): [Esquem
       nombre === c.nombre && esNumerable(def)
         ? numerarContacto(def!, [...e.componentes, ...nuevos].filter((o) => o.nombre === nombre).flatMap((o) => o.bornes ?? []))
         : c.bornes
+    // Sin número libre en su aparato, ese contacto no se pega (y tampoco sus cables).
+    if (!bornes) continue
     const vincula = c.parametros?.vincula?.map((n) => nombres.get(n) ?? n)
     nuevos.push({
       ...c,
@@ -502,6 +514,8 @@ export function pegar(esq: Esquema, r: Recorte, dx: number, dy: number): [Esquem
   }
   const cables: Cable[] = []
   for (const w of r.cables) {
+    const pegado = (p: PuntoConexion) => nuevos.some((c) => c.id === ids.get(p.componente))
+    if (!pegado(w.desde) || !pegado(w.hasta)) continue
     const id = proximoId([...e.cables, ...cables].map((x) => x.id), 'w')
     cables.push({
       id,
