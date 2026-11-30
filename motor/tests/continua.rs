@@ -1,7 +1,7 @@
 //! Alimentación de continua (24 Vcc, bornes "+" y "-") y tensión nominal por bobina.
 
 use motor::esquema::{Cable, Componente, Esquema, Parametros, PuntoConexion, TipoComponente};
-use motor::simulacion::{Advertencia, Falla, Simulador};
+use motor::simulacion::{Accion, Advertencia, Falla, Simulador};
 
 use TipoComponente as T;
 
@@ -77,7 +77,52 @@ fn una_bobina_de_24_vcc_anda_con_la_fuente_de_continua() {
 }
 
 #[test]
-fn una_bobina_de_220_no_cierra_con_24_vcc_y_avisa() {
+fn una_bobina_de_24_vcc_alimentada_por_pulsador_solo_se_energiza_al_presionarlo() {
+    let e = esquema(
+        vec![
+            comp("FA", T::AlimentacionContinua),
+            comp("S1", T::PulsadorNa),
+            de("KA1", T::ReleAuxiliar, 24),
+        ],
+        vec![
+            cable(1, "FA:+", "S1:13"),
+            cable(2, "S1:14", "KA1:A1"),
+            cable(3, "KA1:A2", "FA:-"),
+        ],
+    );
+    let mut s = Simulador::nuevo(&e).expect("esquema válido");
+
+    assert!(!energizado(&s, "KA1"), "el pulsador parte abierto");
+    s.accionar(&Accion::Presionar {
+        nombre: "S1".into(),
+    })
+    .unwrap();
+    assert!(energizado(&s, "KA1"), "la bobina recibe 24 V al presionar");
+    s.accionar(&Accion::Soltar {
+        nombre: "S1".into(),
+    })
+    .unwrap();
+    assert!(!energizado(&s, "KA1"), "la bobina se desenergiza al soltar");
+    assert!(s.estado().advertencias.is_empty());
+}
+
+#[test]
+fn un_piloto_de_24_vcc_se_energiza_con_la_fuente_de_continua() {
+    let e = esquema(
+        vec![
+            comp("FA", T::AlimentacionContinua),
+            de("H1", T::LuzPiloto, 24),
+        ],
+        vec![cable(1, "FA:+", "H1:X1"), cable(2, "H1:X2", "FA:-")],
+    );
+    let s = Simulador::nuevo(&e).expect("esquema válido");
+
+    assert!(energizado(&s, "H1"));
+    assert!(s.estado().advertencias.is_empty());
+}
+
+#[test]
+fn sin_tension_nominal_una_bobina_toma_220_v_y_no_cierra_con_24_vcc() {
     let e = esquema(
         vec![
             comp("FA", T::AlimentacionContinua),

@@ -70,6 +70,11 @@ describe('nombres automáticos', () => {
     expect(f.componentes.map((c) => c.bornes)).toEqual([['A1', 'A2'], ['11', '12'], ['13', '14']])
   })
 
+  it('el tercer NA de un contactor usa 33-34', () => {
+    const e = armar('contactor_bobina', 'contactor_na', 'contactor_na', 'contactor_na')
+    expect(e.componentes.map((c) => c.bornes)).toEqual([['A1', 'A2'], ['13', '14'], ['23', '24'], ['33', '34']])
+  })
+
   it('un décimo NA no repite número: va a un aparato nuevo', () => {
     const e = armar('contactor_bobina', ...Array(10).fill('contactor_na'))
     expect(e.componentes[9]).toMatchObject({ nombre: 'KM1', bornes: ['93', '94'] })
@@ -175,6 +180,11 @@ describe('cables', () => {
 })
 
 describe('renumerar', () => {
+  it('renumerar a un número ocupado no cambia nada', () => {
+    const e = armar('contactor_bobina', 'contactor_na', 'contactor_na')
+    expect(renumerar(e, 'c3', 1)).toBe(e)
+  })
+
   it('renumerar con un número inválido no cambia nada', () => {
     let e = armar('contactor_na')
     const bornesOriginales = e.componentes[0].bornes
@@ -372,5 +382,10 @@ describe('referencias cruzadas', () => {
     expect(referencias(e, e.componentes[0].id)).toEqual(['NA 13-14'])
     expect(referencias(e, e.componentes[2].id)).toEqual([])
     expect(referencias(e, e.componentes[1].id)).toEqual([])
+  })
+
+  it('la bobina temporizada lista sus contactos NA y NC', () => {
+    const e = armar('tcon_bobina', 'tcon_nc', 'tcon_na')
+    expect(referencias(e, e.componentes[0].id)).toEqual(['NA 67-68', 'NC 55-56'])
   })
 })
