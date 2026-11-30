@@ -242,6 +242,7 @@ Ideas que surgieron probando y que tienen un lugar en la hoja de ruta, para que 
 | Alimentación de continua 24 Vcc (+ y −) y tensión nominal elegible por bobina (220 Vca / 24 Vcc) | Bloque 5 — hecho |
 | Abrir los ejemplos en el editor (con su dibujo) | Bloque 5 — hecho |
 | Selector con contacto NC (11-12) en la paleta | Etapa 2 (componentes) |
+| Más temporizadores (como en CADe_SIMU): conexión y desconexión combinado, intermitente/cíclico, a impulso, etc. | Etapa 2 (componentes) |
 | Avisar al dibujar dos veces los mismos polos o el mismo 95-96 de un aparato | Bloque 6 |
 | Bobina con mucha más tensión que la nominal: que se queme en vez de cerrar | Etapa 2 |
 | Fuentes de continua en serie, + o − a PE, bobina entre fase y PE | Etapa 2 (hoy: simplificación) |
