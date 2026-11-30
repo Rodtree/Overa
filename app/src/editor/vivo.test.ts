@@ -36,17 +36,38 @@ describe('accionAlTocar', () => {
     expect(accionAlTocar('pulsador_emergencia', disp())).toEqual({ tocar: 'alternar' })
     expect(accionAlTocar('selector', disp())).toEqual({ tocar: 'alternar' })
   })
-  it('fusible y térmico se disparan y, disparados, se rearman', () => {
+  it('el fusible se dispara y, disparado, se rearma', () => {
     expect(accionAlTocar('fusible', disp())).toEqual({ tocar: 'disparar' })
+    expect(accionAlTocar('fusible', disp(true))).toEqual({ tocar: 'rearmar' })
+  })
+  it('el relé térmico se dispara y, disparado, se rearma', () => {
+    expect(accionAlTocar('rele_termico', disp())).toEqual({ tocar: 'disparar' })
     expect(accionAlTocar('rele_termico', disp(true))).toEqual({ tocar: 'rearmar' })
   })
-  it('termomagnética y guardamotor se abren y cierran; disparados, se rearman', () => {
+  it('la termomagnética se alterna y, disparada, se rearma', () => {
     expect(accionAlTocar('interruptor_termomagnetico', disp())).toEqual({ tocar: 'alternar' })
+    expect(accionAlTocar('interruptor_termomagnetico', disp(true))).toEqual({ tocar: 'rearmar' })
+  })
+  it('el guardamotor se alterna y, disparado, se rearma', () => {
+    expect(accionAlTocar('guardamotor', disp())).toEqual({ tocar: 'alternar' })
     expect(accionAlTocar('guardamotor', disp(true))).toEqual({ tocar: 'rearmar' })
   })
-  it('contactores, bobinas y pilotos no se accionan a mano', () => {
-    expect(accionAlTocar('contactor', disp())).toBeNull()
-    expect(accionAlTocar('luz_piloto', disp())).toBeNull()
-    expect(accionAlTocar('motor_trifasico3_bornes', disp())).toBeNull()
+  it('las fuentes, bobinas, temporizadores, enclavamientos, pilotos, motores y bornes no se accionan a mano', () => {
+    const tipos = [
+      'alimentacion_trifasica',
+      'alimentacion_monofasica',
+      'alimentacion_continua',
+      'contactor',
+      'rele_auxiliar',
+      'temporizador_conexion',
+      'temporizador_desconexion',
+      'enclavamiento_mecanico',
+      'luz_piloto',
+      'motor_trifasico3_bornes',
+      'motor_trifasico6_bornes',
+      'motor_monofasico',
+      'borne',
+    ] as const
+    for (const tipo of tipos) expect(accionAlTocar(tipo, disp())).toBeNull()
   })
 })
