@@ -60,7 +60,7 @@ export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Aper
   const [simulando, setSimulando] = useState(false)
   const contenedor = useRef<HTMLDivElement>(null)
   const esquema = historia.presente
-  const sim = useSimulacion(esquema, simulando)
+  const sim = useSimulacion(esquema, simulando, !activo)
 
   // Borrador automático: si se cierra la pestaña, el dibujo sigue ahí.
   useEffect(() => {
@@ -310,13 +310,14 @@ export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Aper
         e.preventDefault()
         borrarSeleccion()
       } else if (e.key === 'Escape') {
-        setCableando(null)
-        setSeleccion(null)
+        // Con un cable a medio hacer, Esc solo lo descarta; si no, deselecciona.
+        if (cableando) setCableando(null)
+        else setSeleccion(null)
       }
     }
     window.addEventListener('keydown', tecla)
     return () => window.removeEventListener('keydown', tecla)
-  }, [deshacer, rehacer, rotarSeleccion, borrarSeleccion, copiarSeleccion, pegarRecorte, empujar, seleccion, simulando, activo, esquema])
+  }, [deshacer, rehacer, rotarSeleccion, borrarSeleccion, copiarSeleccion, pegarRecorte, empujar, seleccion, simulando, activo, esquema, cableando])
 
   return (
     <div className={`editor ${simulando ? 'simulando' : ''}`}>

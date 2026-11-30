@@ -21,9 +21,10 @@ export interface Sim {
 
 /**
  * Corre el motor sobre un esquema mientras `activa` sea verdadero. El lienzo y el panel de mando usan
- * la misma simulación: lo que se toca en uno se ve en el otro.
+ * la misma simulación: lo que se toca en uno se ve en el otro. Con `pausada` (pestaña oculta), el reloj no
+ * avanza pero la simulación se conserva.
  */
-export function useSimulacion(esquema: Esquema, activa = true): Sim {
+export function useSimulacion(esquema: Esquema, activa = true, pausada = false): Sim {
   const [carga, setCarga] = useState<Carga>({ fase: 'cargando' })
   const [reinicios, setReinicios] = useState(0)
   const [estado, setEstado] = useState<EstadoSimulacion | null>(null)
@@ -76,7 +77,7 @@ export function useSimulacion(esquema: Esquema, activa = true): Sim {
 
   // El tiempo de simulación avanza con el reloj real, escalado por la velocidad.
   useEffect(() => {
-    if (!activa) return
+    if (!activa || pausada) return
     let ultimo = performance.now()
     let resto = 0
     let id = requestAnimationFrame(function cuadro(ahora) {
@@ -88,7 +89,7 @@ export function useSimulacion(esquema: Esquema, activa = true): Sim {
       id = requestAnimationFrame(cuadro)
     })
     return () => cancelAnimationFrame(id)
-  }, [activa])
+  }, [activa, pausada])
 
   const accionar = useCallback((accion: Accion) => {
     if (!sim.current) return

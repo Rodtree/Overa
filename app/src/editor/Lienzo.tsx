@@ -284,14 +284,27 @@ export function Lienzo(p: Props) {
     e.stopPropagation()
     vivo.accionar({ tipo: acc.tocar, nombre })
     if (acc.soltar) {
+      // Se suelta al levantar ESE dedo (otro dedo haciendo zoom no lo suelta) o si la ventana pierde el foco.
       const tipoSoltar = acc.soltar
+      const dedo = e.pointerId
+      const alLevantar = (ev: PointerEvent) => {
+        if (ev.pointerId === dedo) fin()
+      }
+      const alOcultar = () => {
+        if (document.visibilityState === 'hidden') fin()
+      }
       const fin = () => {
         vivo.accionar({ tipo: tipoSoltar, nombre })
-        window.removeEventListener('pointerup', fin)
-        window.removeEventListener('pointercancel', fin)
+        window.removeEventListener('pointerup', alLevantar, true)
+        window.removeEventListener('pointercancel', alLevantar, true)
+        window.removeEventListener('blur', fin)
+        document.removeEventListener('visibilitychange', alOcultar)
       }
-      window.addEventListener('pointerup', fin)
-      window.addEventListener('pointercancel', fin)
+      // En fase de captura, para que ningún otro manejador lo frene antes.
+      window.addEventListener('pointerup', alLevantar, true)
+      window.addEventListener('pointercancel', alLevantar, true)
+      window.addEventListener('blur', fin)
+      document.addEventListener('visibilitychange', alOcultar)
     }
   }
   // Área de toque de los bornes: no menos de ~10 px en pantalla aunque se aleje el zoom.

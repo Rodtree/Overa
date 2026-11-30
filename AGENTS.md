@@ -83,15 +83,15 @@ dejes por las dudas.
 | 3. Motor: potencia y fallas | Hecho y confirmado por Rodrigo |
 | 4. Lienzo | Hecho y confirmado por Rodrigo |
 | 5. Símbolos y propiedades | Hecho y confirmado por Rodrigo |
-| 6. Simulación visual | Hecho y confirmado por Rodrigo; falta la rutina de cierre |
+| 6. Simulación visual | Hecho y confirmado por Rodrigo |
 | 7. Guardar y exportar | Pendiente |
 | 8. Publicación | Pendiente |
 
 ### Paso actual
 
 Claude hace la interfaz (bloques 4–8). El agente externo (ChatGPT) hace la rutina de cierre y tareas chicas en
-ramas `gpt/*`. Bloque 6 (simulación visual) confirmado; ChatGPT hace la rutina de cierre (ramas gpt/pruebas-bloque-6,
-gpt/faq-bloque-6 y el informe de cacería de errores). Después sigue el bloque 7.
+ramas `gpt/*`. Bloque 6 (simulación visual) confirmado y con la rutina de cierre hecha (pruebas en `motor/tests/visual.rs` y
+`Leyenda.test.ts`, FAQ, y los 4 errores del informe corregidos). Sigue el bloque 7 (guardar y exportar).
 1. Contactos, pulsadores y demás que se dibujan abiertos o cerrados según el estado de la simulación. Hecho.
 2. Cables coloreados según el potencial (AEA 90364: L1 castaño, L2 negro con borde claro en modo oscuro, L3 rojo,
    N celeste, PE verde con franja amarilla, + rojo con franja blanca, − azul oscuro; dos potenciales = corto en rojo punteado). Leyenda
@@ -104,7 +104,9 @@ Cómo quedó: `app/src/useSimulacion.ts` (hook que corre el motor; lo comparten 
 `Lienzo` recibe `vivo` (la simulación), `Dibujo` recibe `estado` (EstadoDispositivo), `editor/vivo.ts`
 (`clasePotencial`, `accionAlTocar`, con pruebas en `vivo.test.ts`). Estilos al final de `index.css`.
 Textos y símbolos llevan un borde del color del fondo (`.halo`, `paint-order`). Con un cable a medio hacer, Supr/Borrar
-o el botón "Descartar" del cartel lo descartan.
+o el botón "Descartar" del cartel lo descartan (Esc también, sin perder la selección). Un pulsador tocado en el
+lienzo se suelta al levantar el mismo dedo (`pointerId`) o si la ventana pierde el foco. Con la pestaña Editor
+oculta, la simulación se pausa (`useSimulacion(esquema, activa, pausada)`).
 Tema claro/oscuro: botón ☾/☀ en la cabecera (`app/src/tema.ts`, atributo `data-tema` en <html>, localStorage
 `overa.tema`; sin elegir sigue al sistema). Cada regla de modo oscuro de `index.css` está dos veces: dentro de
 `@media (prefers-color-scheme: dark)` con `:root:not([data-tema='claro'])` y suelta con `:root[data-tema='oscuro']`.
