@@ -148,6 +148,21 @@ La simulación corre en tiempo real, y la podés frenar para ver detalles:
 ### ¿Qué representan I> y el símbolo térmico?
 - **I>** representa el disparador magnético y el símbolo inferior, el disparador térmico (bimetal). El guardamotor también muestra el accionamiento manual.
 
+### ¿Qué significa el color de cada cable?
+- En la simulación: **L1** castaño, **L2** negro, **L3** rojo, **N** celeste y **PE** verde-amarillo. En continua, **+** es rojo con franja blanca y **−** azul oscuro. Si se juntan potenciales distintos, el cable se ve como un cortocircuito rojo punteado. La leyenda debajo del lienzo muestra solo los colores presentes.
+
+### ¿Qué pasa al tocar un aparato durante la simulación?
+- Los pulsadores NA y NC actúan mientras los mantenés apretados. La seta y el selector alternan con cada toque. El fusible y el relé térmico se disparan o se rearman; la termomagnética y el guardamotor alternan entre abierto y cerrado, y si están disparados se rearman.
+
+### ¿Qué muestran las bobinas, el piloto y el motor?
+- La bobina se resalta cuando está energizada y el piloto se ilumina con el color elegido. Cuando gira, el motor muestra el sentido, las rpm nominales de chapa y la conexión **Y** o **Δ**; si le falta una fase, muestra ese aviso. Las rpm de chapa se editan en **Propiedades**.
+
+### ¿Por qué las rpm no cambian con la carga?
+- El motor muestra las rpm nominales de chapa, pero todavía no modela cómo varían con la carga o el arranque. Eso queda para la etapa 2.
+
+### ¿Cómo descarto un cable a medio hacer?
+- Usá **Esc**, **Supr**, **Borrar** o el botón **Descartar** del cartel.
+
 ## Autor
 
 Rodrigo ([@Rodtree](https://github.com/Rodtree)), estudiante de la Tecnicatura Superior en Automatización y Robótica.
