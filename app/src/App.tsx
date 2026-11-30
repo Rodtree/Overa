@@ -56,7 +56,7 @@ export default function App() {
       <header className="cabecera">
         <div>
           <h1>Overá</h1>
-          <p className="sub">Bloque 5 · símbolos y propiedades (en curso)</p>
+          <p className="sub">Bloque 5 · símbolos y propiedades</p>
         </div>
         <div className="pestanas" role="tablist">
           <button role="tab" aria-selected={pestana === 'editor'} className={pestana === 'editor' ? 'elegido' : ''} onClick={() => elegir('editor')}>

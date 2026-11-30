@@ -81,7 +81,7 @@ dejes por las dudas.
 | 2. Motor: tiempo | Hecho y confirmado por Rodrigo |
 | 3. Motor: potencia y fallas | Hecho y confirmado por Rodrigo |
 | 4. Lienzo | Hecho y confirmado por Rodrigo |
-| 5. Símbolos y propiedades | En curso |
+| 5. Símbolos y propiedades | Hecho y confirmado por Rodrigo |
 | 6. Simulación visual | Pendiente |
 | 7. Guardar y exportar | Pendiente |
 | 8. Publicación | Pendiente |
@@ -108,7 +108,10 @@ Componentes nuevos (presostato, termostato, otros temporizadores) quedan para la
 - Numeración de contactos (pedido de Rodrigo): NA siempre 13-14 y NC siempre 11-12, sin importar el orden en
   que se dibujan; si el aparato ya tiene uno de ese tipo, sigue 23-24 / 21-22 (dos contactos no comparten borne).
   Temporizados 55-56 y 67-68. El motor ya no rechaza 11-12 junto a 13-14 (se quitó `ContactoAmbiguo`).
-- Falta: que Rodrigo pruebe el bloque 5 en la página.Cómo quedó el editor (bloque 4):
+- Bloque 5 confirmado por Rodrigo. Rutina de cierre: tarea 3 (errores) hecha y corregida; faltan las tareas 1
+  (pruebas extra, rama `opencode/pruebas-bloque-5`) y 2 (preguntas frecuentes, rama `opencode/faq-bloque-5`).
+- Próximo: bloque 6 (simulación visual), cuando Rodrigo diga.
+Cómo quedó el editor (bloque 4):
 - `Componente.simbolo` (id del catálogo) y `Componente.bornes` (bornes que muestra). El motor los ignora.
 - `app/src/editor/`: `simbolos.ts` (catálogo y geometría en cuadros de 20 px), `estado.ts` (funciones puras:
   agregar, mover, rotar, borrar, renombrar, renumerar, cablear; pruebas en `estado.test.ts`), `Dibujo.tsx`
