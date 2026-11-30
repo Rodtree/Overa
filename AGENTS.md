@@ -20,7 +20,7 @@ Plan completo: [`docs/PLAN.md`](docs/PLAN.md). Página publicada: https://rodtre
 - **Un bloque por vez.** Rodrigo confirma cada bloque probándolo en la página publicada antes de
   empezar el siguiente. No adelantes bloques.
 - **Los agentes externos (ChatGPT/Codex desde nov 2026; antes OpenCode) trabajan en una rama
-  `opencode/<tarea>`** (se mantiene el prefijo), nunca en `main`, y la **suben a GitHub** (`git push -u origin
+  `gpt/<tarea>`** (las ramas viejas de OpenCode son `opencode/*`), nunca en `main`, y la **suben a GitHub** (`git push -u origin
   <rama>`) para que Claude la revise. Claude la revisa, corrige lo que haga falta y la une a `main`. Verificá cada dato contra el
   código antes de escribirlo: no inventes funciones ni comportamientos.
 - **Claude sube a `main`.** GitHub Actions corre formato, clippy y pruebas, compila a WebAssembly y
@@ -40,7 +40,7 @@ Plan completo: [`docs/PLAN.md`](docs/PLAN.md). Página publicada: https://rodtre
 
 ## Rutina de cierre de cada bloque
 
-Cuando Rodrigo confirma un bloque, el agente externo hace tres tareas, cada una en su rama `opencode/<tarea>`:
+Cuando Rodrigo confirma un bloque, el agente externo hace tres tareas, cada una en su rama `gpt/<tarea>`:
 1. **Pruebas extra** del bloque (motor o `app/src/editor/*.test.ts`).
 2. **Preguntas frecuentes** del README actualizadas con lo nuevo.
 3. **Cacería de errores de solo lectura:** un informe con pasos para reproducir; no toca código.
@@ -110,7 +110,8 @@ Componentes nuevos (presostato, termostato, otros temporizadores) quedan para la
   que se dibujan; si el aparato ya tiene uno de ese tipo, sigue 23-24 / 21-22 (dos contactos no comparten borne).
   Temporizados 55-56 y 67-68. El motor ya no rechaza 11-12 junto a 13-14 (se quitó `ContactoAmbiguo`).
 - Bloque 5 confirmado por Rodrigo. Rutina de cierre: tarea 3 (errores) hecha y corregida; faltan las tareas 1
-  (pruebas extra, rama `opencode/pruebas-bloque-5`) y 2 (preguntas frecuentes, rama `opencode/faq-bloque-5`).
+  (pruebas extra, rama `opencode/pruebas-bloque-5`, solo local hasta que la suba) y 2 (preguntas frecuentes,
+  rama `gpt/faq-bloque-5`).
 - Próximo: bloque 6 (simulación visual), cuando Rodrigo diga.
 Cómo quedó el editor (bloque 4):
 - `Componente.simbolo` (id del catálogo) y `Componente.bornes` (bornes que muestra). El motor los ignora.
