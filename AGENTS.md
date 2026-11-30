@@ -109,8 +109,8 @@ Componentes nuevos (presostato, termostato, otros temporizadores) quedan para la
 - Numeración de contactos (pedido de Rodrigo): NA siempre 13-14 y NC siempre 11-12, sin importar el orden en
   que se dibujan; si el aparato ya tiene uno de ese tipo, sigue 23-24 / 21-22 (dos contactos no comparten borne).
   Temporizados 55-56 y 67-68. El motor ya no rechaza 11-12 junto a 13-14 (se quitó `ContactoAmbiguo`).
-- Bloque 5 confirmado por Rodrigo. Rutina de cierre: tarea 3 (errores) hecha y corregida; tarea 2 (preguntas
-  frecuentes) unida a main; falta la tarea 1 (pruebas extra, rama `opencode/pruebas-bloque-5`, solo local hasta que la suba).
+- Bloque 5 confirmado por Rodrigo. Rutina de cierre: tarea 3 (errores) hecha y corregida; tareas 1 (pruebas
+  extra) y 2 (preguntas frecuentes) unidas a main. Rutina de cierre completa.
 - Próximo: bloque 6 (simulación visual), cuando Rodrigo diga.
 Cómo quedó el editor (bloque 4):
 - `Componente.simbolo` (id del catálogo) y `Componente.bornes` (bornes que muestra). El motor los ignora.
