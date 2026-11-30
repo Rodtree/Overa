@@ -7,8 +7,8 @@ const NOMBRES: Record<string, string> = {
   'pot-l3': 'L3 (T) rojo',
   'pot-n': 'N celeste',
   'pot-pe': 'PE verde-amarillo',
-  'pot-mas': '+ rojo',
-  'pot-menos': '− negro',
+  'pot-mas': '+ rojo con franja blanca',
+  'pot-menos': '− azul oscuro',
   'pot-corto': 'Cortocircuito',
 }
 

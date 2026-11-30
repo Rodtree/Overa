@@ -589,7 +589,7 @@ kbd {
   --pot-pe: #2e9d3a;
   --pot-pe-franja: #f2c500;
   --pot-mas: #e0352b;
-  --pot-menos: #1d1d1b;
+  --pot-menos: #1e3a8a;
   --energia: #f59e0b;
 }
 
@@ -601,7 +601,7 @@ kbd {
     --pot-n: #3fb7f5;
     --pot-pe: #3fb54d;
     --pot-mas: #ff5a4f;
-    --pot-menos: #0b0b0a;
+    --pot-menos: #5b7cf0;
   }
 
 }
@@ -620,21 +620,18 @@ kbd {
 
 /* Negro sobre fondo oscuro: el cable lleva un borde claro (trazo claro ancho y el negro encima). */
 @media (prefers-color-scheme: dark) {
-  .editor.simulando .lienzo .cable.pot-l2 path:not(.toque, .franja),
-  .editor.simulando .lienzo .cable.pot-menos path:not(.toque, .franja) {
+  .editor.simulando .lienzo .cable.pot-l2 path:not(.toque, .franja) {
     stroke: #d8d8d4;
     stroke-width: 4.4;
   }
 
-  .editor.simulando .lienzo .cable.pot-l2 path.franja,
-  .editor.simulando .lienzo .cable.pot-menos path.franja {
+  .editor.simulando .lienzo .cable.pot-l2 path.franja {
     display: inline;
     stroke: #0b0b0a;
     stroke-width: 2.2;
   }
 
-  .leyenda .pot-l2,
-  .leyenda .pot-menos {
+  .leyenda .pot-l2 {
     box-shadow: 0 0 0 1.2px #d8d8d4;
   }
 }
@@ -643,6 +640,14 @@ kbd {
 .lienzo .cable path.franja {
   display: none;
   pointer-events: none;
+}
+
+/* El + lleva franja blanca para no confundirse con L3 (también rojo). */
+.editor.simulando .lienzo .cable.pot-mas path.franja {
+  display: inline;
+  stroke: #ffffff;
+  stroke-width: 1.2;
+  stroke-dasharray: 6 6;
 }
 
 .editor.simulando .lienzo .cable.pot-pe path.franja {
@@ -737,7 +742,7 @@ kbd {
   --pot-n: #1aa3e8;
   --pot-pe: #2e9d3a;
   --pot-mas: #e0352b;
-  --pot-menos: #1d1d1b;
+  --pot-menos: #1e3a8a;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -748,7 +753,7 @@ kbd {
     --pot-n: #3fb7f5;
     --pot-pe: #3fb54d;
     --pot-mas: #ff5a4f;
-    --pot-menos: #0b0b0a;
+    --pot-menos: #5b7cf0;
   }
 }
 
@@ -770,6 +775,6 @@ kbd {
 .leyenda .pot-l3 { background: var(--pot-l3); }
 .leyenda .pot-n { background: var(--pot-n); }
 .leyenda .pot-pe { background: repeating-linear-gradient(90deg, var(--pot-pe) 0 5px, #f2c500 5px 10px); }
-.leyenda .pot-mas { background: var(--pot-mas); }
+.leyenda .pot-mas { background: repeating-linear-gradient(90deg, var(--pot-mas) 0 5px, #ffffff 5px 7px); }
 .leyenda .pot-menos { background: var(--pot-menos); }
 .leyenda .pot-corto { background: repeating-linear-gradient(90deg, var(--error) 0 3px, transparent 3px 6px); }

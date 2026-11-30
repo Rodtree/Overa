@@ -93,7 +93,7 @@ Claude hace la interfaz (bloques 4–8). El agente externo (ChatGPT) hace la rut
 ramas `gpt/*`. Bloque 6 (simulación visual) hecho, falta que Rodrigo lo confirme:
 1. Contactos, pulsadores y demás que se dibujan abiertos o cerrados según el estado de la simulación. Hecho.
 2. Cables coloreados según el potencial (AEA 90364: L1 castaño, L2 negro con borde claro en modo oscuro, L3 rojo,
-   N celeste, PE verde con franja amarilla, + rojo, − negro; dos potenciales = corto en rojo punteado). Leyenda
+   N celeste, PE verde con franja amarilla, + rojo con franja blanca, − azul oscuro; dos potenciales = corto en rojo punteado). Leyenda
    debajo del lienzo (`editor/Leyenda.tsx`) con los colores presentes. Hecho.
 3. Accionar tocando el símbolo (pulsadores, selectores, setas, rearmar protecciones), como en CADe_SIMU. Hecho.
 4. Bobinas, pilotos y motores encendidos a la vista (pilotos con su color, motor girando con su sentido y sus rpm
