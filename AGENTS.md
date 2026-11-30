@@ -19,8 +19,9 @@ Plan completo: [`docs/PLAN.md`](docs/PLAN.md). Página publicada: https://rodtre
 
 - **Un bloque por vez.** Rodrigo confirma cada bloque probándolo en la página publicada antes de
   empezar el siguiente. No adelantes bloques.
-- **OpenCode (y cualquier agente con modelos gratuitos) trabaja en una rama `opencode/<tarea>`**, nunca
-  en `main`. Claude la revisa, corrige lo que haga falta y la une a `main`. Verificá cada dato contra el
+- **Los agentes externos (ChatGPT/Codex desde nov 2026; antes OpenCode) trabajan en una rama
+  `opencode/<tarea>`** (se mantiene el prefijo), nunca en `main`, y la **suben a GitHub** (`git push -u origin
+  <rama>`) para que Claude la revise. Claude la revisa, corrige lo que haga falta y la une a `main`. Verificá cada dato contra el
   código antes de escribirlo: no inventes funciones ni comportamientos.
 - **Claude sube a `main`.** GitHub Actions corre formato, clippy y pruebas, compila a WebAssembly y
   publica. Si el workflow falla, no se publica: mirá el paso en rojo.
@@ -39,7 +40,7 @@ Plan completo: [`docs/PLAN.md`](docs/PLAN.md). Página publicada: https://rodtre
 
 ## Rutina de cierre de cada bloque
 
-Cuando Rodrigo confirma un bloque, OpenCode hace tres tareas, cada una en su rama `opencode/<tarea>`:
+Cuando Rodrigo confirma un bloque, el agente externo hace tres tareas, cada una en su rama `opencode/<tarea>`:
 1. **Pruebas extra** del bloque (motor o `app/src/editor/*.test.ts`).
 2. **Preguntas frecuentes** del README actualizadas con lo nuevo.
 3. **Cacería de errores de solo lectura:** un informe con pasos para reproducir; no toca código.
