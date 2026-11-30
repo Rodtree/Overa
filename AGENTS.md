@@ -83,14 +83,15 @@ dejes por las dudas.
 | 3. Motor: potencia y fallas | Hecho y confirmado por Rodrigo |
 | 4. Lienzo | Hecho y confirmado por Rodrigo |
 | 5. Símbolos y propiedades | Hecho y confirmado por Rodrigo |
-| 6. Simulación visual | Hecho, falta confirmar |
+| 6. Simulación visual | Hecho y confirmado por Rodrigo; falta la rutina de cierre |
 | 7. Guardar y exportar | Pendiente |
 | 8. Publicación | Pendiente |
 
 ### Paso actual
 
 Claude hace la interfaz (bloques 4–8). El agente externo (ChatGPT) hace la rutina de cierre y tareas chicas en
-ramas `gpt/*`. Bloque 6 (simulación visual) hecho, falta que Rodrigo lo confirme:
+ramas `gpt/*`. Bloque 6 (simulación visual) confirmado; ChatGPT hace la rutina de cierre (ramas gpt/pruebas-bloque-6,
+gpt/faq-bloque-6 y el informe de cacería de errores). Después sigue el bloque 7.
 1. Contactos, pulsadores y demás que se dibujan abiertos o cerrados según el estado de la simulación. Hecho.
 2. Cables coloreados según el potencial (AEA 90364: L1 castaño, L2 negro con borde claro en modo oscuro, L3 rojo,
    N celeste, PE verde con franja amarilla, + rojo con franja blanca, − azul oscuro; dos potenciales = corto en rojo punteado). Leyenda
@@ -102,6 +103,8 @@ ramas `gpt/*`. Bloque 6 (simulación visual) hecho, falta que Rodrigo lo confirm
 Cómo quedó: `app/src/useSimulacion.ts` (hook que corre el motor; lo comparten `PanelSimulacion` y el lienzo),
 `Lienzo` recibe `vivo` (la simulación), `Dibujo` recibe `estado` (EstadoDispositivo), `editor/vivo.ts`
 (`clasePotencial`, `accionAlTocar`, con pruebas en `vivo.test.ts`). Estilos al final de `index.css`.
+Textos y símbolos llevan un borde del color del fondo (`.halo`, `paint-order`). Con un cable a medio hacer, Supr/Borrar
+o el botón "Descartar" del cartel lo descartan.
 Pendientes anotados para más adelante: tabla "Pendientes anotados" en `docs/PLAN.md`. Lo nuevo que surja va ahí.
 
 ### Cómo quedó la interfaz (bloques 4 y 5)

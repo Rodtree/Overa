@@ -101,6 +101,11 @@ export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Aper
   }, [])
 
   const borrarSeleccion = useCallback(() => {
+    // Con un cable a medio hacer, Supr o Borrar lo descarta (no hace falta llegar a un borne).
+    if (cableando) {
+      setCableando(null)
+      return
+    }
     if (!seleccion) return
     cambiar(
       seleccion.tipo === 'grupo'
@@ -111,7 +116,7 @@ export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Aper
     )
     setSeleccion(null)
     setCableando(null)
-  }, [seleccion, esquema, cambiar])
+  }, [seleccion, esquema, cambiar, cableando])
 
   const rotarSeleccion = useCallback(() => {
     if (seleccion?.tipo === 'componente') cambiar(rotar(esquema, seleccion.id))
@@ -376,7 +381,14 @@ export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Aper
             setCableando={setCableando}
             vivo={simulando ? sim : undefined}
           />
-          {cableando && <p className="cartel">Tocá el fondo para hacer un quiebre, y un borne o un cable para terminar (Esc cancela)</p>}
+          {cableando && (
+            <p className="cartel">
+              Tocá el fondo para hacer un quiebre, y un borne o un cable para terminar (Esc o Supr lo descarta)
+              <button onClick={() => setCableando(null)} title="Descartar el cable a medio hacer">
+                ✕ Descartar
+              </button>
+            </p>
+          )}
         </div>
         {!simulando && (
           <Propiedades

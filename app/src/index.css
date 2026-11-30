@@ -799,3 +799,10 @@ kbd {
 .lienzo .halo text {
   display: none;
 }
+
+.cartel button {
+  pointer-events: auto;
+  margin-left: 10px;
+  padding: 2px 8px;
+  font-size: 0.8rem;
+}
