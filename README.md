@@ -124,6 +124,30 @@ La simulación corre en tiempo real, y la podés frenar para ver detalles:
 - **Relé térmico, termomagnética y guardamotor**: botón "Rearmar".
 - Si la falla sigue presente (por ejemplo, el cortocircuito), la protección vuelve a disparar en el acto.
 
+### ¿Dónde encuentro la fuente de 24 Vcc?
+- En la paleta del editor, en **Alimentación**. Tiene los bornes **+** y **−**.
+
+### ¿Qué tensión nominal tienen bobinas y pilotos?
+- En **Propiedades** podés elegir **220 Vca** o **24 Vcc**. Con menos tensión que la nominal, las bobinas no cierran y los pilotos no se encienden; con más, cierran o se encienden y aparece un aviso.
+
+### ¿Qué pasa si hay un cortocircuito en continua?
+- Juntar **+** con **−**, o conectar continua con alterna, produce un cortocircuito. Si ninguna protección lo corta, la simulación se detiene.
+
+### ¿Cómo se numeran los contactos?
+- Los NA empiezan en **13-14** y los NC en **11-12**, sin importar el orden en que los dibujes; otro NA usa **23-24** y otro NC, **21-22**. En temporizadores, los NC son **55-56** y los NA **67-68**. Para cambiar el número, editá **Número de contacto** en **Propiedades**.
+
+### ¿Qué muestran las referencias bajo una bobina?
+- Los polos y contactos NA/NC del mismo aparato que dibujaste en otros símbolos.
+
+### ¿Qué colores puede tener la luz piloto?
+- Rojo (**RD**), verde (**GN**), amarillo (**YE**), azul (**BU**) y blanco (**WH**). Elegí el color en **Propiedades**.
+
+### ¿Cómo abro un ejemplo en el editor?
+- En la pestaña **Ejemplos**, elegí **Abrir en el editor**. Lo que tenías dibujado vuelve con **Ctrl+Z**.
+
+### ¿Qué representan I> y el símbolo térmico?
+- **I>** representa el disparador magnético y el símbolo inferior, el disparador térmico (bimetal). El guardamotor también muestra el accionamiento manual.
+
 ## Autor
 
 Rodrigo ([@Rodtree](https://github.com/Rodtree)), estudiante de la Tecnicatura Superior en Automatización y Robótica.
