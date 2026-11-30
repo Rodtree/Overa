@@ -2,56 +2,64 @@
 // Los bornes de un símbolo de dos bornes están en (0, 0) y (0, 80).
 // Trazos según IEC 60617, simplificados.
 import type { ReactNode } from 'react'
-import { COLORES, G, type DefSimbolo } from './simbolos'
+import type { EstadoSimulacion } from '../motor'
+import { COLORES, G, PLENO_SIN_COLOR, type DefSimbolo } from './simbolos'
+
+export type EstadoDispositivo = EstadoSimulacion['dispositivos'][number]
 
 const L = 4 * G // largo de un símbolo de dos bornes
 
 
-function ContactoNA({ x = 0 }: { x?: number }) {
-  return <path d={`M${x} 0V30M${x} ${L}V50L${x - 13} 28`} />
+/** Contacto NA: abierto en reposo; `cerrado` lo dibuja accionado. */
+function ContactoNA({ x = 0, cerrado = false }: { x?: number; cerrado?: boolean }) {
+  return <path d={cerrado ? `M${x} 0V30M${x} ${L}V50L${x - 2} 30` : `M${x} 0V30M${x} ${L}V50L${x - 13} 28`} />
 }
 
-function ContactoNC({ x = 0 }: { x?: number }) {
-  return <path d={`M${x} 0V30H${x + 10}M${x} ${L}V50L${x + 12} 27`} />
+/** Contacto NC: cerrado en reposo; `abierto` lo dibuja accionado (la lámina se separa del tope). */
+function ContactoNC({ x = 0, abierto = false }: { x?: number; abierto?: boolean }) {
+  return <path d={abierto ? `M${x} 0V30H${x + 10}M${x} ${L}V50L${x - 12} 31` : `M${x} 0V30H${x + 10}M${x} ${L}V50L${x + 12} 27`} />
 }
 
-/** Accionamiento a la izquierda del contacto, a media altura. */
-function Mando({ children }: { children: ReactNode }) {
+/** Accionamiento a la izquierda del contacto, a media altura. `empujado` lo corre hacia el contacto. */
+function Mando({ children, empujado = false }: { children: ReactNode; empujado?: boolean }) {
   return (
-    <>
+    <g transform={empujado ? 'translate(6 0)' : undefined}>
       <path d="M-7 39H-26" strokeDasharray="3 3" />
       {children}
-    </>
+    </g>
   )
 }
 
 const pulsador = <path d="M-26 31V47M-26 31h-4M-26 47h-4" />
 
-function Dos({ forma, color }: { forma: DefSimbolo['forma']; color?: string }) {
+function Dos({ forma, color, estado }: { forma: DefSimbolo['forma']; color?: string; estado?: EstadoDispositivo }) {
+  // `a`: el aparato está accionado (contactor cerrado, pulsador apretado, térmico disparado…).
+  const a = estado?.activo ?? false
+  const energizado = estado?.energizado ?? false
   switch (forma) {
     case 'contacto_na':
-      return <ContactoNA />
+      return <ContactoNA cerrado={a} />
     case 'contacto_nc':
-      return <ContactoNC />
+      return <ContactoNC abierto={a} />
     case 'pulsador_na':
       return (
         <>
-          <ContactoNA />
-          <Mando>{pulsador}</Mando>
+          <ContactoNA cerrado={a} />
+          <Mando empujado={a}>{pulsador}</Mando>
         </>
       )
     case 'pulsador_nc':
       return (
         <>
-          <ContactoNC />
-          <Mando>{pulsador}</Mando>
+          <ContactoNC abierto={a} />
+          <Mando empujado={a}>{pulsador}</Mando>
         </>
       )
     case 'emergencia':
       return (
         <>
-          <ContactoNC />
-          <Mando>
+          <ContactoNC abierto={a} />
+          <Mando empujado={a}>
             <path d="M-26 29A10 10 0 0 0 -26 49Z" fill="currentColor" />
           </Mando>
         </>
@@ -59,9 +67,9 @@ function Dos({ forma, color }: { forma: DefSimbolo['forma']; color?: string }) {
     case 'selector':
       return (
         <>
-          <ContactoNA />
+          <ContactoNA cerrado={a} />
           <Mando>
-            <path d="M-30 31H-26V47H-22" />
+            <path d={a ? 'M-34 39L-26 31V47L-18 39' : 'M-30 31H-26V47H-22'} />
           </Mando>
         </>
       )
@@ -69,7 +77,7 @@ function Dos({ forma, color }: { forma: DefSimbolo['forma']; color?: string }) {
     case 'termico_na':
       return (
         <>
-          {forma === 'termico_nc' ? <ContactoNC /> : <ContactoNA />}
+          {forma === 'termico_nc' ? <ContactoNC abierto={a} /> : <ContactoNA cerrado={a} />}
           <Mando>
             <path d="M-26 34h-6v10h-6" />
           </Mando>
@@ -79,7 +87,7 @@ function Dos({ forma, color }: { forma: DefSimbolo['forma']; color?: string }) {
     case 'temporizado_na':
       return (
         <>
-          {forma === 'temporizado_nc' ? <ContactoNC /> : <ContactoNA />}
+          {forma === 'temporizado_nc' ? <ContactoNC abierto={a} /> : <ContactoNA cerrado={a} />}
           <Mando>
             <path d="M-26 31A8 8 0 0 0 -26 47" />
           </Mando>
@@ -90,7 +98,7 @@ function Dos({ forma, color }: { forma: DefSimbolo['forma']; color?: string }) {
       return (
         <>
           <path d={`M0 0V26M0 ${L}V54`} />
-          <rect x={-16} y={26} width={32} height={28} />
+          <rect x={-16} y={26} width={32} height={28} className={energizado ? 'energizada' : undefined} />
           {forma === 'bobina_temporizada' && <path d="M-16 26h10v28h-10z" fill="currentColor" />}
         </>
       )
@@ -98,7 +106,13 @@ function Dos({ forma, color }: { forma: DefSimbolo['forma']; color?: string }) {
       return (
         <>
           <path d={`M0 0V28M0 ${L}V52`} />
-          <circle cx={0} cy={40} r={12} fill={color ? COLORES[color]?.tinte : 'none'} />
+          <circle
+            cx={0}
+            cy={40}
+            r={12}
+            fill={energizado ? (color ? COLORES[color]?.pleno : undefined) ?? PLENO_SIN_COLOR : color ? COLORES[color]?.tinte : 'none'}
+            className={energizado ? 'encendido' : undefined}
+          />
           <path d="M-8.5 31.5l17 17M8.5 31.5l-17 17" />
           {color && COLORES[color] && (
             <text x={16} y={44} fontSize={10} stroke="none" fill="currentColor">
@@ -108,14 +122,20 @@ function Dos({ forma, color }: { forma: DefSimbolo['forma']; color?: string }) {
         </>
       )
     case 'fusible':
-      return <Fusible />
+      return <Fusible quemado={a} />
     default:
       return null
   }
 }
 
-function Fusible({ x = 0 }: { x?: number }) {
-  return (
+function Fusible({ x = 0, quemado = false }: { x?: number; quemado?: boolean }) {
+  return quemado ? (
+    <>
+      <path d={`M${x} 0V30M${x} ${L}V50`} />
+      <rect x={x - 7} y={22} width={14} height={36} className="quemado" />
+      <path d={`M${x - 7} 58L${x + 7} 22`} className="quemado" />
+    </>
+  ) : (
     <>
       <path d={`M${x} 0V${L}`} />
       <rect x={x - 7} y={22} width={14} height={36} />
@@ -142,9 +162,10 @@ function Disparadores({ manual }: { manual: boolean }) {
   )
 }
 
-function Tripolar({ forma, tipo }: { forma: DefSimbolo['forma']; tipo: DefSimbolo['tipo'] }) {
+function Tripolar({ forma, tipo, estado }: { forma: DefSimbolo['forma']; tipo: DefSimbolo['tipo']; estado?: EstadoDispositivo }) {
   const xs = [0, 2 * G, 4 * G]
-  if (forma === 'polos_fusible') return <>{xs.map((x) => <Fusible key={x} x={x} />)}</>
+  const a = estado?.activo ?? false
+  if (forma === 'polos_fusible') return <>{xs.map((x) => <Fusible key={x} x={x} quemado={a} />)}</>
   if (forma === 'polos_termico')
     return (
       <>
@@ -158,7 +179,7 @@ function Tripolar({ forma, tipo }: { forma: DefSimbolo['forma']; tipo: DefSimbol
     <>
       {xs.map((x) => (
         <g key={x}>
-          <ContactoNA x={x} />
+          <ContactoNA x={x} cerrado={a} />
           {forma === 'polos_interruptor' && <path d={`M${x - 5} 25l10 10M${x + 5} 25l-10 10`} />}
         </g>
       ))}
@@ -168,7 +189,36 @@ function Tripolar({ forma, tipo }: { forma: DefSimbolo['forma']; tipo: DefSimbol
   )
 }
 
-function Motor({ def }: { def: DefSimbolo }) {
+/** Flecha curva que gira alrededor del motor según el sentido de marcha. */
+function Giro({ cx, cy, r, marcha }: { cx: number; cy: number; r: number; marcha: 'horario' | 'antihorario' }) {
+  const h = marcha === 'horario'
+  const ra = r + 7
+  // Arco de 100° arriba del motor, con punta de flecha al final.
+  const a0 = (-140 * Math.PI) / 180
+  const a1 = (-40 * Math.PI) / 180
+  const [i, f] = h ? [a0, a1] : [a1, a0]
+  const p = (ang: number, rr = ra) => `${cx + rr * Math.cos(ang)} ${cy + rr * Math.sin(ang)}`
+  const t = h ? 1 : -1
+  const fin = f - t * 0.25
+  return (
+    <g className="giro">
+      <path d={`M${p(i)}A${ra} ${ra} 0 0 ${h ? 1 : 0} ${p(f)}`} fill="none" />
+      <path d={`M${p(fin, ra - 5)}L${p(f)}L${p(fin, ra + 5)}`} fill="none" />
+      <animateTransform
+        attributeName="transform"
+        type="rotate"
+        from={`0 ${cx} ${cy}`}
+        to={`${h ? 360 : -360} ${cx} ${cy}`}
+        dur="1.6s"
+        repeatCount="indefinite"
+      />
+    </g>
+  )
+}
+
+function Motor({ def, estado }: { def: DefSimbolo; estado?: EstadoDispositivo }) {
+  const marcha = estado?.motor?.marcha
+  const conexion = estado?.motor?.conexion
   const arriba = def.posiciones.filter((p) => p.y === 0)
   const abajo = def.posiciones.filter((p) => p.y > 0)
   const fases = def.bornes.filter((b) => b !== 'PE').length - abajo.length
@@ -182,10 +232,21 @@ function Motor({ def }: { def: DefSimbolo }) {
   const pe = arriba[arriba.length - 1]
   return (
     <>
-      <circle cx={cx} cy={cy} r={r} />
+      <circle cx={cx} cy={cy} r={r} className={marcha === 'horario' || marcha === 'antihorario' ? 'girando' : marcha === 'falta_de_fase' ? 'falla' : undefined} />
       <text x={cx} y={cy + 5} textAnchor="middle" className="texto-simbolo">
         {def.texto}
       </text>
+      {(marcha === 'horario' || marcha === 'antihorario') && <Giro cx={cx} cy={cy} r={r} marcha={marcha} />}
+      {marcha === 'falta_de_fase' && (
+        <text x={cx} y={cy - r - 6} textAnchor="middle" className="aviso-motor">
+          falta de fase
+        </text>
+      )}
+      {conexion && marcha !== 'detenido' && (
+        <text x={cx + r + 4} y={cy + r} className="aviso-motor">
+          {conexion === 'estrella' ? 'Y' : 'Δ'}
+        </text>
+      )}
       {arriba.slice(0, -1).map((p) => (
         <path key={p.x} d={hacia(p.x * G, 0)} />
       ))}
@@ -212,7 +273,8 @@ function Alimentacion({ def }: { def: DefSimbolo }) {
   )
 }
 
-export function Dibujo({ def, color }: { def: DefSimbolo; color?: string }) {
+/** `estado`: estado del aparato en la simulación (sin simulación, se dibuja en reposo). */
+export function Dibujo({ def, color, estado }: { def: DefSimbolo; color?: string; estado?: EstadoDispositivo }) {
   if (def.forma === 'enclavamiento')
     return (
       <>
@@ -220,8 +282,8 @@ export function Dibujo({ def, color }: { def: DefSimbolo; color?: string }) {
         <path d="M-40 0H-14M14 0H40" strokeDasharray="3 3" />
       </>
     )
-  if (def.forma === 'motor') return <Motor def={def} />
+  if (def.forma === 'motor') return <Motor def={def} estado={estado} />
   if (def.forma === 'alimentacion') return <Alimentacion def={def} />
-  if (def.forma.startsWith('polos_')) return <Tripolar forma={def.forma} tipo={def.tipo} />
-  return <Dos forma={def.forma} color={color} />
+  if (def.forma.startsWith('polos_')) return <Tripolar forma={def.forma} tipo={def.tipo} estado={estado} />
+  return <Dos forma={def.forma} color={color} estado={estado} />
 }

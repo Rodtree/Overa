@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { cargarMotor, type Accion, type Esquema, type EstadoSimulacion } from './motor'
-import type { Simulacion } from './motor-pkg/motor.js'
+import type { ReactNode } from 'react'
+import type { Accion, EstadoSimulacion } from './motor'
+import type { Sim } from './useSimulacion'
 
 type EstadoDispositivo = EstadoSimulacion['dispositivos'][number]
 
@@ -11,89 +11,9 @@ const VELOCIDADES = [
   { valor: 0, rotulo: 'Pausa' },
 ]
 
-type Carga =
-  | { fase: 'cargando' }
-  | { fase: 'listo'; version: string }
-  | { fase: 'error'; mensaje: string }
-  | { fase: 'esquema'; errores: string[] }
-
-/** Panel de mando: corre el motor sobre un esquema y muestra pulsadores, protecciones, aparatos y motores. */
-export function PanelSimulacion({ esquema, ayuda }: { esquema: Esquema; ayuda?: string }) {
-  const [carga, setCarga] = useState<Carga>({ fase: 'cargando' })
-  const [reinicios, setReinicios] = useState(0)
-  const [estado, setEstado] = useState<EstadoSimulacion | null>(null)
-  const [velocidad, setVelocidad] = useState(1)
-  const [aviso, setAviso] = useState<string | null>(null)
-  const sim = useRef<Simulacion | null>(null)
-  const velocidadRef = useRef(velocidad)
-  useEffect(() => {
-    velocidadRef.current = velocidad
-  }, [velocidad])
-
-  // Crear la simulación del esquema.
-  useEffect(() => {
-    let cancelado = false
-    cargarMotor()
-      .then((motor) => {
-        if (cancelado) return
-        sim.current?.free()
-        sim.current = null
-        try {
-          sim.current = motor.simular(esquema)
-        } catch (e) {
-          setEstado(null)
-          const texto = e instanceof Error ? e.message : String(e)
-          setCarga({ fase: 'esquema', errores: texto.split('\n') })
-          return
-        }
-        setEstado(sim.current.estado())
-        setAviso(null)
-        setCarga({ fase: 'listo', version: motor.version })
-      })
-      .catch((e: unknown) => setCarga({ fase: 'error', mensaje: String(e) }))
-    return () => {
-      cancelado = true
-    }
-  }, [esquema, reinicios])
-
-  useEffect(
-    () => () => {
-      sim.current?.free()
-      sim.current = null
-    },
-    [],
-  )
-
-  // El tiempo de simulación avanza con el reloj real, escalado por la velocidad.
-  useEffect(() => {
-    let ultimo = performance.now()
-    let resto = 0
-    let id = requestAnimationFrame(function cuadro(ahora) {
-      const ms = (ahora - ultimo) * velocidadRef.current + resto
-      ultimo = ahora
-      const enteros = Math.floor(ms)
-      resto = ms - enteros
-      if (enteros > 0 && sim.current) setEstado(sim.current.avanzar(Math.min(enteros, 1000)))
-      id = requestAnimationFrame(cuadro)
-    })
-    return () => cancelAnimationFrame(id)
-  }, [])
-
-  const accionar = useCallback((accion: Accion) => {
-    if (!sim.current) return
-    try {
-      setEstado(sim.current.accionar(accion))
-      setAviso(null)
-    } catch (e) {
-      setAviso(String(e))
-    }
-  }, [])
-
-  const pasoAPaso = () => {
-    const ms = sim.current?.msHastaProximoEvento()
-    if (sim.current && ms !== undefined) setEstado(sim.current.avanzar(ms))
-  }
-
+/** Panel de mando: muestra pulsadores, protecciones, aparatos y motores de una simulación. */
+export function PanelSimulacion({ sim, ayuda }: { sim: Sim; ayuda?: string }) {
+  const { carga, estado, velocidad, setVelocidad, accionar, pasoAPaso, reiniciar, aviso } = sim
   const grupo = (tipos: string[]) => estado?.dispositivos.filter((d) => tipos.includes(d.tipo)) ?? []
 
   if (carga.fase === 'cargando') return <p>Cargando motor…</p>
@@ -126,7 +46,7 @@ export function PanelSimulacion({ esquema, ayuda }: { esquema: Esquema; ayuda?: 
           </button>
         ))}
         {velocidad === 0 && <button onClick={pasoAPaso}>Siguiente cambio ▸</button>}
-        <button onClick={() => setReinicios((n) => n + 1)}>Reiniciar</button>
+        <button onClick={reiniciar}>Reiniciar</button>
       </div>
 
       {ayuda && <p className="sub ayuda">{ayuda}</p>}

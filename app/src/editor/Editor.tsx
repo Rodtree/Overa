@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type DragEvent } from 'react'
 import type { Esquema } from '../motor-pkg/motor.js'
 import { PanelSimulacion } from '../PanelSimulacion'
+import { useSimulacion } from '../useSimulacion'
 import {
   agregar,
   borrar,
@@ -58,6 +59,7 @@ export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Aper
   const [simulando, setSimulando] = useState(false)
   const contenedor = useRef<HTMLDivElement>(null)
   const esquema = historia.presente
+  const sim = useSimulacion(esquema, simulando)
 
   // Borrador automático: si se cierra la pestaña, el dibujo sigue ahí.
   useEffect(() => {
@@ -371,6 +373,7 @@ export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Aper
             cambiar={cambiar}
             cableando={cableando}
             setCableando={setCableando}
+            vivo={simulando ? sim : undefined}
           />
           {cableando && <p className="cartel">Tocá el fondo para hacer un quiebre, y un borne o un cable para terminar (Esc cancela)</p>}
         </div>
@@ -385,7 +388,7 @@ export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Aper
         )}
       </div>
 
-      {simulando && <PanelSimulacion esquema={esquema} />}
+      {simulando && <PanelSimulacion sim={sim} />}
     </div>
   )
 }

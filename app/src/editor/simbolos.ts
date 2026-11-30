@@ -68,13 +68,17 @@ const POS_TRIPOLAR = [
 const fila = (n: number, y = 0) => Array.from({ length: n }, (_, i) => ({ x: i * 2, y }))
 
 /** Colores de luz piloto (IEC 60073) con su código IEC 60757. */
-export const COLORES: Record<string, { codigo: string; tinte: string }> = {
-  rojo: { codigo: 'RD', tinte: 'rgba(220, 38, 38, 0.35)' },
-  verde: { codigo: 'GN', tinte: 'rgba(22, 163, 74, 0.35)' },
-  amarillo: { codigo: 'YE', tinte: 'rgba(234, 179, 8, 0.45)' },
-  azul: { codigo: 'BU', tinte: 'rgba(37, 99, 235, 0.35)' },
-  blanco: { codigo: 'WH', tinte: 'rgba(148, 163, 184, 0.25)' },
+/** Colores de piloto: `tinte` apagado, `pleno` encendido. */
+export const COLORES: Record<string, { codigo: string; tinte: string; pleno: string }> = {
+  rojo: { codigo: 'RD', tinte: 'rgba(220, 38, 38, 0.35)', pleno: '#ef4444' },
+  verde: { codigo: 'GN', tinte: 'rgba(22, 163, 74, 0.35)', pleno: '#22c55e' },
+  amarillo: { codigo: 'YE', tinte: 'rgba(234, 179, 8, 0.45)', pleno: '#facc15' },
+  azul: { codigo: 'BU', tinte: 'rgba(37, 99, 235, 0.35)', pleno: '#3b82f6' },
+  blanco: { codigo: 'WH', tinte: 'rgba(148, 163, 184, 0.25)', pleno: '#f8fafc' },
 }
+
+/** Color de un piloto encendido sin color elegido. */
+export const PLENO_SIN_COLOR = '#fde68a'
 
 export const SIMBOLOS: DefSimbolo[] = [
   // Alimentación

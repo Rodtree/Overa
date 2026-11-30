@@ -83,18 +83,23 @@ dejes por las dudas.
 | 3. Motor: potencia y fallas | Hecho y confirmado por Rodrigo |
 | 4. Lienzo | Hecho y confirmado por Rodrigo |
 | 5. Símbolos y propiedades | Hecho y confirmado por Rodrigo |
-| 6. Simulación visual | En curso |
+| 6. Simulación visual | Hecho, falta confirmar |
 | 7. Guardar y exportar | Pendiente |
 | 8. Publicación | Pendiente |
 
 ### Paso actual
 
 Claude hace la interfaz (bloques 4–8). El agente externo (ChatGPT) hace la rutina de cierre y tareas chicas en
-ramas `gpt/*`. Bloque 6 (simulación visual) en curso:
-1. Contactos, pulsadores y demás que se dibujan abiertos o cerrados según el estado de la simulación.
-2. Cables coloreados según el potencial (fase, neutro, +, −).
-3. Accionar tocando el símbolo (pulsadores, selectores, setas, rearmar protecciones), como en CADe_SIMU.
-4. Bobinas, pilotos y motores encendidos a la vista (pilotos con su color, motor girando con su sentido).
+ramas `gpt/*`. Bloque 6 (simulación visual) hecho, falta que Rodrigo lo confirme:
+1. Contactos, pulsadores y demás que se dibujan abiertos o cerrados según el estado de la simulación. Hecho.
+2. Cables coloreados según el potencial (IEC 60445: L1 marrón, L2 negro, L3 gris, N azul, PE verde, + rojo,
+   − azul oscuro; dos potenciales = corto en rojo punteado). Hecho.
+3. Accionar tocando el símbolo (pulsadores, selectores, setas, rearmar protecciones), como en CADe_SIMU. Hecho.
+4. Bobinas, pilotos y motores encendidos a la vista (pilotos con su color, motor girando con su sentido). Hecho.
+
+Cómo quedó: `app/src/useSimulacion.ts` (hook que corre el motor; lo comparten `PanelSimulacion` y el lienzo),
+`Lienzo` recibe `vivo` (la simulación), `Dibujo` recibe `estado` (EstadoDispositivo), `editor/vivo.ts`
+(`clasePotencial`, `accionAlTocar`, con pruebas en `vivo.test.ts`). Estilos al final de `index.css`.
 Pendientes anotados para más adelante: tabla "Pendientes anotados" en `docs/PLAN.md`. Lo nuevo que surja va ahí.
 
 ### Cómo quedó la interfaz (bloques 4 y 5)

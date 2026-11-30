@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type MouseEvent as ME, type PointerEvent as PE } from 'react'
-import type { Esquema, PuntoConexion } from '../motor-pkg/motor.js'
+import type { Esquema, PuntoConexion, TipoComponente } from '../motor-pkg/motor.js'
+import type { Sim } from '../useSimulacion'
 import { Dibujo } from './Dibujo'
+import { accionAlTocar, clasePotencial } from './vivo'
 import {
   cablear,
   conectados,
@@ -42,6 +44,8 @@ interface Props {
   cambiar: (e: Esquema, registrar: boolean) => void
   cableando: Cableado
   setCableando: (c: Cableado) => void
+  /** Simulación en marcha: colorea los cables, dibuja el estado de cada aparato y deja accionarlos tocándolos. */
+  vivo?: Sim
 }
 
 type Arrastre =
@@ -266,6 +270,30 @@ export function Lienzo(p: Props) {
   }
 
   const unidos = conectados(esquema)
+  const estado = p.vivo?.estado
+  const potencialDe = new Map((estado?.cables ?? []).map((w) => [w.id, w.potenciales as string[]]))
+  const dispositivoDe = new Map((estado?.dispositivos ?? []).map((d) => [d.nombre, d]))
+
+  /** Tocar un aparato con la simulación en marcha: lo acciona. */
+  const accionarAlTocar = (e: PE, nombre: string, tipo: TipoComponente) => {
+    const d = dispositivoDe.get(nombre)
+    const vivo = p.vivo
+    if (!d || !vivo) return
+    const acc = accionAlTocar(tipo, d)
+    if (!acc) return
+    e.stopPropagation()
+    vivo.accionar({ tipo: acc.tocar, nombre })
+    if (acc.soltar) {
+      const tipoSoltar = acc.soltar
+      const fin = () => {
+        vivo.accionar({ tipo: tipoSoltar, nombre })
+        window.removeEventListener('pointerup', fin)
+        window.removeEventListener('pointercancel', fin)
+      }
+      window.addEventListener('pointerup', fin)
+      window.addEventListener('pointercancel', fin)
+    }
+  }
   // Área de toque de los bornes: no menos de ~10 px en pantalla aunque se aleje el zoom.
   const radioToque = Math.min(18, Math.max(9, 12 / vista.escala))
   const origen = p.cableando && posicionBorne(esquema, p.cableando.desde)
@@ -335,7 +363,7 @@ export function Lienzo(p: Props) {
           return (
             <g
               key={w.id}
-              className={`cable ${esElegido ? 'elegido' : ''}`}
+              className={`cable ${esElegido ? 'elegido' : ''} ${clasePotencial(potencialDe.get(w.id))}`}
               onPointerDown={(e) => tocarCable(e, w.id)}
               onDoubleClick={(e) => derivar(e, w.id)}
             >
@@ -381,6 +409,8 @@ export function Lienzo(p: Props) {
             x: bornes.reduce((s, b) => s + b.p.x, 0) / bornes.length,
             y: bornes.reduce((s, b) => s + b.p.y, 0) / bornes.length,
           }
+          const dispositivo = p.vivo ? dispositivoDe.get(c.nombre) : undefined
+          const manual = dispositivo && accionAlTocar(c.tipo, dispositivo)
           if (def.forma === 'union') {
             const q = bornes[0].p
             const punto = { componente: c.id, borne: '1' }
@@ -408,13 +438,17 @@ export function Lienzo(p: Props) {
             )
           }
           return (
-            <g key={c.id} className={`componente ${esElegido ? 'elegido' : ''}`}>
+            <g
+              key={c.id}
+              className={`componente ${esElegido ? 'elegido' : ''} ${manual ? 'manual' : ''} ${dispositivo?.disparado ? 'disparado' : ''}`}
+            >
               <g
                 transform={`translate(${c.x} ${c.y}) rotate(${c.rotacion ?? 0})`}
-                onPointerDown={(e) => tomar(e, c.id, c.x, c.y)}
+                onPointerDown={(e) => (p.vivo ? accionarAlTocar(e, c.nombre, c.tipo) : tomar(e, c.id, c.x, c.y))}
               >
                 <rect className="toque" x={k.x * G} y={k.y * G} width={k.w * G} height={Math.max(k.h, 1) * G} />
-                <Dibujo def={def} color={c.parametros?.color} />
+                <Dibujo def={def} color={c.parametros?.color} estado={dispositivo} />
+                {manual && <title>{`Tocá para accionar ${c.nombre}`}</title>}
               </g>
               <text x={izq - 4} y={medio + 4} textAnchor="end" className="designacion" onPointerDown={(e) => tomar(e, c.id, c.x, c.y)}>
                 {c.nombre}

@@ -5,6 +5,7 @@ import estrellaTriangulo from './ejemplos/estrella-triangulo.json'
 import inversionDeGiro from './ejemplos/inversion-de-giro.json'
 import type { Esquema } from './motor'
 import { PanelSimulacion } from './PanelSimulacion'
+import { useSimulacion } from './useSimulacion'
 
 const EJEMPLOS: { id: string; esquema: Esquema; ayuda: string }[] = [
   {
@@ -26,6 +27,11 @@ const EJEMPLOS: { id: string; esquema: Esquema; ayuda: string }[] = [
       'Pulsá S1: M1 arranca en estrella (KM1 + KM2). A los 4 s, KT1 pasa a triángulo (KM1 + KM3). El enclavamiento eléctrico y el mecánico impiden que KM2 y KM3 cierren juntos (si cerraran, sería un cortocircuito y dispararía Q1). Probá la cámara lenta para ver la transición.',
   },
 ]
+
+function EjemploVivo({ esquema, ayuda }: { esquema: Esquema; ayuda: string }) {
+  const sim = useSimulacion(esquema)
+  return <PanelSimulacion sim={sim} ayuda={ayuda} />
+}
 
 type Pestana = 'editor' | 'ejemplos'
 
@@ -56,7 +62,7 @@ export default function App() {
       <header className="cabecera">
         <div>
           <h1>Overá</h1>
-          <p className="sub">Bloque 5 · símbolos y propiedades</p>
+          <p className="sub">Bloque 6 · simulación visual</p>
         </div>
         <div className="pestanas" role="tablist">
           <button role="tab" aria-selected={pestana === 'editor'} className={pestana === 'editor' ? 'elegido' : ''} onClick={() => elegir('editor')}>
@@ -93,7 +99,7 @@ export default function App() {
               Abrir en el editor
             </button>
           </div>
-          <PanelSimulacion key={ejemplo.id} esquema={ejemplo.esquema} ayuda={ejemplo.ayuda} />
+          <EjemploVivo key={ejemplo.id} esquema={ejemplo.esquema} ayuda={ejemplo.ayuda} />
         </>
       )}
     </main>

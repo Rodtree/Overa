@@ -568,3 +568,114 @@ kbd {
   stroke-dasharray: 4 3;
   pointer-events: none;
 }
+
+/* ---- Simulación visual (bloque 6) ---- */
+
+.editor.simulando .marco {
+  height: 62vh;
+}
+
+/* Sin tensión, los cables quedan apagados; con tensión toman el color de su potencial (IEC 60445). */
+.editor.simulando .cable path:not(.toque) {
+  stroke: color-mix(in srgb, var(--suave) 60%, transparent);
+}
+
+.lienzo {
+  --pot-l1: #8b4a1c;
+  --pot-l2: #1d1d1b;
+  --pot-l3: #7c7c78;
+  --pot-n: #1e88e5;
+  --pot-pe: #2e9d3a;
+  --pot-mas: #d32f2f;
+  --pot-menos: #283593;
+  --energia: #f59e0b;
+}
+
+@media (prefers-color-scheme: dark) {
+  .lienzo {
+    --pot-l1: #c47a45;
+    --pot-l2: #f2f2ef;
+    --pot-l3: #9e9e99;
+    --pot-n: #4fa8f0;
+    --pot-pe: #5cc66a;
+    --pot-mas: #ff6b6b;
+    --pot-menos: #7986cb;
+  }
+}
+
+.editor.simulando .cable[class*='pot-'] path:not(.toque) {
+  stroke-width: 2.6;
+}
+
+.editor.simulando .cable.pot-l1 path:not(.toque) { stroke: var(--pot-l1); }
+.editor.simulando .cable.pot-l2 path:not(.toque) { stroke: var(--pot-l2); }
+.editor.simulando .cable.pot-l3 path:not(.toque) { stroke: var(--pot-l3); }
+.editor.simulando .cable.pot-n path:not(.toque) { stroke: var(--pot-n); }
+.editor.simulando .cable.pot-pe path:not(.toque) { stroke: var(--pot-pe); stroke-dasharray: 8 4; }
+.editor.simulando .cable.pot-mas path:not(.toque) { stroke: var(--pot-mas); }
+.editor.simulando .cable.pot-menos path:not(.toque) { stroke: var(--pot-menos); }
+.editor.simulando .cable.pot-corto path:not(.toque) {
+  stroke: var(--error);
+  stroke-width: 3.2;
+  stroke-dasharray: 3 3;
+}
+
+/* Durante la simulación no se arrastra: solo se accionan los aparatos manuales. */
+.editor.simulando .lienzo .componente,
+.editor.simulando .lienzo .designacion,
+.editor.simulando .cable path.toque {
+  cursor: inherit;
+}
+
+.editor.simulando .lienzo .componente.manual {
+  cursor: pointer;
+}
+
+.editor.simulando .lienzo .componente.manual:hover .toque {
+  fill: color-mix(in srgb, var(--energia) 15%, transparent);
+}
+
+.editor.simulando .toque-borne {
+  cursor: inherit;
+}
+
+.editor.simulando .toque-borne:hover {
+  fill: transparent;
+}
+
+.lienzo .energizada {
+  fill: color-mix(in srgb, var(--energia) 55%, transparent);
+  stroke: var(--energia);
+}
+
+.lienzo .encendido {
+  filter: drop-shadow(0 0 6px currentColor);
+}
+
+.lienzo .quemado {
+  stroke: var(--error);
+}
+
+.lienzo .componente.disparado {
+  stroke: var(--error);
+}
+
+.lienzo .girando,
+.lienzo .giro {
+  stroke: var(--ok);
+}
+
+.lienzo .falla {
+  stroke: var(--error);
+}
+
+.lienzo .aviso-motor {
+  font-size: 10px;
+  fill: var(--error);
+  stroke: none;
+}
+
+.lienzo .componente .giro + .aviso-motor,
+.lienzo .girando ~ .aviso-motor {
+  fill: var(--ok);
+}
