@@ -251,6 +251,8 @@ Ideas que surgieron probando y que tienen un lugar en la hoja de ruta, para que 
 | Selección múltiple en el celular (hoy es solo con mouse) | Junto con el anterior |
 | Mostrar las rpm del motor | Bloque 6 — hecho (rpm de chapa, `parametros.rpm`) |
 | rpm que cambien con la carga y el arranque (aceleración, estrella más lenta, frenado al cortar) | Etapa 2 (necesita modelo mecánico) |
+| Abrir archivos de CADe_SIMU (.cad) y pasarlos a .ovc. Formato cerrado: hacen falta archivos .cad de muestra para estudiarlo, sin garantía de lograrlo | Etapa 2 (cuando haya muestras) |
+| Cables que muestren corriente circulando (hoy el motor calcula tensión, no corriente) | Etapa 2 (motor) |
 
 ## Riesgos y decisiones abiertas
 
@@ -267,7 +269,7 @@ Ideas que surgieron probando y que tienen un lugar en la hoja de ruta, para que 
 **Decisiones**
 
 - [x] Interfaz con un agente sobre este repo (decidido después del bloque 3).
-- [x] Nombre de la app: Overá. Extensión de archivo a definir.
+- [x] Nombre de la app: Overá. Archivos `.ovc` ("Overá circuito").
 - [x] Tensiones por defecto: 3×380/220 V 50 Hz y bobinas de 220 V.
 - [x] Mando y potencia en un mismo lienzo (como CADe_SIMU). El archivo guarda la hoja de cada
       componente para sumar hojas separadas más adelante.

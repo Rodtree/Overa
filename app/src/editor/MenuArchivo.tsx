@@ -52,6 +52,12 @@ export function MenuArchivo({ esquema, abrir, nuevo, lienzo, avisar, accionesRef
 
   const alElegir = async (archivo: File | undefined) => {
     if (!archivo) return
+    if (!archivo.name.toLowerCase().endsWith(EXTENSION))
+      return avisar(
+        archivo.name.toLowerCase().endsWith('.cad')
+          ? 'Los archivos de CADe_SIMU (.cad) todavía no se pueden abrir: es un formato cerrado y falta estudiarlo.'
+          : `Solo se abren archivos de Overá (${EXTENSION}).`,
+      )
     const l = leerArchivo(await archivo.text())
     if ('error' in l) return avisar(l.error)
     abrir(l.esquema)
@@ -133,7 +139,7 @@ export function MenuArchivo({ esquema, abrir, nuevo, lienzo, avisar, accionesRef
       <input
         ref={elegirArchivo}
         type="file"
-        accept={`${EXTENSION},.json,application/json`}
+        accept={EXTENSION}
         hidden
         onChange={(e) => {
           void alElegir(e.target.files?.[0])

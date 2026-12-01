@@ -27,7 +27,7 @@ export function aTexto(esquema: Esquema): string {
 
 export type Lectura = { esquema: Esquema } | { error: string }
 
-/** Lee un archivo .ovc (o un .json de un ejemplo). Explica en castellano por qué no se puede abrir. */
+/** Lee el texto de un archivo .ovc (o de un link). Explica en castellano por qué no se puede abrir. */
 export function leerArchivo(texto: string): Lectura {
   let crudo: unknown
   try {
