@@ -5,6 +5,10 @@
   --suave: #6b6b66;
   --ok: #1a7f37;
   --error: #c62828;
+  /* Editor en color: símbolos en azul, designaciones en azul oscuro, selección en magenta. */
+  --simbolo: #1c56b0;
+  --designacion: #0f3a78;
+  --sel: #c2255c;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--texto);
   background: var(--fondo);
@@ -18,6 +22,9 @@
     --suave: #a3a39e;
     --ok: #4ac26b;
     --error: #ff6b6b;
+    --simbolo: #7eaaf2;
+    --designacion: #b5cffc;
+    --sel: #f06595;
   }
 }
 
@@ -28,6 +35,9 @@
     --suave: #a3a39e;
     --ok: #4ac26b;
     --error: #ff6b6b;
+    --simbolo: #7eaaf2;
+    --designacion: #b5cffc;
+    --sel: #f06595;
   }
 
 
@@ -351,7 +361,7 @@ button.simular {
 .lienzo .componente,
 .paleta .trazo {
   fill: none;
-  stroke: var(--texto);
+  stroke: var(--simbolo);
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -362,7 +372,7 @@ button.simular {
 }
 
 .lienzo .componente.elegido {
-  stroke: #1f6feb;
+  stroke: var(--sel);
 }
 
 .lienzo .toque {
@@ -371,7 +381,7 @@ button.simular {
 }
 
 .lienzo .componente.elegido .toque {
-  fill: color-mix(in srgb, #1f6feb 10%, transparent);
+  fill: color-mix(in srgb, var(--sel) 10%, transparent);
 }
 
 .texto-simbolo,
@@ -392,6 +402,7 @@ button.simular {
 .designacion {
   font-weight: 700;
   font-size: 13px;
+  fill: var(--designacion);
 }
 
 .rotulo-borne {
@@ -400,7 +411,7 @@ button.simular {
 }
 
 .borne.conectado {
-  fill: var(--texto);
+  fill: var(--simbolo);
   stroke: none;
 }
 
@@ -410,8 +421,8 @@ button.simular {
 }
 
 .borne.origen {
-  fill: #1f6feb;
-  stroke: #1f6feb;
+  fill: var(--sel);
+  stroke: var(--sel);
 }
 
 .toque-borne {
@@ -421,7 +432,7 @@ button.simular {
 }
 
 .toque-borne:hover {
-  fill: color-mix(in srgb, #1f6feb 25%, transparent);
+  fill: color-mix(in srgb, var(--sel) 25%, transparent);
 }
 
 .cable path {
@@ -437,13 +448,13 @@ button.simular {
 }
 
 .cable.elegido path:not(.toque) {
-  stroke: #1f6feb;
+  stroke: var(--sel);
   stroke-width: 2.4;
 }
 
 .cable.provisorio {
   fill: none;
-  stroke: #1f6feb;
+  stroke: var(--sel);
   stroke-width: 1.6;
   stroke-dasharray: 5 4;
   pointer-events: none;
@@ -548,7 +559,7 @@ kbd {
 
 .lienzo .quiebre {
   fill: var(--fondo);
-  stroke: #1f6feb;
+  stroke: var(--sel);
   stroke-width: 1.5;
   cursor: move;
 }
@@ -558,7 +569,7 @@ kbd {
 }
 
 .lienzo .union.elegido .borne {
-  fill: #1f6feb;
+  fill: var(--sel);
 }
 
 .cable path {
@@ -578,8 +589,8 @@ kbd {
 }
 
 .lienzo .seleccion {
-  fill: color-mix(in srgb, #1f6feb 10%, transparent);
-  stroke: #1f6feb;
+  fill: color-mix(in srgb, var(--sel) 10%, transparent);
+  stroke: var(--sel);
   stroke-width: 1;
   stroke-dasharray: 4 3;
   pointer-events: none;
@@ -994,4 +1005,21 @@ kbd {
 
 .lienzo .componente.repetido .designacion {
   fill: var(--error);
+}
+
+/* Cables con tensión: brillan con el color de su conductor (el motor sabe dónde hay tensión). */
+.lienzo .cable.pot-l1 { --brillo: var(--pot-l1); }
+.lienzo .cable.pot-l2 { --brillo: #8c8c88; }
+.lienzo .cable.pot-l3 { --brillo: var(--pot-l3); }
+.lienzo .cable.pot-n { --brillo: var(--pot-n); }
+.lienzo .cable.pot-pe { --brillo: var(--pot-pe); }
+.lienzo .cable.pot-mas { --brillo: var(--pot-mas); }
+.lienzo .cable.pot-menos { --brillo: var(--pot-menos); }
+
+.editor.simulando .lienzo .cable[class*='pot-']:not(.pot-corto) path:not(.toque):not(.franja) {
+  filter: drop-shadow(0 0 2px var(--brillo)) drop-shadow(0 0 5px color-mix(in srgb, var(--brillo) 70%, transparent));
+}
+
+.editor.simulando .lienzo .cable.pot-corto path:not(.toque) {
+  filter: drop-shadow(0 0 4px var(--error));
 }
