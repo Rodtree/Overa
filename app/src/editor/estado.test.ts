@@ -17,6 +17,9 @@ import {
   dividirCable,
   enderezar,
   moverQuiebre,
+  moverTramo,
+  tramoCercano,
+  posicionBorne,
   vertices,
   errorNombre,
   errorNumero,
@@ -241,6 +244,67 @@ describe('quiebres y uniones', () => {
     e = moverQuiebre(e, 'w1', 0, { x: 40, y: 140 })
     expect(e.cables[0].puntos).toEqual([{ x: 40, y: 140 }])
     expect(enderezar(e, 'w1').cables[0].puntos).toBeUndefined()
+  })
+
+  describe('mover un tramo', () => {
+    // Pulsador: 14 en (0, 80). Bobina: A1 en (200, 160). Sin quiebres: baja, cruza en y=120 y baja.
+    const armarCable = () => {
+      let e = esquemaVacio()
+      ;[e] = agregar(e, 'pulsador_na', 0, 0)
+      ;[e] = agregar(e, 'contactor_bobina', 200, 160)
+      ;[e] = cablear(e, { componente: 'c1', borne: '14' }, { componente: 'c2', borne: 'A1' })
+      return e
+    }
+    const recorrido = (e: ReturnType<typeof esquemaVacio>) => {
+      const w = e.cables[0]
+      return vertices(posicionBorne(e, w.desde)!, w.puntos ?? [], posicionBorne(e, w.hasta)!)
+    }
+
+    it('encuentra el tramo más cercano', () => {
+      const vs = recorrido(armarCable())
+      expect(tramoCercano(vs, { x: 100, y: 125 })).toBe(1)
+      expect(tramoCercano(vs, { x: 3, y: 90 })).toBe(0)
+    })
+
+    it('corre el tramo del medio sin tocar los demás', () => {
+      const e = moverTramo(armarCable(), 'w1', 1, { x: 100, y: 140 })
+      expect(recorrido(e)).toEqual([
+        { x: 0, y: 80 },
+        { x: 0, y: 140 },
+        { x: 200, y: 140 },
+        { x: 200, y: 160 },
+      ])
+    })
+
+    it('el tramo que sale de un borne deja un tramito hasta el borne', () => {
+      const e = moverTramo(armarCable(), 'w1', 0, { x: -40, y: 90 })
+      expect(recorrido(e)).toEqual([
+        { x: 0, y: 80 },
+        { x: 0, y: 80 },
+        { x: -40, y: 80 },
+        { x: -40, y: 120 },
+        { x: 200, y: 120 },
+        { x: 200, y: 160 },
+      ].filter((p, i, a) => !i || p.x !== a[i - 1].x || p.y !== a[i - 1].y))
+      // Los bornes no se mueven.
+      expect(recorrido(e)[0]).toEqual({ x: 0, y: 80 })
+      expect(recorrido(e).at(-1)).toEqual({ x: 200, y: 160 })
+    })
+
+    it('si no se movió, devuelve el mismo esquema', () => {
+      const e = armarCable()
+      expect(moverTramo(e, 'w1', 1, { x: 60, y: 120 })).toBe(e)
+    })
+
+    it('si queda derecho, se le sacan los quiebres', () => {
+      let e = esquemaVacio()
+      ;[e] = agregar(e, 'pulsador_na', 0, 0)
+      ;[e] = agregar(e, 'contactor_bobina', 0, 160)
+      ;[e] = cablear(e, { componente: 'c1', borne: '14' }, { componente: 'c2', borne: 'A1' }, [{ x: 40, y: 100 }, { x: 40, y: 140 }])
+      // Recorrido: (0,80) (0,100) (40,100) (40,140) (0,140) (0,160). El tramo vertical x=40 vuelve a x=0.
+      e = moverTramo(e, 'w1', 2, { x: 0, y: 120 })
+      expect(e.cables[0].puntos).toBeUndefined()
+    })
   })
 
   it('una unión parte el cable en dos sin mover el dibujo', () => {

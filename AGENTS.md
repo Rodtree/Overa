@@ -102,6 +102,17 @@ ramas `gpt/*`. Bloque 7 (guardar y exportar) en curso. Menú **Archivo** (`edito
   giros) los cables que llegan desde afuera a lo movido y los que quedan pasando por encima. Hecho.
 - Aviso de bornes dibujados dos veces (`bornesRepetidos`, `avisoRepetidos` en `estado.ts`): cartel arriba del lienzo
   y el componente en rojo. Hecho.
+- Ronda de ajustes pedida por Rodrigo (hecha):
+  - Abrir acepta solo `.ovc` (`.cad` de CADe_SIMU anotado en pendientes: formato cerrado, faltan muestras).
+  - Cables como el agua y el aceite: `rutear` busca primero sin correr encima de otro cable, sin doblar donde pasa
+    otro, sin pasar por esquinas ajenas ni por el cuadro de entrada de bornes ajenos; si no hay camino, acepta pisar
+    pagando caro. `reacomodar` hace una segunda pasada para los que quedaron encima.
+  - Arrastrar un tramo de cable lo corre en paralelo (`tramoCercano`, `moverTramo` en `estado.ts`; si sale de un
+    borne deja un tramito, como CADe_SIMU/draw.io).
+  - Editor en color: símbolos en azul (`--simbolo`), designaciones (`--designacion`), selección en magenta (`--sel`).
+    Cables con tensión brillan con el color de su conductor (drop-shadow, `--brillo`).
+  - Sin las tarjetas de abajo del panel de simulación: se acciona tocando el dibujo. La pestaña Ejemplos muestra
+    el dibujo vivo (`VistaEjemplo.tsx`; encuadre en `editor/vista.ts`).
 - Falta que Rodrigo lo pruebe y confirme.
 
 Bloque 6 (simulación visual), confirmado y cerrado:

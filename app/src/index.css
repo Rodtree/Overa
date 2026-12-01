@@ -444,7 +444,7 @@ button.simular {
 .cable path.toque {
   stroke: transparent;
   stroke-width: 10;
-  cursor: pointer;
+  cursor: move;
 }
 
 .cable.elegido path:not(.toque) {

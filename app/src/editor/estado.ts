@@ -312,6 +312,58 @@ export const moverQuiebre = (esq: Esquema, cableId: string, i: number, p: Punto)
   cables: esq.cables.map((w) => (w.id === cableId ? { ...w, puntos: (w.puntos ?? []).map((q, j) => (j === i ? p : q)) } : w)),
 })
 
+/** Índice del tramo del recorrido `vs` más cercano al punto `p`. */
+export function tramoCercano(vs: Punto[], p: Punto): number {
+  let mejor = 0
+  let dmin = Infinity
+  for (let i = 1; i < vs.length; i++) {
+    const d = distancia(p, vs[i - 1], vs[i])
+    if (d < dmin) {
+      dmin = d
+      mejor = i - 1
+    }
+  }
+  return mejor
+}
+
+/**
+ * Corre el tramo `i` de un cable (entre los vértices i e i+1 de su recorrido), en perpendicular, a la línea
+ * que pasa por `p`. Si el tramo sale de un borne, se agrega un tramito que lo une con el borne, como en CADe_SIMU.
+ */
+export function moverTramo(esq: Esquema, cableId: string, i: number, p: Punto): Esquema {
+  const w = esq.cables.find((c) => c.id === cableId)
+  const a = w && posicionBorne(esq, w.desde)
+  const b = w && posicionBorne(esq, w.hasta)
+  if (!w || !a || !b) return esq
+  let vs = vertices(a, w.puntos ?? [], b)
+  if (i < 0 || i >= vs.length - 1) return esq
+  const horizontal = vs[i].y === vs[i + 1].y
+  if (horizontal && vs[i].x === vs[i + 1].x) return esq
+  if (horizontal ? p.y === vs[i].y : p.x === vs[i].x) return esq
+  // Los bornes no se mueven: si el tramo toca uno, se duplica el extremo para que quede un tramito.
+  if (i === vs.length - 2) vs = [...vs, b]
+  if (i === 0) {
+    vs = [a, ...vs]
+    i = 1
+  }
+  vs = vs.map((v, j) => (j === i || j === i + 1 ? (horizontal ? { x: v.x, y: p.y } : { x: p.x, y: v.y }) : v))
+  // Sin puntos repetidos ni intermedios en línea recta.
+  const limpio: Punto[] = []
+  for (const v of vs) {
+    const u = limpio[limpio.length - 1]
+    if (u && u.x === v.x && u.y === v.y) continue
+    const t = limpio[limpio.length - 2]
+    if (t && u && ((t.x === u.x && u.x === v.x) || (t.y === u.y && u.y === v.y))) limpio.pop()
+    limpio.push(v)
+  }
+  const puntos = limpio.slice(1, -1)
+  if (limpio.length === 2 && limpio[0].x !== limpio[1].x && limpio[0].y !== limpio[1].y) return esq
+  return {
+    ...esq,
+    cables: esq.cables.map((c) => (c.id === cableId ? (puntos.length ? { ...c, puntos } : { id: c.id, desde: c.desde, hasta: c.hasta }) : c)),
+  }
+}
+
 /** Saca los quiebres de un cable: vuelve al recorrido automático. */
 export const enderezar = (esq: Esquema, cableId: string): Esquema => ({
   ...esq,

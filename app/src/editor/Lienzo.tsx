@@ -13,10 +13,12 @@ import {
   mover,
   moverGrupo,
   moverQuiebre,
+  moverTramo,
   posicionBorne,
   posicionesBornes,
   referencias,
   ruta,
+  tramoCercano,
   vertices,
 } from './estado'
 import { comoGrupo, seleccionDe, type Seleccion } from './seleccion'
@@ -50,6 +52,7 @@ interface Props {
 type Arrastre =
   | { tipo: 'mover'; id: string; dx: number; dy: number; movio: boolean; union?: PuntoConexion }
   | { tipo: 'quiebre'; cable: string; i: number; movio: boolean }
+  | { tipo: 'tramo'; cable: string; i: number; base: Esquema; ultimo: Punto | null; movio: boolean }
   | { tipo: 'pinza'; d0: number; m0: Punto; v0: Vista }
   | { tipo: 'grupo'; ids: string[]; x0: number; y0: number; base: Esquema; movio: boolean }
   | { tipo: 'caja'; x0: number; y0: number; cx: number; cy: number; sumar: boolean; movio: boolean }
@@ -169,6 +172,16 @@ export function Lienzo(p: Props) {
       const dy = e.clientY - a.y0
       if (Math.abs(dx) + Math.abs(dy) > 3) a.movio = true
       if (a.movio) p.setVista({ ...vista, ox: a.ox + dx, oy: a.oy + dy })
+      return
+    }
+    if (a.tipo === 'tramo') {
+      const q = { x: ajustar(m.x), y: ajustar(m.y) }
+      if (a.ultimo && a.ultimo.x === q.x && a.ultimo.y === q.y) return
+      a.ultimo = q
+      const nuevo = moverTramo(a.base, a.cable, a.i, q)
+      if (nuevo === a.base && !a.movio) return
+      p.cambiar(nuevo, !a.movio)
+      a.movio = true
       return
     }
     if (a.tipo === 'quiebre') {
@@ -315,7 +328,17 @@ export function Lienzo(p: Props) {
       if (e.shiftKey) {
         const g = comoGrupo(p.seleccion)
         p.setSeleccion(seleccionDe({ ...g, cables: alternar(g.cables, cableId) }))
-      } else p.setSeleccion({ tipo: 'cable', id: cableId })
+      } else {
+        p.setSeleccion({ tipo: 'cable', id: cableId })
+        // Arrastrar un tramo lo corre en paralelo, sin tocar los demás (como en CADe_SIMU o draw.io).
+        const w = esquema.cables.find((c) => c.id === cableId)
+        const a = w && posicionBorne(esquema, w.desde)
+        const b = w && posicionBorne(esquema, w.hasta)
+        if (w && a && b) {
+          const i = tramoCercano(vertices(a, w.puntos ?? [], b), aMundo(e))
+          empezar(e, { tipo: 'tramo', cable: cableId, i, base: esquema, ultimo: null, movio: false })
+        }
+      }
       return
     }
     const [partido, union] = dividirCable(esquema, cableId, aMundo(e))
