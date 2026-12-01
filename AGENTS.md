@@ -113,6 +113,16 @@ ramas `gpt/*`. Bloque 7 (guardar y exportar) en curso. Menú **Archivo** (`edito
     Cables con tensión brillan con el color de su conductor (drop-shadow, `--brillo`).
   - Sin las tarjetas de abajo del panel de simulación: se acciona tocando el dibujo. La pestaña Ejemplos muestra
     el dibujo vivo (`VistaEjemplo.tsx`; encuadre en `editor/vista.ts`).
+  - Simulación más liviana: `useSimulacion` pide `avanzar` solo en el próximo evento o cada 250 ms, y redibuja solo
+    si cambia algo que se ve (ignora `tiempoMs` y `progreso`). El reloj es una referencia (`sim.reloj`) que lee el
+    componente `Reloj` del panel. El brillo es un trazo ancho (`path.brillo`), no un filtro.
+  - Arrastrar tramos: solo del cable ya elegido, después de 8 px, y se corre lo mismo que el dedo.
+- **Próximo: importar `.cad` de CADe_SIMU** (Rodrigo lo quiere en este bloque). El `.cad` es texto latin-1:
+  registros `*<n>*<código>#<designación>##<bornes separados por #>#*<campos>*x*y*x2*y2*…`. Códigos vistos: 4000 cable
+  (y 4009/4010/4018/4019, cables de otros colores), 4001 punto de unión, 1000 motor, 2001 polos de contactor, 6009
+  guardamotor, 7000 contacto NA, 8000 pulsador NA, 8005 pulsador NC, 9000 bobina, 8101 piloto, 9040 red, 30xx
+  alimentaciones, 10204/10205/10206 PLC (no soportado), 20000 rótulo. Esperando archivos de muestra de Rodrigo
+  (no subir al repo el "06- Plano Eléctrico": no quiere).
 - Falta que Rodrigo lo pruebe y confirme.
 
 Bloque 6 (simulación visual), confirmado y cerrado:
