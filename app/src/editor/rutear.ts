@@ -37,15 +37,17 @@ function salida(c: Componente, borne: string): Dir | null {
 const clavePunto = (x: number, y: number) => `${x},${y}`
 const claveTramo = (x: number, y: number, d: Dir) => (d === 0 ? `${x},${y - 1}|v` : d === 2 ? `${x},${y}|v` : d === 3 ? `${x - 1},${y}|h` : `${x},${y}|h`)
 
-/** Tramos de grilla que ya ocupan los cables (salvo los indicados). */
+/** Tramos de grilla que ya ocupan los cables (salvo los indicados) y los puntos donde esos cables doblan o terminan. */
 function tramosOcupados(esq: Esquema, salvo: Set<string>) {
   const tramos = new Set<string>()
+  const esquinas = new Set<string>()
   for (const w of esq.cables) {
     if (salvo.has(w.id)) continue
     const a = posicionBorne(esq, w.desde)
     const b = posicionBorne(esq, w.hasta)
     if (!a || !b) continue
     const vs = vertices(a, w.puntos ?? [], b)
+    for (const v of vs) esquinas.add(clavePunto(v.x / G, v.y / G))
     for (let i = 1; i < vs.length; i++) {
       const x0 = vs[i - 1].x / G
       const y0 = vs[i - 1].y / G
@@ -55,7 +57,7 @@ function tramosOcupados(esq: Esquema, salvo: Set<string>) {
       else if (y0 === y1) for (let x = Math.min(x0, x1); x < Math.max(x0, x1); x++) tramos.add(`${x},${y0}|h`)
     }
   }
-  return tramos
+  return { tramos, esquinas }
 }
 
 /** Cola de prioridad mínima (montículo binario). */
@@ -102,6 +104,12 @@ class Cola<T> {
  * Devuelve null si no encuentra camino (se deja el recorrido que tenía).
  */
 export function rutear(esq: Esquema, desde: PuntoConexion, hasta: PuntoConexion, salvoCables: Set<string> = new Set()): Punto[] | null {
+  // Primero, como el agua y el aceite: sin correr encima de otro cable ni doblar o pasar por donde otro dobla
+  // (se vería como una unión). Si así no hay camino, se acepta pisar otro cable, pagando caro.
+  return buscar(esq, desde, hasta, salvoCables, true) ?? buscar(esq, desde, hasta, salvoCables, false)
+}
+
+function buscar(esq: Esquema, desde: PuntoConexion, hasta: PuntoConexion, salvoCables: Set<string>, estricto: boolean): Punto[] | null {
   const ca = esq.componentes.find((c) => c.id === desde.componente)
   const cb = esq.componentes.find((c) => c.id === hasta.componente)
   const pa = posicionBorne(esq, desde)
@@ -127,13 +135,26 @@ export function rutear(esq: Esquema, desde: PuntoConexion, hasta: PuntoConexion,
     if (k.x1 < xmin || k.x0 > xmax || k.y1 < ymin || k.y0 > ymax) continue
     for (let x = Math.floor(k.x0) + 1; x < k.x1; x++) for (let y = Math.floor(k.y0) + 1; y < k.y1; y++) bloqueado.add(clavePunto(x, y))
   }
-  // Los bornes de otros componentes tampoco se pisan (parecería que el cable se conecta ahí).
+  // Los bornes de otros componentes tampoco se pisan (parecería que el cable se conecta ahí). El cuadro de
+  // afuera de cada borne ajeno queda libre en modo estricto: por ahí tiene que entrar su propio cable.
+  const antesala = new Set<string>()
   for (const c of esq.componentes) {
-    if (c.id === ca.id || c.id === cb.id) continue
-    for (const b of posicionesBornes(c)) bloqueado.add(clavePunto(b.p.x / G, b.p.y / G))
+    for (const b of posicionesBornes(c)) {
+      const propio = (c.id === ca.id && b.borne === desde.borne) || (c.id === cb.id && b.borne === hasta.borne)
+      if (propio) continue
+      if (c.id !== ca.id && c.id !== cb.id) bloqueado.add(clavePunto(b.p.x / G, b.p.y / G))
+      const s = salida(c, b.borne)
+      if (s !== null) antesala.add(clavePunto(b.p.x / G + DX[s], b.p.y / G + DY[s]))
+    }
   }
-  const ocupados = tramosOcupados(esq, salvoCables)
+  const ocupados = tramosOcupados(esq, salvoCables).tramos
   const puntosOcupados = new Set([...ocupados].map((t) => t.split('|')[0]))
+  // Para doblar y pasar por esquinas no cuentan los cables que salen de los mismos bornes (son el mismo nodo).
+  const mismoBorne = (p: PuntoConexion) => (p.componente === desde.componente && p.borne === desde.borne) || (p.componente === hasta.componente && p.borne === hasta.borne)
+  const otros = new Set([...salvoCables, ...esq.cables.filter((w) => mismoBorne(w.desde) || mismoBorne(w.hasta)).map((w) => w.id)])
+  const ajenos = tramosOcupados(esq, otros)
+  const puntosAjenos = new Set([...ajenos.tramos].map((t) => t.split('|')[0]))
+  const esquinasAjenas = ajenos.esquinas
 
   // Se arranca y se llega un cuadro afuera de cada borne, en la dirección de salida.
   const ini = da === null ? { x: ax, y: ay } : { x: ax + DX[da], y: ay + DY[da] }
@@ -160,7 +181,9 @@ export function rutear(esq: Esquema, desde: PuntoConexion, hasta: PuntoConexion,
     if (x === fin.x && y === fin.y) {
       // Al llegar al cuadro de afuera del borne, el último tramo entra derecho al borne
       // (sin dar media vuelta: si viene alejándose del borne, sigue buscando).
-      if (db === null || d !== db) {
+      // En modo estricto, tampoco se dobla para entrar al borne justo donde pasa otro cable.
+      const doblaAlEntrar = db !== null && d !== (db + 2) % 4
+      if ((db === null || d !== db) && !(estricto && doblaAlEntrar && puntosAjenos.has(clavePunto(x, y)))) {
         llegada = k
         break
       }
@@ -171,8 +194,16 @@ export function rutear(esq: Esquema, desde: PuntoConexion, hasta: PuntoConexion,
       const ny = y + DY[nd]
       if (nx < xmin || nx > xmax || ny < ymin || ny > ymax) continue
       if (bloqueado.has(clavePunto(nx, ny)) && !(nx === fin.x && ny === fin.y)) continue
+      const encima = ocupados.has(claveTramo(x, y, nd))
+      if (estricto) {
+        if (encima) continue
+        // Doblar sobre otro cable, o pasar por el punto donde otro dobla, parecería una unión.
+        if (nd !== d && puntosAjenos.has(clavePunto(x, y))) continue
+        if (esquinasAjenas.has(clavePunto(nx, ny))) continue
+        if (antesala.has(clavePunto(nx, ny)) && !(nx === fin.x && ny === fin.y)) continue
+      }
       let c = g + COSTO_PASO + (nd !== d ? COSTO_GIRO : 0)
-      if (ocupados.has(claveTramo(x, y, nd))) c += COSTO_ENCIMA
+      if (encima) c += COSTO_ENCIMA
       else if (puntosOcupados.has(clavePunto(nx, ny))) c += COSTO_CRUCE
       // Desempate: los tramos horizontales, cerca de la mitad entre los dos bornes.
       if (nd === 1 || nd === 3) c += Math.abs(ny - my) * 0.01
@@ -246,6 +277,16 @@ export function reacomodar(esq: Esquema, ids: string[]): Esquema {
     pendientes.delete(w.id)
     if (!puntos) continue
     e = { ...e, cables: e.cables.map((x) => (x.id === w.id ? { ...x, puntos } : x)) }
+  }
+  // Segunda pasada: los primeros se trazaron sin ver a los que venían después; si alguno quedó encima de
+  // otro cable, se vuelve a trazar viendo a todos.
+  for (const w of afectados) {
+    const actual = e.cables.find((x) => x.id === w.id)!
+    const propios = tramosOcupados({ ...e, cables: [actual] }, new Set()).tramos
+    const ajenos = tramosOcupados(e, new Set([w.id])).tramos
+    if (![...propios].some((t) => ajenos.has(t))) continue
+    const puntos = rutear(e, w.desde, w.hasta, new Set([w.id]))
+    if (puntos) e = { ...e, cables: e.cables.map((x) => (x.id === w.id ? { ...x, puntos } : x)) }
   }
   return e
 }

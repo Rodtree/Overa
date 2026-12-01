@@ -123,3 +123,34 @@ describe('reacomodar', () => {
     expect(reacomodar(movido, [a, b]).cables.find((c) => c.id === w)!.puntos).toEqual(movido.cables.find((c) => c.id === w)!.puntos)
   })
 })
+
+describe('rutear como el agua y el aceite', () => {
+  it('no dobla sobre otro cable ni pasa por donde otro dobla', () => {
+    let e = esquemaVacio()
+    let a: string, b: string, c: string, d: string
+    ;[e, a] = fusible(e, 0, 0)
+    ;[e, b] = fusible(e, 0, 10)
+    ;[e, c] = fusible(e, 2, 0)
+    ;[e, d] = fusible(e, 2, 10)
+    let w1: string | null
+    ;[e, w1] = cablear(e, { componente: a, borne: '2' }, { componente: d, borne: '1' }, rutear(e, { componente: a, borne: '2' }, { componente: d, borne: '1' })!)
+    let w2: string | null
+    ;[e, w2] = cablear(e, { componente: c, borne: '2' }, { componente: b, borne: '1' }, rutear(e, { componente: c, borne: '2' }, { componente: b, borne: '1' })!)
+    // Puntos de grilla por donde pasa cada cable.
+    const puntos = (id: string) => {
+      const vs = recorrido(e, id)
+      const s = new Set<string>()
+      for (let i = 1; i < vs.length; i++) {
+        const [p, q] = [vs[i - 1], vs[i]]
+        const n = Math.max(Math.abs(q.x - p.x), Math.abs(q.y - p.y)) / G
+        for (let k = 0; k <= n; k++) s.add(`${p.x + (Math.sign(q.x - p.x) * k * G)},${p.y + Math.sign(q.y - p.y) * k * G}`)
+      }
+      return s
+    }
+    const esquinas = (id: string) => recorrido(e, id).slice(1, -1).map((p) => `${p.x},${p.y}`)
+    const p1 = puntos(w1!)
+    const p2 = puntos(w2!)
+    expect(esquinas(w2!).filter((k) => p1.has(k))).toEqual([])
+    expect(esquinas(w1!).filter((k) => p2.has(k))).toEqual([])
+  })
+})
