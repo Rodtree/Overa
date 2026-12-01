@@ -3,6 +3,7 @@ import type { Esquema, PuntoConexion, TipoComponente } from '../motor-pkg/motor.
 import type { Sim } from '../useSimulacion'
 import { Dibujo } from './Dibujo'
 import { reacomodar } from './rutear'
+import { ESCALA_MAX, ESCALA_MIN, type Vista } from './vista'
 import { accionAlTocar, clasePotencial } from './vivo'
 import {
   cablear,
@@ -24,15 +25,10 @@ import { G, ajustar, caja, girar, simbolo, type Punto } from './simbolos'
 /** Cable a medio hacer: desde qué borne sale y por qué quiebres pasa. */
 export type Cableado = { desde: PuntoConexion; puntos: Punto[] } | null
 
-export type { Seleccion }
+export type { Seleccion, Vista }
 
 const alternar = (lista: string[], id: string) => (lista.includes(id) ? lista.filter((x) => x !== id) : [...lista, id])
 
-export interface Vista {
-  ox: number
-  oy: number
-  escala: number
-}
 
 interface Props {
   esquema: Esquema
@@ -58,9 +54,6 @@ type Arrastre =
   | { tipo: 'grupo'; ids: string[]; x0: number; y0: number; base: Esquema; movio: boolean }
   | { tipo: 'caja'; x0: number; y0: number; cx: number; cy: number; sumar: boolean; movio: boolean }
   | { tipo: 'desplazar'; x0: number; y0: number; ox: number; oy: number; movio: boolean }
-
-export const ESCALA_MIN = 0.3
-export const ESCALA_MAX = 3
 
 export function Lienzo(p: Props) {
   const svg = useRef<SVGSVGElement>(null)

@@ -17,12 +17,12 @@ import {
   leerEsquema,
   moverGrupo,
   pegar,
-  posicionesBornes,
   rotar,
   rotarGrupo,
   type Recorte,
 } from './estado'
-import { ESCALA_MAX, ESCALA_MIN, Lienzo, type Cableado, type Vista } from './Lienzo'
+import { Lienzo, type Cableado } from './Lienzo'
+import { ESCALA_MAX, ESCALA_MIN, vistaQueEncuadra, type Vista } from './vista'
 import { comoGrupo, seleccionDe, type Seleccion } from './seleccion'
 import { Paleta } from './Paleta'
 import { Campo, Propiedades } from './Propiedades'
@@ -235,16 +235,9 @@ export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Aper
 
   /** Ajusta el zoom para ver todo el dibujo. */
   const encuadrar = () => {
-    const puntos = esquema.componentes.flatMap((c) => [{ x: c.x, y: c.y }, ...posicionesBornes(c).map((b) => b.p)])
     const r = contenedor.current?.getBoundingClientRect()
     if (!r?.width) return // oculto: se encuadra al mostrarse
-    if (!puntos.length) return setVista({ ox: 80, oy: 40, escala: 1 })
-    const x0 = Math.min(...puntos.map((p) => p.x)) - 3 * G
-    const x1 = Math.max(...puntos.map((p) => p.x)) + 3 * G
-    const y0 = Math.min(...puntos.map((p) => p.y)) - 2 * G
-    const y1 = Math.max(...puntos.map((p) => p.y)) + 2 * G
-    const escala = Math.min(ESCALA_MAX, Math.max(ESCALA_MIN, Math.min(r.width / (x1 - x0), r.height / (y1 - y0))))
-    setVista({ escala, ox: (r.width - (x1 - x0) * escala) / 2 - x0 * escala, oy: (r.height - (y1 - y0) * escala) / 2 - y0 * escala })
+    setVista(vistaQueEncuadra(esquema, r.width, r.height))
   }
 
   // Al abrir, mostrar el borrador entero (en el celular podría quedar fuera de la pantalla).
