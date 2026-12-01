@@ -13,6 +13,7 @@ import {
   nombreArchivo,
   type Guardado,
 } from './archivo'
+import { importarCad } from './cadesimu'
 import { exportar, type Formato } from './exportar'
 
 interface Props {
@@ -52,12 +53,17 @@ export function MenuArchivo({ esquema, abrir, nuevo, lienzo, avisar, accionesRef
 
   const alElegir = async (archivo: File | undefined) => {
     if (!archivo) return
-    if (!archivo.name.toLowerCase().endsWith(EXTENSION))
-      return avisar(
-        archivo.name.toLowerCase().endsWith('.cad')
-          ? 'Los archivos de CADe_SIMU (.cad) todavía no se pueden abrir: es un formato cerrado y falta estudiarlo.'
-          : `Solo se abren archivos de Overá (${EXTENSION}).`,
-      )
+    const nombre = archivo.name.toLowerCase()
+    if (nombre.endsWith('.cad')) {
+      // CADe_SIMU guarda en latin-1 (Windows).
+      const texto = new TextDecoder('windows-1252').decode(await archivo.arrayBuffer())
+      const titulo = archivo.name.replace(/\.cad$/i, '').replace(/[_-]+/g, ' ').trim()
+      const r = importarCad(texto, titulo)
+      if ('error' in r) return avisar(r.error)
+      abrir(r.esquema)
+      return avisar([`Pasado desde CADe_SIMU: ${archivo.name}. Los cables se volvieron a trazar; revisalos.`, ...r.avisos].join(' '))
+    }
+    if (!nombre.endsWith(EXTENSION)) return avisar(`Solo se abren archivos de Overá (${EXTENSION}) o de CADe_SIMU (.cad).`)
     const l = leerArchivo(await archivo.text())
     if ('error' in l) return avisar(l.error)
     abrir(l.esquema)
@@ -108,7 +114,7 @@ export function MenuArchivo({ esquema, abrir, nuevo, lienzo, avisar, accionesRef
             Nuevo
           </button>
           <button role="menuitem" onClick={abrirArchivo} title="Ctrl+O">
-            Abrir archivo ({EXTENSION})…
+            Abrir archivo ({EXTENSION} o .cad)…
           </button>
           <button role="menuitem" onClick={guardarArchivo} title="Ctrl+S">
             Guardar archivo ({EXTENSION})
@@ -139,7 +145,7 @@ export function MenuArchivo({ esquema, abrir, nuevo, lienzo, avisar, accionesRef
       <input
         ref={elegirArchivo}
         type="file"
-        accept={EXTENSION}
+        accept={`${EXTENSION},.cad`}
         hidden
         onChange={(e) => {
           void alElegir(e.target.files?.[0])

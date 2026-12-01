@@ -117,12 +117,14 @@ ramas `gpt/*`. Bloque 7 (guardar y exportar) en curso. Menú **Archivo** (`edito
     si cambia algo que se ve (ignora `tiempoMs` y `progreso`). El reloj es una referencia (`sim.reloj`) que lee el
     componente `Reloj` del panel. El brillo es un trazo ancho (`path.brillo`), no un filtro.
   - Arrastrar tramos: solo del cable ya elegido, después de 8 px, y se corre lo mismo que el dedo.
-- **Próximo: importar `.cad` de CADe_SIMU** (Rodrigo lo quiere en este bloque). El `.cad` es texto latin-1:
-  registros `*<n>*<código>#<designación>##<bornes separados por #>#*<campos>*x*y*x2*y2*…`. Códigos vistos: 4000 cable
-  (y 4009/4010/4018/4019, cables de otros colores), 4001 punto de unión, 1000 motor, 2001 polos de contactor, 6009
-  guardamotor, 7000 contacto NA, 8000 pulsador NA, 8005 pulsador NC, 9000 bobina, 8101 piloto, 9040 red, 30xx
-  alimentaciones, 10204/10205/10206 PLC (no soportado), 20000 rótulo. Esperando archivos de muestra de Rodrigo
-  (no subir al repo el "06- Plano Eléctrico": no quiere).
+- Importar `.cad` de CADe_SIMU (`editor/cadesimu.ts`, `importarCad`; pruebas con las muestras de Rodrigo en
+  `editor/muestras-cad/`). Texto latin-1: `*<n>*<código>#<designación>##<8 bornes>*<23 números>#<texto>`, hasta
+  `$$$`; números 8-9 = x,y (y 10-11 el otro extremo de un cable); 3 unidades = 1 cuadro. Cada código va a un
+  símbolo de Overá (tabla `PIEZAS`; contactos 7000/7001/2006 según el aparato dueño; 8019 = 95-96 + 97-98). Los
+  cables no se copian: se arman los nodos (cables 4000/4009/4010/4018/4019, uniones 4001, extremos sobre tramos)
+  y se trazan con `rutear` siguiendo el árbol más corto. PLC, temporizador 10066, selector 6020 y otros se
+  saltean con aviso. Sin rotación de símbolos (todos verticales). El "06- Plano Eléctrico" no va al repo.
+- Tocar el hueco entre tramos de un cable ya no lo elige (`.lienzo .cable path.toque { fill: none }`).
 - Falta que Rodrigo lo pruebe y confirme.
 
 Bloque 6 (simulación visual), confirmado y cerrado:

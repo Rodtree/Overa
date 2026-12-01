@@ -68,7 +68,7 @@ export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Aper
   const avisar = useCallback((texto: string) => setAviso((a) => ({ texto, n: (a?.n ?? 0) + 1 })), [])
   useEffect(() => {
     if (!aviso) return
-    const t = setTimeout(() => setAviso(null), 5000)
+    const t = setTimeout(() => setAviso(null), Math.max(5000, aviso.texto.length * 70))
     return () => clearTimeout(t)
   }, [aviso])
   const repetidos = useMemo(() => bornesRepetidos(esquema), [esquema])
