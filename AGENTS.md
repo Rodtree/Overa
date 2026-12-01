@@ -115,7 +115,7 @@ ramas `gpt/*`. Bloque 7 (guardar y exportar) en curso. Menú **Archivo** (`edito
     el dibujo vivo (`VistaEjemplo.tsx`; encuadre en `editor/vista.ts`).
   - Simulación más liviana: `useSimulacion` pide `avanzar` solo en el próximo evento o cada 250 ms, y redibuja solo
     si cambia algo que se ve (ignora `tiempoMs` y `progreso`). El reloj es una referencia (`sim.reloj`) que lee el
-    componente `Reloj` del panel. El brillo es un trazo ancho (`path.brillo`), no un filtro.
+    componente `Reloj` del panel. El brillo son tres trazos en capas (`path.brillo.b1-b3`), sin filtros.
   - Arrastrar tramos: solo del cable ya elegido, después de 8 px, y se corre lo mismo que el dedo.
 - Importar `.cad` de CADe_SIMU (`editor/cadesimu.ts`, `importarCad`; pruebas con las muestras de Rodrigo en
   `editor/muestras-cad/`). Texto latin-1: `*<n>*<código>#<designación>##<8 bornes>*<23 números>#<texto>`, hasta

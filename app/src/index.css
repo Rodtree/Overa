@@ -1022,15 +1022,17 @@ kbd {
 .lienzo .cable path.brillo {
   fill: none;
   stroke: var(--brillo, transparent);
-  stroke-width: 7;
   stroke-linecap: round;
   stroke-linejoin: round;
-  opacity: 0.35;
   pointer-events: none;
 }
 
+/* Tres trazos cada vez más anchos y más transparentes imitan el desenfoque sin filtros (que en el celular
+   se recalculan en cada cuadro y ponen lenta la página). */
+.lienzo .cable path.brillo.b1 { stroke-width: 4; opacity: 0.45; }
+.lienzo .cable path.brillo.b2 { stroke-width: 8; opacity: 0.2; }
+.lienzo .cable path.brillo.b3 { stroke-width: 13; opacity: 0.09; }
+
 .lienzo .cable.pot-corto path.brillo {
   stroke: var(--error);
-  stroke-dasharray: none;
-  opacity: 0.3;
 }

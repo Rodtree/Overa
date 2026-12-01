@@ -407,7 +407,13 @@ export function Lienzo(p: Props) {
               onDoubleClick={(e) => derivar(e, w.id)}
             >
               <path d={d} className="toque" />
-              {p.vivo && potencialDe.get(w.id)?.length ? <path d={d} className="brillo" /> : null}
+              {p.vivo && potencialDe.get(w.id)?.length ? (
+                <>
+                  <path d={d} className="brillo b3" />
+                  <path d={d} className="brillo b2" />
+                  <path d={d} className="brillo b1" />
+                </>
+              ) : null}
               <path d={d} />
               {p.vivo && <path d={d} className="franja" />}
               {esElegido &&
