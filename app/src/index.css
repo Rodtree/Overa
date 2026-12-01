@@ -441,7 +441,9 @@ button.simular {
   stroke-width: 1.6;
 }
 
-.cable path.toque {
+.lienzo .cable path.toque {
+  /* Sin relleno: con "transparent" el cable atrapaba los toques en todo el hueco entre sus tramos. */
+  fill: none;
   stroke: transparent;
   stroke-width: 10;
   cursor: move;
