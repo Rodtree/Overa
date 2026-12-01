@@ -84,13 +84,14 @@ dejes por las dudas.
 | 4. Lienzo | Hecho y confirmado por Rodrigo |
 | 5. Símbolos y propiedades | Hecho y confirmado por Rodrigo |
 | 6. Simulación visual | Hecho y confirmado por Rodrigo |
-| 7. Guardar y exportar | En curso |
+| 7. Guardar y exportar | Hecho y confirmado por Rodrigo |
 | 8. Publicación | Pendiente |
 
 ### Paso actual
 
 Claude hace la interfaz (bloques 4–8). El agente externo (ChatGPT) hace la rutina de cierre y tareas chicas en
-ramas `gpt/*`. Bloque 7 (guardar y exportar) en curso. Menú **Archivo** (`editor/MenuArchivo.tsx`):
+ramas `gpt/*`. Bloque 7 (guardar y exportar) confirmado; rutina de cierre en curso (ramas `gpt/pruebas-bloque-7`,
+`gpt/faq-bloque-7`, `gpt/errores-bloque-7`). Después, bloque 8. Menú **Archivo** (`editor/MenuArchivo.tsx`):
 - Archivo propio **`.ovc`** ("Overá circuito", JSON del esquema; `editor/archivo.ts`: `nombreArchivo`, `aTexto`,
   `leerArchivo` con aviso si la versión es más nueva). Ctrl+S guarda, Ctrl+O abre. Hecho.
 - Mis esquemas: lista en localStorage `overa.esquemas` (por título; mismo título reemplaza). Hecho.
@@ -110,7 +111,7 @@ ramas `gpt/*`. Bloque 7 (guardar y exportar) en curso. Menú **Archivo** (`edito
   - Arrastrar un tramo de cable lo corre en paralelo (`tramoCercano`, `moverTramo` en `estado.ts`; si sale de un
     borne deja un tramito, como CADe_SIMU/draw.io).
   - Editor en color: símbolos en azul (`--simbolo`), designaciones (`--designacion`), selección en magenta (`--sel`).
-    Cables con tensión brillan con el color de su conductor (drop-shadow, `--brillo`).
+    Cables con tensión brillan con el color de su conductor (`--brillo`).
   - Sin las tarjetas de abajo del panel de simulación: se acciona tocando el dibujo. La pestaña Ejemplos muestra
     el dibujo vivo (`VistaEjemplo.tsx`; encuadre en `editor/vista.ts`).
   - Simulación más liviana: `useSimulacion` pide `avanzar` solo en el próximo evento o cada 250 ms, y redibuja solo
@@ -125,7 +126,6 @@ ramas `gpt/*`. Bloque 7 (guardar y exportar) en curso. Menú **Archivo** (`edito
   y se trazan con `rutear` siguiendo el árbol más corto. PLC, temporizador 10066, selector 6020 y otros se
   saltean con aviso. Sin rotación de símbolos (todos verticales). El "06- Plano Eléctrico" no va al repo.
 - Tocar el hueco entre tramos de un cable ya no lo elige (`.lienzo .cable path.toque { fill: none }`).
-- Falta que Rodrigo lo pruebe y confirme.
 
 Bloque 6 (simulación visual), confirmado y cerrado:
 1. Contactos, pulsadores y demás que se dibujan abiertos o cerrados según el estado de la simulación. Hecho.
