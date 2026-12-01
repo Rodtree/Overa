@@ -11,6 +11,8 @@ export type Carga =
 export interface Sim {
   carga: Carga
   estado: EstadoSimulacion | null
+  /** Tiempo de simulación para mostrar. Es una referencia: leerla no redibuja nada (ver `Reloj`). */
+  reloj: { readonly current: number }
   velocidad: number
   setVelocidad: (v: number) => void
   accionar: (a: Accion) => void
@@ -27,7 +29,21 @@ export interface Sim {
 export function useSimulacion(esquema: Esquema, activa = true, pausada = false): Sim {
   const [carga, setCarga] = useState<Carga>({ fase: 'cargando' })
   const [reinicios, setReinicios] = useState(0)
-  const [estado, setEstado] = useState<EstadoSimulacion | null>(null)
+  const [estado, setEstadoCrudo] = useState<EstadoSimulacion | null>(null)
+  const reloj = useRef(0)
+  const claveRef = useRef('')
+  const baseRef = useRef(0) // tiempo del motor en el último estado pedido
+  // Solo se redibuja cuando cambia algo que se ve (no por el paso del tiempo ni el avance de un temporizador).
+  const setEstado = useCallback((e: EstadoSimulacion | null) => {
+    if (e) {
+      baseRef.current = e.tiempoMs
+      reloj.current = e.tiempoMs
+    }
+    const clave = e ? JSON.stringify(e, (k, v) => (k === 'tiempoMs' || k === 'progreso' ? undefined : v)) : ''
+    if (e && clave === claveRef.current) return
+    claveRef.current = clave
+    setEstadoCrudo(e)
+  }, [])
   const [velocidad, setVelocidad] = useState(1)
   const [aviso, setAviso] = useState<string | null>(null)
   const sim = useRef<Simulacion | null>(null)
@@ -65,7 +81,7 @@ export function useSimulacion(esquema: Esquema, activa = true, pausada = false):
     return () => {
       cancelado = true
     }
-  }, [esquema, reinicios, activa])
+  }, [esquema, reinicios, activa, setEstado])
 
   useEffect(
     () => () => {
@@ -75,21 +91,32 @@ export function useSimulacion(esquema: Esquema, activa = true, pausada = false):
     [],
   )
 
-  // El tiempo de simulación avanza con el reloj real, escalado por la velocidad.
+  // El tiempo de simulación avanza con el reloj real, escalado por la velocidad. Al motor se le pide avanzar
+  // solo cuando llega su próximo evento (o cada 250 ms de simulación, para no atrasarse): así no se arma y
+  // se copia el estado entero en cada cuadro.
   useEffect(() => {
     if (!activa || pausada) return
     let ultimo = performance.now()
     let resto = 0
+    let pendiente = 0
     let id = requestAnimationFrame(function cuadro(ahora) {
       const ms = (ahora - ultimo) * velocidadRef.current + resto
       ultimo = ahora
       const enteros = Math.floor(ms)
       resto = ms - enteros
-      if (enteros > 0 && sim.current) setEstado(sim.current.avanzar(Math.min(enteros, 1000)))
+      const s = sim.current
+      if (enteros > 0 && s) {
+        pendiente = Math.min(pendiente + enteros, 1000)
+        const proximo = s.msHastaProximoEvento()
+        if ((proximo !== undefined && pendiente >= proximo) || pendiente >= 250) {
+          setEstado(s.avanzar(pendiente))
+          pendiente = 0
+        } else reloj.current = baseRef.current + pendiente
+      }
       id = requestAnimationFrame(cuadro)
     })
     return () => cancelAnimationFrame(id)
-  }, [activa, pausada])
+  }, [activa, pausada, setEstado])
 
   const accionar = useCallback((accion: Accion) => {
     if (!sim.current) return
@@ -99,7 +126,7 @@ export function useSimulacion(esquema: Esquema, activa = true, pausada = false):
     } catch (e) {
       setAviso(String(e))
     }
-  }, [])
+  }, [setEstado])
 
   const pasoAPaso = () => {
     const ms = sim.current?.msHastaProximoEvento()
@@ -107,5 +134,5 @@ export function useSimulacion(esquema: Esquema, activa = true, pausada = false):
   }
 
   const reiniciar = useCallback(() => setReinicios((n) => n + 1), [])
-  return { carga, estado: activa ? estado : null, velocidad, setVelocidad, accionar, pasoAPaso, reiniciar, aviso }
+  return { carga, estado: activa ? estado : null, reloj, velocidad, setVelocidad, accionar, pasoAPaso, reiniciar, aviso }
 }

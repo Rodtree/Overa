@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import type { Sim } from './useSimulacion'
 
 const VELOCIDADES = [
@@ -37,7 +38,7 @@ export function PanelSimulacion({ sim, ayuda }: { sim: Sim; ayuda?: string }) {
   return (
     <section data-testid="resultado">
       <div className="fila barra">
-        <span className="reloj">t = {(estado.tiempoMs / 1000).toFixed(3)} s</span>
+        <Reloj reloj={sim.reloj} />
         {VELOCIDADES.map((v) => (
           <button key={v.valor} className={velocidad === v.valor ? 'elegido' : ''} onClick={() => setVelocidad(v.valor)}>
             {v.rotulo}
@@ -63,4 +64,14 @@ export function PanelSimulacion({ sim, ayuda }: { sim: Sim; ayuda?: string }) {
       <p className="sub pie">Motor v{carga.version}</p>
     </section>
   )
+}
+
+/** El reloj se refresca solo, 10 veces por segundo, sin redibujar el lienzo. */
+function Reloj({ reloj }: { reloj: { readonly current: number } }) {
+  const [t, setT] = useState(reloj.current)
+  useEffect(() => {
+    const id = setInterval(() => setT(reloj.current), 100)
+    return () => clearInterval(id)
+  }, [reloj])
+  return <span className="reloj">t = {(t / 1000).toFixed(1)} s</span>
 }

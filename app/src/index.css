@@ -447,7 +447,7 @@ button.simular {
   cursor: move;
 }
 
-.cable.elegido path:not(.toque) {
+.cable.elegido path:not(.toque):not(.brillo) {
   stroke: var(--sel);
   stroke-width: 2.4;
 }
@@ -603,7 +603,7 @@ kbd {
 }
 
 /* Sin tensión, los cables quedan apagados; con tensión toman el color de su potencial (IEC 60445). */
-.editor.simulando .cable path:not(.toque) {
+.editor.simulando .cable path:not(.toque):not(.brillo) {
   stroke: color-mix(in srgb, var(--suave) 60%, transparent);
 }
 
@@ -643,21 +643,21 @@ kbd {
   }
 
 
-.editor.simulando .cable[class*='pot-'] path:not(.toque) {
+.editor.simulando .cable[class*='pot-'] path:not(.toque):not(.brillo) {
   stroke-width: 2.6;
 }
 
-.editor.simulando .cable.pot-l1 path:not(.toque) { stroke: var(--pot-l1); }
-.editor.simulando .cable.pot-l2 path:not(.toque) { stroke: var(--pot-l2); }
-.editor.simulando .cable.pot-l3 path:not(.toque) { stroke: var(--pot-l3); }
-.editor.simulando .cable.pot-n path:not(.toque) { stroke: var(--pot-n); }
-.editor.simulando .cable.pot-pe path:not(.toque) { stroke: var(--pot-pe); }
-.editor.simulando .cable.pot-mas path:not(.toque) { stroke: var(--pot-mas); }
-.editor.simulando .cable.pot-menos path:not(.toque) { stroke: var(--pot-menos); }
+.editor.simulando .cable.pot-l1 path:not(.toque):not(.brillo) { stroke: var(--pot-l1); }
+.editor.simulando .cable.pot-l2 path:not(.toque):not(.brillo) { stroke: var(--pot-l2); }
+.editor.simulando .cable.pot-l3 path:not(.toque):not(.brillo) { stroke: var(--pot-l3); }
+.editor.simulando .cable.pot-n path:not(.toque):not(.brillo) { stroke: var(--pot-n); }
+.editor.simulando .cable.pot-pe path:not(.toque):not(.brillo) { stroke: var(--pot-pe); }
+.editor.simulando .cable.pot-mas path:not(.toque):not(.brillo) { stroke: var(--pot-mas); }
+.editor.simulando .cable.pot-menos path:not(.toque):not(.brillo) { stroke: var(--pot-menos); }
 
 /* Negro sobre fondo oscuro: el cable lleva un borde claro (trazo claro ancho y el negro encima). */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-tema='claro']) .editor.simulando .lienzo .cable.pot-l2 path:not(.toque):not(.franja) {
+  :root:not([data-tema='claro']) .editor.simulando .lienzo .cable.pot-l2 path:not(.toque):not(.brillo):not(.franja) {
     stroke: #d8d8d4;
     stroke-width: 4.4;
   }
@@ -673,7 +673,7 @@ kbd {
   }
 }
 
-:root[data-tema='oscuro'] .editor.simulando .lienzo .cable.pot-l2 path:not(.toque):not(.franja) {
+:root[data-tema='oscuro'] .editor.simulando .lienzo .cable.pot-l2 path:not(.toque):not(.brillo):not(.franja) {
     stroke: #d8d8d4;
     stroke-width: 4.4;
   }
@@ -709,7 +709,7 @@ kbd {
   stroke-dasharray: 8 8;
 }
 
-.editor.simulando .cable.pot-corto path:not(.toque) {
+.editor.simulando .cable.pot-corto path:not(.toque):not(.brillo) {
   stroke: var(--error);
   stroke-width: 3.2;
   stroke-dasharray: 3 3;
@@ -1007,7 +1007,8 @@ kbd {
   fill: var(--error);
 }
 
-/* Cables con tensión: brillan con el color de su conductor (el motor sabe dónde hay tensión). */
+/* Cables con tensión: brillan con el color de su conductor (el motor sabe dónde hay tensión). El brillo es un
+   trazo ancho y transparente debajo del cable: mucho más liviano que un filtro de desenfoque en el celular. */
 .lienzo .cable.pot-l1 { --brillo: var(--pot-l1); }
 .lienzo .cable.pot-l2 { --brillo: #8c8c88; }
 .lienzo .cable.pot-l3 { --brillo: var(--pot-l3); }
@@ -1016,10 +1017,18 @@ kbd {
 .lienzo .cable.pot-mas { --brillo: var(--pot-mas); }
 .lienzo .cable.pot-menos { --brillo: var(--pot-menos); }
 
-.editor.simulando .lienzo .cable[class*='pot-']:not(.pot-corto) path:not(.toque):not(.franja) {
-  filter: drop-shadow(0 0 2px var(--brillo)) drop-shadow(0 0 5px color-mix(in srgb, var(--brillo) 70%, transparent));
+.lienzo .cable path.brillo {
+  fill: none;
+  stroke: var(--brillo, transparent);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.35;
+  pointer-events: none;
 }
 
-.editor.simulando .lienzo .cable.pot-corto path:not(.toque) {
-  filter: drop-shadow(0 0 4px var(--error));
+.lienzo .cable.pot-corto path.brillo {
+  stroke: var(--error);
+  stroke-dasharray: none;
+  opacity: 0.3;
 }

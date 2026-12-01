@@ -24,7 +24,7 @@ const PROPIEDADES = [
 ] as const
 
 /** Lo que solo sirve en pantalla: zonas de toque, grilla, selección, cable a medio hacer, animaciones. */
-const SOLO_PANTALLA = '.toque, .toque-borne, .seleccion, .provisorio, title, animateTransform, defs'
+const SOLO_PANTALLA = '.toque, .brillo, .toque-borne, .seleccion, .provisorio, title, animateTransform, defs'
 
 /** Corre `f` con el tema claro puesto, y después deja el tema como estaba. */
 function conTemaClaro<T>(f: () => T): T {

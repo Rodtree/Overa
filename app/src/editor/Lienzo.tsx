@@ -52,7 +52,7 @@ interface Props {
 type Arrastre =
   | { tipo: 'mover'; id: string; dx: number; dy: number; movio: boolean; union?: PuntoConexion }
   | { tipo: 'quiebre'; cable: string; i: number; movio: boolean }
-  | { tipo: 'tramo'; cable: string; i: number; base: Esquema; ultimo: Punto | null; movio: boolean }
+  | { tipo: 'tramo'; cable: string; i: number; base: Esquema; ref: Punto; m0: Punto; cx: number; cy: number; ultimo: Punto | null; movio: boolean }
   | { tipo: 'pinza'; d0: number; m0: Punto; v0: Vista }
   | { tipo: 'grupo'; ids: string[]; x0: number; y0: number; base: Esquema; movio: boolean }
   | { tipo: 'caja'; x0: number; y0: number; cx: number; cy: number; sumar: boolean; movio: boolean }
@@ -175,7 +175,10 @@ export function Lienzo(p: Props) {
       return
     }
     if (a.tipo === 'tramo') {
-      const q = { x: ajustar(m.x), y: ajustar(m.y) }
+      // Un toque con el dedo siempre se mueve un poquito: hasta que no se arrastra de verdad, no se corre nada.
+      if (!a.movio && Math.hypot(e.clientX - a.cx, e.clientY - a.cy) < 8) return
+      // Se corre lo mismo que el dedo (no salta adonde está el dedo).
+      const q = { x: a.ref.x + ajustar(m.x - a.m0.x), y: a.ref.y + ajustar(m.y - a.m0.y) }
       if (a.ultimo && a.ultimo.x === q.x && a.ultimo.y === q.y) return
       a.ultimo = q
       const nuevo = moverTramo(a.base, a.cable, a.i, q)
@@ -329,14 +332,18 @@ export function Lienzo(p: Props) {
         const g = comoGrupo(p.seleccion)
         p.setSeleccion(seleccionDe({ ...g, cables: alternar(g.cables, cableId) }))
       } else {
+        const yaElegido = p.seleccion?.tipo === 'cable' && p.seleccion.id === cableId
         p.setSeleccion({ tipo: 'cable', id: cableId })
-        // Arrastrar un tramo lo corre en paralelo, sin tocar los demás (como en CADe_SIMU o draw.io).
+        // Arrastrar un tramo del cable ya elegido lo corre en paralelo, sin tocar los demás (como en CADe_SIMU
+        // o draw.io). El primer toque solo lo elige: así, al desplazar el dibujo con el dedo, no se mueven cables.
         const w = esquema.cables.find((c) => c.id === cableId)
         const a = w && posicionBorne(esquema, w.desde)
         const b = w && posicionBorne(esquema, w.hasta)
-        if (w && a && b) {
-          const i = tramoCercano(vertices(a, w.puntos ?? [], b), aMundo(e))
-          empezar(e, { tipo: 'tramo', cable: cableId, i, base: esquema, ultimo: null, movio: false })
+        if (yaElegido && w && a && b) {
+          const m0 = aMundo(e)
+          const vs = vertices(a, w.puntos ?? [], b)
+          const i = tramoCercano(vs, m0)
+          empezar(e, { tipo: 'tramo', cable: cableId, i, base: esquema, ref: vs[i], m0, cx: e.clientX, cy: e.clientY, ultimo: null, movio: false })
         }
       }
       return
@@ -400,6 +407,7 @@ export function Lienzo(p: Props) {
               onDoubleClick={(e) => derivar(e, w.id)}
             >
               <path d={d} className="toque" />
+              {p.vivo && potencialDe.get(w.id)?.length ? <path d={d} className="brillo" /> : null}
               <path d={d} />
               {p.vivo && <path d={d} className="franja" />}
               {esElegido &&
