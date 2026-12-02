@@ -151,7 +151,7 @@ La simulación corre en tiempo real, y la podés frenar para ver detalles:
 ### ¿Qué significa el color de cada cable?
 - En la simulación: **L1** castaño, **L2** negro, **L3** rojo, **N** celeste y **PE** verde-amarillo. En continua, **+** es rojo con franja blanca y **−** azul oscuro. Si se juntan potenciales distintos, el cable se ve como un cortocircuito rojo punteado. La leyenda debajo del lienzo muestra solo los colores presentes.
 
-### ¿Qué pasa al tocar un aparato durante la simulación?
+### ¿Cómo acciono los aparatos tocando el dibujo mientras simulo?
 - Los pulsadores NA y NC actúan mientras los mantenés apretados. La seta y el selector alternan con cada toque. El fusible y el relé térmico se disparan o se rearman; la termomagnética y el guardamotor alternan entre abierto y cerrado, y si están disparados se rearman.
 
 ### ¿Qué muestran las bobinas, el piloto y el motor?
@@ -162,6 +162,24 @@ La simulación corre en tiempo real, y la podés frenar para ver detalles:
 
 ### ¿Cómo descarto un cable a medio hacer?
 - Usá **Esc**, **Supr**, **Borrar** o el botón **Descartar** del cartel.
+
+### ¿Qué es un archivo `.ovc` y cómo lo guardo o abro?
+- Es un esquema de Overá en formato JSON. En **Archivo > Guardar archivo** lo descargás; también podés usar **Ctrl+S**. Para abrirlo, elegí **Archivo > Abrir archivo** o usá **Ctrl+O**.
+
+### ¿Dónde se guardan Mis esquemas?
+- Quedan en el navegador de esa computadora. Si borrás los datos del sitio en el navegador, se pierden. Para llevarlos a otra compu, usá **Guardar archivo**.
+
+### ¿Cómo comparto un esquema con un link?
+- **Archivo > Copiar link para compartir** copia un link con el esquema comprimido. Al abrirlo, Overá carga ese esquema. Si el link supera los 8000 caracteres, algunas apps de mensajes pueden cortarlo; en ese caso, mandá el archivo `.ovc`.
+
+### ¿Puedo exportar el dibujo?
+- Sí: desde **Archivo**, exportalo como PDF A4, PNG o SVG vectorial.
+
+### ¿Qué se importa de un archivo de CADe_SIMU (`.cad`)?
+- Se convierten los elementos que Overá reconoce, como redes, motores, bobinas, contactores, protecciones, pulsadores, pilotos y algunos contactos. Los PLC, selectores, temporizadores y otros elementos no reconocidos se saltean con un aviso. Los cables se vuelven a trazar automáticamente; revisalos al abrir el archivo.
+
+### ¿Qué pasa con los cables al mover componentes?
+- Los cables afectados se reacomodan solos. Para correr uno en paralelo, elegilo con un toque y después arrastrá uno de sus tramos.
 
 ## Autor
 
