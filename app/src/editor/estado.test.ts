@@ -168,6 +168,14 @@ describe('cables', () => {
     expect(e.componentes[1].parametros).toBeUndefined()
   })
 
+  it('ignora ids inexistentes al cambiar el color de dibujo', () => {
+    const e = armar('contactor_bobina', 'pulsador_na')
+    const resultado = cambiarColorDibujo(e, ['no-existe'], '#d6336c')
+    expect(resultado.componentes).toEqual(e.componentes)
+    expect(resultado.componentes[0]).toBe(e.componentes[0])
+    expect(resultado.componentes[1]).toBe(e.componentes[1])
+  })
+
   it('renumerar un contacto mueve sus cables al borne nuevo', () => {
     let e = armar('contactor_bobina', 'contactor_na', 'pulsador_na')
     ;[e] = cablear(e, { componente: 'c2', borne: '14' }, { componente: 'c3', borne: '13' })
