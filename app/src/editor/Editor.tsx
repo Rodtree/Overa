@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react'
-import { ChevronsLeft, ChevronsRight, Cable, Cpu, Gauge, HelpCircle, LayoutGrid, Lightbulb, Pin, PinOff, Shield, SlidersHorizontal, Timer, ToggleLeft, Zap, type LucideIcon } from 'lucide-react'
+import { ChevronsLeft, ChevronsRight, Cable, Cpu, Gauge, HelpCircle, LayoutGrid, Lightbulb, Palette, Pin, PinOff, Shield, SlidersHorizontal, Timer, ToggleLeft, Zap, type LucideIcon } from 'lucide-react'
 import type { Esquema } from '../motor-pkg/motor.js'
 import { useSimulacion } from '../useSimulacion'
 import { BarraFlotante } from '../shell/BarraFlotante'
@@ -23,6 +23,7 @@ import {
   bornesRepetidos,
   borrarCable,
   borrarGrupo,
+  cambiarColorDibujo,
   copiar,
   esquemaVacio,
   leerEsquema,
@@ -36,6 +37,7 @@ import { Lienzo, type Cableado } from './Lienzo'
 import { ESCALA_MAX, ESCALA_MIN, vistaQueEncuadra, type Vista } from './vista'
 import { comoGrupo, seleccionDe, type Seleccion } from './seleccion'
 import { Paleta } from './Paleta'
+import { PanelColor } from './PanelColor'
 import { Campo, Propiedades } from './Propiedades'
 import { CATEGORIAS, G, ajustar, caja, simbolo } from './simbolos'
 
@@ -78,9 +80,10 @@ const RIEL_PALETA: ItemRiel[] = [
   { id: TODO, icono: LayoutGrid, etiqueta: 'Todos los componentes' },
   ...CATEGORIAS.map((c) => ({ id: c, icono: ICONO_CATEGORIA[c] ?? Cpu, etiqueta: c })),
 ]
-type VistaDerecha = 'propiedades' | 'ayuda'
+type VistaDerecha = 'propiedades' | 'color' | 'ayuda'
 const RIEL_DERECHO: ItemRiel[] = [
   { id: 'propiedades', icono: SlidersHorizontal, etiqueta: 'Propiedades' },
+  { id: 'color', icono: Palette, etiqueta: 'Color de los componentes' },
   { id: 'ayuda', icono: HelpCircle, etiqueta: 'Ayuda y atajos' },
 ]
 
@@ -171,7 +174,12 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
     else if (!hayEleccion && antes && !fijado && vistaDerRef.current === 'propiedades') abrirPropiedades(false)
   }, [hayEleccion, fijado, movil, abrirPropiedades])
   // Con algo elegido se ven sus propiedades, aunque antes estuviera la ayuda.
-  const vistaActual: VistaDerecha = hayEleccion ? 'propiedades' : vistaDer
+  // Color: a quiénes se aplica y qué color tienen hoy (si todos comparten el mismo).
+  const idsElegidos = comoGrupo(seleccion).componentes
+  const aPintar = idsElegidos.length ? esquema.componentes.filter((c) => idsElegidos.includes(c.id)) : esquema.componentes
+  const colores = aPintar.map((c) => c.parametros?.colorDibujo)
+  const colorActual = colores.length && colores.every((x) => x === colores[0]) ? colores[0] : undefined
+  const vistaActual: VistaDerecha = hayEleccion && vistaDer !== 'color' ? 'propiedades' : vistaDer
 
   const alternarPropiedades = useCallback(() => {
     if (propiedades.abierto && vistaActual === 'propiedades') propiedades.setAbierto(false)
@@ -610,7 +618,7 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
             </div>
           </PanelLateral>
           <PanelLateral lado="der" panel={propiedades} oculto={enfoque || simulando} movil={movil}>
-            <CabeceraPanel titulo={vistaActual === 'ayuda' ? 'Ayuda y atajos' : 'Propiedades'}>
+            <CabeceraPanel titulo={vistaActual === 'ayuda' ? 'Ayuda y atajos' : vistaActual === 'color' ? 'Color' : 'Propiedades'}>
               {!movil && vistaActual === 'propiedades' && (
                 <BotonIcono etiqueta={fijado ? 'Soltar el panel' : 'Fijar el panel'} activo={fijado} onClick={() => setFijado(!fijado)}>
                   {fijado ? <PinOff className="h-5 w-5" /> : <Pin className="h-5 w-5" />}
@@ -629,6 +637,15 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
             <div className="min-h-0 flex-1 overflow-y-auto p-4">
               {vistaActual === 'ayuda' ? (
                 <Ayuda />
+              ) : vistaActual === 'color' ? (
+                <PanelColor
+                  elegidos={idsElegidos.length}
+                  total={esquema.componentes.length}
+                  actual={colorActual}
+                  aplicar={(color, alcance) =>
+                    actualizar((e) => cambiarColorDibujo(e, alcance === 'todos' ? e.componentes.map((c) => c.id) : idsElegidos, color))
+                  }
+                />
               ) : (
                 <Propiedades esquema={esquema} seleccion={seleccion} cambiar={actualizar} rotar={rotarSeleccion} borrar={borrarSeleccion} ayuda={() => setVistaDer('ayuda')} />
               )}
