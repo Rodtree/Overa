@@ -6,8 +6,8 @@ navegador de la PC o del celular, sin instalar nada.
 
 **▶ Probalo en https://rodtree.github.io/Overa/**
 
-> En desarrollo. El motor de simulación está completo (bloques 0 a 3) y ya se pueden dibujar, cablear y
-> simular esquemas propios en el editor (bloque 4). Los símbolos todavía son simples.
+> En desarrollo. Ya se pueden dibujar, cablear y simular esquemas completos, guardarlos, compartirlos,
+> exportarlos y abrir archivos `.cad` de CADe_SIMU. Falta probarlo con trabajos prácticos reales de la cursada.
 
 ## Por qué otro simulador
 
@@ -48,9 +48,9 @@ La idea es superar a CADe_SIMU donde más falla:
 | 2. Tiempo | Retardos, temporizadores, enclavamientos, oscilación | ✅ |
 | 3. Potencia y fallas | Motores, sentido de giro, estrella/triángulo, protecciones | ✅ |
 | 4. Lienzo | Dibujar, mover, rotar y cablear componentes | ✅ |
-| 5. Símbolos | Set IEC completo, propiedades, referencias cruzadas | |
-| 6. Simulación visual | Colores por fase, motor animado y panel de fallas sobre el esquema | |
-| 7. Guardar y exportar | Guardado, archivo, link para compartir, PDF/SVG/PNG | |
+| 5. Símbolos | Set IEC completo, propiedades, referencias cruzadas | ✅ |
+| 6. Simulación visual | Colores por fase, motor animado y panel de fallas sobre el esquema | ✅ |
+| 7. Guardar y exportar | Guardado, archivo, link para compartir, PDF/SVG/PNG | ✅ |
 | 8. Publicación | Prueba con trabajos prácticos reales de la cursada | |
 
 El plan completo, con el modelo de simulación y las decisiones de diseño, está en

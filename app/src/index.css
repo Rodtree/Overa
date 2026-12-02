@@ -1036,3 +1036,15 @@ kbd {
 .lienzo .cable.pot-corto path.brillo {
   stroke: var(--error);
 }
+
+.bienvenida {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--sel);
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+.bienvenida ol {
+  margin: 0.4rem 0 0.6rem;
+  padding-left: 1.2rem;
+}

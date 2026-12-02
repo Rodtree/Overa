@@ -29,6 +29,14 @@ const EJEMPLOS: { id: string; esquema: Esquema; ayuda: string }[] = [
   },
 ]
 
+function bienvenidaVista(): boolean {
+  try {
+    return localStorage.getItem('overa.bienvenida') === '1'
+  } catch {
+    return false
+  }
+}
+
 type Pestana = 'editor' | 'ejemplos'
 
 function pestanaInicial(): Pestana {
@@ -44,6 +52,15 @@ export default function App() {
   const [ejemplo, setEjemplo] = useState(EJEMPLOS[0])
   const [apertura, setApertura] = useState<Apertura>(null)
   const [tema, setTema] = useState<Tema>(() => temaGuardado() ?? temaDelSistema())
+  const [bienvenida, setBienvenida] = useState(() => !bienvenidaVista())
+  const cerrarBienvenida = () => {
+    setBienvenida(false)
+    try {
+      localStorage.setItem('overa.bienvenida', '1')
+    } catch {
+      // Sin almacenamiento: vuelve a aparecer, no pasa nada.
+    }
+  }
   const cambiarTema = () => {
     const nuevo = tema === 'oscuro' ? 'claro' : 'oscuro'
     aplicarTema(nuevo)
@@ -75,7 +92,7 @@ export default function App() {
       <header className="cabecera">
         <div>
           <h1>Overá</h1>
-          <p className="sub">Bloque 7 · guardar y exportar</p>
+          <p className="sub">Simulador de circuitos de mando y potencia</p>
         </div>
         <button
           className="tema"
@@ -96,6 +113,22 @@ export default function App() {
           </button>
         </div>
       </header>
+
+      {bienvenida && (
+        <aside className="bienvenida" aria-label="Primeros pasos">
+          <strong>Primeros pasos</strong>
+          <ol>
+            <li>Elegí un símbolo en la paleta y tocá el lienzo para colocarlo.</li>
+            <li>Tocá un borne y después otro para cablearlos (tocar el fondo deja un quiebre).</li>
+            <li>Apretá <b>Simular</b> y accioná los pulsadores tocándolos en el dibujo.</li>
+            <li>
+              ¿Querés ver uno armado? En <b>Ejemplos</b> hay tres, y con <b>Archivo</b> podés guardar, compartir un link,
+              exportar a PDF o abrir un <code>.cad</code> de CADe_SIMU.
+            </li>
+          </ol>
+          <button onClick={cerrarBienvenida}>Entendido</button>
+        </aside>
+      )}
 
       {/* El editor queda montado (oculto) al ir a Ejemplos, así no se pierde el deshacer. */}
       <div hidden={pestana !== 'editor'}>

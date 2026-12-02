@@ -251,7 +251,7 @@ Ideas que surgieron probando y que tienen un lugar en la hoja de ruta, para que 
 | Selección múltiple en el celular (hoy es solo con mouse) | Junto con el anterior |
 | Mostrar las rpm del motor | Bloque 6 — hecho (rpm de chapa, `parametros.rpm`) |
 | rpm que cambien con la carga y el arranque (aceleración, estrella más lenta, frenado al cortar) | Etapa 2 (necesita modelo mecánico) |
-| Abrir archivos de CADe_SIMU (.cad) y pasarlos a .ovc. Formato cerrado: hacen falta archivos .cad de muestra para estudiarlo, sin garantía de lograrlo | Etapa 2 (cuando haya muestras) |
+| Abrir archivos de CADe_SIMU (.cad) y pasarlos a .ovc. Formato cerrado: hacen falta archivos .cad de muestra para estudiarlo, sin garantía de lograrlo | Bloque 7 — hecho (importa los `.cad` de muestra; sin PLC, temporizador 10066 ni selector 6020) |
 | Cables que muestren corriente circulando (hoy el motor calcula tensión, no corriente) | Etapa 2 (motor) |
 
 ## Riesgos y decisiones abiertas

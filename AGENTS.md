@@ -85,13 +85,13 @@ dejes por las dudas.
 | 5. Símbolos y propiedades | Hecho y confirmado por Rodrigo |
 | 6. Simulación visual | Hecho y confirmado por Rodrigo |
 | 7. Guardar y exportar | Hecho y confirmado por Rodrigo |
-| 8. Publicación | Pendiente (siguiente) |
+| 8. Publicación | En curso: falta que Rodrigo y un compañero armen un TP completo sin ayuda |
 
 ### Paso actual
 
 Claude hace la interfaz (bloques 4–8). El agente externo (ChatGPT) hace la rutina de cierre y tareas chicas en
 ramas `gpt/*`. Bloque 7 (guardar y exportar) confirmado; rutina de cierre hecha y unida a `main` (94 pruebas; informe de errores sin hallazgos
-confirmados, solo un posible rAF activo al pausar, `useSimulacion.ts`, sin medir). Sigue el bloque 8. Menú **Archivo** (`editor/MenuArchivo.tsx`):
+confirmados, solo un posible rAF activo al pausar, `useSimulacion.ts`, sin medir). Bloque 8 en curso (hecho: cartel de primeros pasos con `overa.bienvenida`, metadatos y `manifest.webmanifest`, ícono propio, README al día; falta la prueba con TP reales). Menú **Archivo** (`editor/MenuArchivo.tsx`):
 - Archivo propio **`.ovc`** ("Overá circuito", JSON del esquema; `editor/archivo.ts`: `nombreArchivo`, `aTexto`,
   `leerArchivo` con aviso si la versión es más nueva). Ctrl+S guarda, Ctrl+O abre. Hecho.
 - Mis esquemas: lista en localStorage `overa.esquemas` (por título; mismo título reemplaza). Hecho.

@@ -1,0 +1,12 @@
+{
+  "name": "Overá — simulador eléctrico",
+  "short_name": "Overá",
+  "description": "Simulador de circuitos de mando y potencia (IRAM 2010 / IEC 60617) en el navegador.",
+  "lang": "es-AR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1b3a6b",
+  "theme_color": "#1b3a6b",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
