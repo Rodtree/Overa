@@ -91,7 +91,7 @@ dejes por las dudas.
 
 **Interfaz nueva (diseño de Lovable, en pasos; Rodrigo confirma cada uno).** Referencia: el zip de Lovable (TanStack + shadcn, solo maqueta)
 no está en el repo; se porta a mano. Paso 1 hecho: estructura de paneles. Paso 2 hecho: rieles fijos (izquierdo: Todo + una categoría por ícono; derecho:
-Propiedades y Ayuda), propiedades rediseñadas, `shell/Ayuda.tsx`. Paso 3 hecho: paneles flotantes sobre el lienzo (no lo empujan: la grilla no se mueve; entran deslizándose, `PanelLateral` va dentro del contenedor del lienzo), rieles de 56 px siempre en su lugar, esquinas redondeadas, íconos y miniaturas más grandes, menú Archivo con íconos y atajos (cierra al tocar afuera), buscador en la paleta, título del esquema en una fila propia en el celular. Pendiente: celular a fondo (hojas deslizables con asa, menú "⋯"), avisos que resalten el componente.
+Propiedades y Ayuda), propiedades rediseñadas, `shell/Ayuda.tsx`. Paso 3 hecho: paneles flotantes sobre el lienzo (no lo empujan: la grilla no se mueve; entran deslizándose, `PanelLateral` va dentro del contenedor del lienzo), rieles de 56 px siempre en su lugar, esquinas redondeadas, íconos y miniaturas más grandes, menú Archivo con íconos y atajos (cierra al tocar afuera), buscador en la paleta, título del esquema en una fila propia en el celular. Dibujo del esquema en índigo (claro #4a3fb8, oscuro #a99cff); todo lo exportado (SVG, PNG, PDF) sale en negro sobre blanco (`aNegro` en `editor/exportar.ts`, con pruebas). Pendiente: celular a fondo (hojas deslizables con asa, menú "⋯"), avisos que resalten el componente.
 - Tailwind v4 **sin preflight** (`app/src/shell/shell.css`): capas `theme, legacy, base, components, utilities`. Todo `index.css`
   está dentro de `@layer legacy { … }` (lo viejo pierde contra las utilidades). Tokens de color en `shell.css` (acento índigo/violeta,
   superficies, `--background`…); `--fondo/--texto/--suave` viejos ahora siguen a la paleta nueva. Tema por `data-tema` (siempre puesto
@@ -124,7 +124,7 @@ confirmados, solo un posible rAF activo al pausar, `useSimulacion.ts`, sin medir
     pagando caro. `reacomodar` hace una segunda pasada para los que quedaron encima.
   - Arrastrar un tramo de cable lo corre en paralelo (`tramoCercano`, `moverTramo` en `estado.ts`; si sale de un
     borne deja un tramito, como CADe_SIMU/draw.io).
-  - Editor en color: símbolos en azul (`--simbolo`), designaciones (`--designacion`), selección en magenta (`--sel`).
+  - Editor en color: símbolos en índigo/violeta (`--simbolo`, antes azul), designaciones (`--designacion`), selección en magenta (`--sel`).
     Cables con tensión brillan con el color de su conductor (`--brillo`).
   - Sin las tarjetas de abajo del panel de simulación: se acciona tocando el dibujo. La pestaña Ejemplos muestra
     el dibujo vivo (`VistaEjemplo.tsx`; encuadre en `editor/vista.ts`).

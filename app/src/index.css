@@ -7,8 +7,8 @@
   --ok: #1a7f37;
   --error: #c62828;
   /* Editor en color: símbolos en azul, designaciones en azul oscuro, selección en magenta. */
-  --simbolo: #1c56b0;
-  --designacion: #0f3a78;
+  --simbolo: #4a3fb8;
+  --designacion: #2a2370;
   --sel: #c2255c;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--texto);
@@ -23,8 +23,8 @@
     --suave: #a3a39e;
     --ok: #4ac26b;
     --error: #ff6b6b;
-    --simbolo: #7eaaf2;
-    --designacion: #b5cffc;
+    --simbolo: #a99cff;
+    --designacion: #d2cbff;
     --sel: #f06595;
   }
 }
@@ -36,8 +36,8 @@
     --suave: #a3a39e;
     --ok: #4ac26b;
     --error: #ff6b6b;
-    --simbolo: #7eaaf2;
-    --designacion: #b5cffc;
+    --simbolo: #a99cff;
+    --designacion: #d2cbff;
     --sel: #f06595;
   }
 

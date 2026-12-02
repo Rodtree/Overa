@@ -1,4 +1,4 @@
-// Exportar el dibujo del lienzo a SVG, PNG y PDF, siempre en colores claros (para imprimir o pegar en un informe).
+// Exportar el dibujo del lienzo a SVG, PNG y PDF: fondo blanco y todo en negro (para imprimir o pegar en un informe).
 import type { Esquema } from '../motor-pkg/motor.js'
 import { descargar, nombreArchivo } from './archivo'
 
@@ -25,6 +25,25 @@ const PROPIEDADES = [
 
 /** Lo que solo sirve en pantalla: zonas de toque, grilla, selección, cable a medio hacer, animaciones. */
 const SOLO_PANTALLA = '.toque, .brillo, .toque-borne, .seleccion, .provisorio, title, animateTransform, defs'
+
+/**
+ * Pasa un color calculado (`rgb()`, `rgba()` o `color(srgb …)`) a negro. Quedan igual: `none`, lo transparente
+ * y el blanco (los bordes de color de fondo que despegan los textos de los cables).
+ */
+export function aNegro(valor: string): string {
+  const v = valor.trim()
+  if (!v || v === 'none' || v === 'transparent' || v.startsWith('url(')) return valor
+  const rgb = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/.exec(v)
+  const srgb = /^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)$/.exec(v)
+  const m = rgb ?? srgb
+  if (m) {
+    const k = rgb ? 1 : 255
+    const brillo = ((Number(m[1]) + Number(m[2]) + Number(m[3])) * k) / 3 / 255
+    const a = m[4] === undefined ? 1 : m[4].endsWith('%') ? parseFloat(m[4]) / 100 : Number(m[4])
+    if (a === 0 || brillo > 0.94) return valor
+  }
+  return '#000000'
+}
 
 /** Corre `f` con el tema claro puesto, y después deja el tema como estaba. */
 function conTemaClaro<T>(f: () => T): T {
@@ -83,7 +102,7 @@ export function svgDelLienzo(lienzo: SVGSVGElement): Dibujo | null {
       if (cs.display === 'none' || cs.visibility === 'hidden') return void fuera.push(c)
       for (const p of PROPIEDADES) {
         const v = cs.getPropertyValue(p)
-        if (v) c.style.setProperty(p, v)
+        if (v) c.style.setProperty(p, p === 'fill' || p === 'stroke' ? aNegro(v) : v)
       }
       c.removeAttribute('class')
     })
