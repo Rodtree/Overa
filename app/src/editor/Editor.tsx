@@ -598,14 +598,22 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
               ))}
             </ul>
           )}
-          {cableando && (
-            <p className="cartel">
-              Tocá el fondo para hacer un quiebre, y un borne o un cable para terminar (Esc o Supr lo descarta)
-              <button onClick={() => setCableando(null)} title="Descartar el cable a medio hacer">
-                ✕ Descartar
-              </button>
-            </p>
-          )}
+          {cableando &&
+            (movil ? (
+              <div className="anim-fundido absolute bottom-3 left-1/2 z-30 flex max-w-[calc(100%-16px)] -translate-x-1/2 items-center gap-2 rounded-full border bg-panel py-1.5 pr-1.5 pl-4 text-[14px] shadow-xl">
+                <span className="whitespace-nowrap">Tocá otro borne</span>
+                <button type="button" className="rr h-10 shrink-0 rounded-full bg-[#d6336c] px-4 font-medium text-white" onClick={() => setCableando(null)}>
+                  Cancelar
+                </button>
+              </div>
+            ) : (
+              <p className="cartel">
+                Tocá el fondo para hacer un quiebre, y un borne o un cable para terminar (Esc o Supr lo descarta)
+                <button onClick={() => setCableando(null)} title="Descartar el cable a medio hacer">
+                  ✕ Descartar
+                </button>
+              </p>
+            ))}
           {simulando && (
             <div className="absolute bottom-3 left-3 z-10 max-w-[92%]">
               <Leyenda estado={sim.estado} />

@@ -51,13 +51,13 @@ interface Props {
 }
 
 type Arrastre =
-  | { tipo: 'mover'; id: string; dx: number; dy: number; movio: boolean; union?: PuntoConexion }
+  | { tipo: 'mover'; id: string; dx: number; dy: number; movio: boolean; union?: PuntoConexion; cx?: number; cy?: number }
   | { tipo: 'quiebre'; cable: string; i: number; movio: boolean }
   | { tipo: 'tramo'; cable: string; i: number; base: Esquema; ref: Punto; m0: Punto; cx: number; cy: number; ultimo: Punto | null; movio: boolean }
   | { tipo: 'pinza'; d0: number; m0: Punto; v0: Vista }
-  | { tipo: 'grupo'; ids: string[]; x0: number; y0: number; base: Esquema; movio: boolean }
+  | { tipo: 'grupo'; ids: string[]; x0: number; y0: number; base: Esquema; movio: boolean; cx?: number; cy?: number }
   | { tipo: 'caja'; x0: number; y0: number; cx: number; cy: number; sumar: boolean; movio: boolean }
-  | { tipo: 'desplazar'; x0: number; y0: number; ox: number; oy: number; movio: boolean }
+  | { tipo: 'desplazar'; x0: number; y0: number; ox: number; oy: number; movio: boolean; borne?: PuntoConexion }
 
 export function Lienzo(p: Props) {
   const svg = useRef<SVGSVGElement>(null)
@@ -137,6 +137,9 @@ export function Lienzo(p: Props) {
     } else if (punteros.current.size > 2) e.stopPropagation()
   }
 
+  /** Con el dedo, un toque siempre se corre un poco: hasta pasar este umbral (px en pantalla) no cuenta como arrastre. */
+  const umbral = (e: PE) => (e.pointerType === 'mouse' ? 3 : 10)
+
   const alMover = (e: PE) => {
     if (punteros.current.has(e.pointerId)) punteros.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
     const m = aMundo(e)
@@ -149,11 +152,12 @@ export function Lienzo(p: Props) {
       return
     }
     if (a.tipo === 'caja') {
-      if (Math.abs(e.clientX - a.cx) + Math.abs(e.clientY - a.cy) > 3) a.movio = true
+      if (Math.abs(e.clientX - a.cx) + Math.abs(e.clientY - a.cy) > umbral(e)) a.movio = true
       if (a.movio) setRect({ x0: a.x0, y0: a.y0, x1: m.x, y1: m.y })
       return
     }
     if (a.tipo === 'grupo') {
+      if (!a.movio && a.cx !== undefined && Math.hypot(e.clientX - a.cx, e.clientY - (a.cy ?? 0)) < umbral(e)) return
       const dx = ajustar(m.x - a.x0)
       const dy = ajustar(m.y - a.y0)
       p.cambiar(reacomodar(moverGrupo(a.base, a.ids, dx, dy), a.ids), !a.movio)
@@ -171,7 +175,7 @@ export function Lienzo(p: Props) {
     if (a.tipo === 'desplazar') {
       const dx = e.clientX - a.x0
       const dy = e.clientY - a.y0
-      if (Math.abs(dx) + Math.abs(dy) > 3) a.movio = true
+      if (Math.abs(dx) + Math.abs(dy) > umbral(e)) a.movio = true
       if (a.movio) p.setVista({ ...vista, ox: a.ox + dx, oy: a.oy + dy })
       return
     }
@@ -198,6 +202,7 @@ export function Lienzo(p: Props) {
     }
     const comp = esquema.componentes.find((c) => c.id === a.id)
     if (!comp) return
+    if (!a.movio && a.cx !== undefined && Math.hypot(e.clientX - a.cx, e.clientY - (a.cy ?? 0)) < umbral(e)) return
     const x = ajustar(m.x - a.dx)
     const y = ajustar(m.y - a.dy)
     if (x === comp.x && y === comp.y) return
@@ -232,7 +237,9 @@ export function Lienzo(p: Props) {
     setRect(null)
     if ((a?.tipo === 'desplazar' || a?.tipo === 'caja') && !a.movio) {
       // Tocar el fondo mientras se cablea deja un quiebre; si no, deselecciona.
-      if (p.cableando) {
+      if (p.cableando && a.tipo === 'desplazar' && a.borne) terminarEn(a.borne)
+      else if (!p.cableando && a.tipo === 'desplazar' && a.borne) p.setCableando({ desde: a.borne, puntos: [] })
+      else if (p.cableando) {
         const m = aMundo(e)
         p.setCableando({ ...p.cableando, puntos: [...p.cableando.puntos, { x: ajustar(m.x), y: ajustar(m.y) }] })
       } else p.setSeleccion(null)
@@ -240,6 +247,9 @@ export function Lienzo(p: Props) {
     // Tocar un punto de unión sin arrastrarlo empieza un cable desde ahí.
     if (a?.tipo === 'mover' && a.union && !a.movio) p.setCableando({ desde: a.union, puntos: [] })
   }
+
+  /** Con el dedo se anota dónde se apoyó, para no mover nada hasta que se arrastre de verdad. */
+  const apoyo = (e: PE) => (e.pointerType === 'mouse' ? {} : { cx: e.clientX, cy: e.clientY })
 
   /** Tocar un componente (o su designación): se elige y se puede arrastrar. */
   const tomar = (e: PE, id: string, x: number, y: number) => {
@@ -254,11 +264,11 @@ export function Lienzo(p: Props) {
     const m = aMundo(e)
     // Si ya era parte de una selección de varios, se arrastra todo el grupo.
     if (p.seleccion?.tipo === 'grupo' && g.componentes.includes(id)) {
-      empezar(e, { tipo: 'grupo', ids: g.componentes, x0: m.x, y0: m.y, base: esquema, movio: false })
+      empezar(e, { tipo: 'grupo', ids: g.componentes, x0: m.x, y0: m.y, base: esquema, movio: false, ...apoyo(e) })
       return
     }
     p.setSeleccion({ tipo: 'componente', id })
-    empezar(e, { tipo: 'mover', id, dx: m.x - x, dy: m.y - y, movio: false })
+    empezar(e, { tipo: 'mover', id, dx: m.x - x, dy: m.y - y, movio: false, ...apoyo(e) })
   }
 
   const elegido = (tipo: 'componente' | 'cable', id: string) => {
@@ -274,12 +284,35 @@ export function Lienzo(p: Props) {
       setCursor(posicionBorne(esquema, punto) ?? null)
       return
     }
+    terminarEn(punto)
+  }
+
+  /** Termina el cable a medio hacer en un borne (si es el mismo del que salió, lo descarta). */
+  const terminarEn = (punto: PuntoConexion) => {
+    if (!p.cableando) return
     const [nuevo, id] = cablear(esquema, p.cableando.desde, punto, p.cableando.puntos)
     if (id) {
       p.cambiar(nuevo, true)
       p.setSeleccion({ tipo: 'cable', id })
     }
     p.setCableando(null)
+  }
+
+  /**
+   * Apoyar sobre un borne. Con el mouse actúa al instante. Con el dedo se espera a levantarlo: un toque corto
+   * empieza o termina el cable, y arrastrar mueve el componente o desplaza el dibujo (no cablea sin querer).
+   */
+  const apoyarBorne = (e: PE, punto: PuntoConexion, comp?: { id: string; x: number; y: number }) => {
+    if (e.pointerType === 'mouse') return tocarBorne(e, punto)
+    if (!p.editable) return
+    e.stopPropagation()
+    if (p.cableando || !comp) {
+      empezar(e, { tipo: 'desplazar', x0: e.clientX, y0: e.clientY, ox: vista.ox, oy: vista.oy, movio: false, borne: punto })
+      return
+    }
+    tomar(e, comp.id, comp.x, comp.y)
+    const a = arrastre.current
+    if (a?.tipo === 'mover') a.union = punto
   }
 
   const unidos = conectados(esquema)
@@ -472,7 +505,7 @@ export function Lienzo(p: Props) {
                   className="toque-borne"
                   onPointerDown={(e) => {
                     if (!p.editable) return
-                    if (p.cableando) return tocarBorne(e, punto)
+                    if (p.cableando) return apoyarBorne(e, punto)
                     if (e.shiftKey || (p.seleccion?.tipo === 'grupo' && elegido('componente', c.id))) return tomar(e, c.id, c.x, c.y)
                     e.stopPropagation()
                     p.setSeleccion({ tipo: 'componente', id: c.id })
@@ -538,7 +571,7 @@ export function Lienzo(p: Props) {
                       cy={q.y}
                       r={radioToque}
                       className="toque-borne"
-                      onPointerDown={(e) => tocarBorne(e, { componente: c.id, borne })}
+                      onPointerDown={(e) => apoyarBorne(e, { componente: c.id, borne }, { id: c.id, x: c.x, y: c.y })}
                     >
                       <title>{`${c.nombre}:${borne}`}</title>
                     </circle>
