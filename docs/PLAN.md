@@ -134,6 +134,41 @@ Fin de carrera, flotante, presostato, termostato, detector de presencia, relé d
 bocina o sirena, transformador de mando 220/24 V, fuente de 24 V CC, contactos temporizados
 adicionales y motor de dos velocidades (Dahlander).
 
+### Etapa 2 — plan de bloques (borrador del 2 dic 2026, a validar con Rodrigo)
+
+Misma regla que en la etapa 1: **un bloque por vez**, Rodrigo lo prueba en la página publicada y lo confirma antes
+de empezar el siguiente. Cada componente nuevo toca siempre las mismas capas, y no se da por terminado sin todas:
+
+1. Motor (`esquema.rs`, `bornes.rs`, `simulacion.rs`) con su prueba en `motor/tests/`.
+2. Interfaz: símbolo IEC en `editor/simbolos.ts` y `Dibujo.tsx`, categoría de la paleta, propiedades (`Propiedades.tsx`), cómo se acciona al simular (`editor/vivo.ts`).
+3. Un ejemplo nuevo en `app/src/ejemplos/` con su prueba en el motor.
+4. Importación de `.cad` de CADe_SIMU (`editor/cadesimu.ts`, tabla `PIEZAS`) si hay muestras con ese componente.
+5. Ayuda y preguntas frecuentes del README; después, la rutina de cierre de Codex.
+
+| Bloque | Qué incluye | Esfuerzo | Cómo se da por hecho |
+| --- | --- | --- | --- |
+| 9. Sensores de contacto | Fin de carrera, flotante, presostato, termostato, detector de presencia (como contacto seco NA/NC), selector con contacto NC y bocina/sirena (carga igual que el piloto). Se accionan tocando el dibujo, como los pulsadores | Bajo: reutiliza la mecánica de pulsador/selector y de piloto | Un llenado de tanque con flotante y bomba, y un portón con finales de carrera |
+| 10. Temporizadores ampliados | Conexión y desconexión combinado, intermitente (cíclico), a impulso, estrella-triángulo, y contactos instantáneos más retardados en el mismo aparato | Medio: nuevo modo en el temporizador, cola de eventos del motor | Arranque estrella-triángulo con un solo temporizador y una luz intermitente |
+| 11. Potencia extra | Relé de falta de fase (con secuencia), motor de dos velocidades (Dahlander), transformador de mando 220/24 V con su secundario | Alto: potenciales nuevos, motor con dos conexiones, tensión del secundario | Dahlander con sus dos velocidades y un mando a 24 V desde el transformador |
+| 12. Realismo (opcional) | Bobina que se quema con mucha sobretensión, fuentes de continua en serie y a PE, rpm con aceleración, corriente en los cables | Alto: el motor calcula tensión, no corriente | Se decide después del bloque 11, según lo que pida la cursada |
+| 13. Prueba con TP reales | Rodrigo y un compañero arman un TP completo sin ayuda; se corrigen los faltantes | — | Es el criterio que quedó pendiente del bloque 8 |
+
+**Decisiones a tomar antes de cada bloque**
+
+| Pregunta | Para qué bloque |
+| --- | --- |
+| ¿El fin de carrera y los demás sensores se quedan accionados (como un selector) o se sueltan al levantar el dedo (como un pulsador)? ¿Cada sensor tiene su propia designación (S, B) o todos usan S? | 9 |
+| ¿El detector de presencia es solo un contacto seco o hace falta el sensor de 3 hilos (PNP/NPN) con alimentación? | 9 |
+| ¿Qué temporizadores pide la cursada, con qué nombres y funciones (según la hoja del profesor)? Los de CADe_SIMU sirven de referencia | 10 |
+| ¿El relé de falta de fase también vigila secuencia y subtensión, o solo la falta? | 11 |
+| ¿Qué bornes usa el Dahlander en la cursada (1U 1V 1W / 2U 2V 2W) y con qué conexiones (triángulo = baja, doble estrella = alta)? | 11 |
+
+**Riesgos propios de la etapa 2**
+
+- Los potenciales del motor son una máscara de bits (L1, L2, L3, N, PE, +, −): el transformador pide potenciales nuevos para el secundario. Se diseña y prueba primero en el motor, antes de dibujar nada.
+- El motor calcula tensión y no corriente: todo lo que dependa de corriente (bobina que se quema, cables con corriente) es un cambio de modelo, no un componente más. Por eso va aparte, en el bloque 12.
+- Cada componente nuevo suma símbolos que tienen que coincidir con los de los apuntes: revisar la hoja de símbolos del profesor antes de dibujarlos.
+
 ### Etapa 3 — futuro, fuera de este plan
 
 PLC con Ladder, electroneumática, Arduino.

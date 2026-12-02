@@ -86,7 +86,7 @@ dejes por las dudas.
 | 6. Simulación visual | Hecho y confirmado por Rodrigo |
 | 7. Guardar y exportar | Hecho y confirmado por Rodrigo |
 | 8. Publicación | Hecho; Rodrigo lo da por cerrado (2 dic 2026). La prueba con un TP completo espera a los componentes de la etapa 2 |
-| Etapa 2. Componentes | Por empezar (ver `docs/PLAN.md`: fin de carrera, flotante, presostato, termostato, detector de presencia, falta de fase, sirena, transformador, fuente 24 V, más temporizadores, Dahlander) |
+| Etapa 2. Componentes | Planificada, sin empezar: bloques 9 (sensores de contacto), 10 (temporizadores), 11 (potencia extra), 12 (realismo, opcional) y 13 (prueba con TP reales). Plan y decisiones abiertas en `docs/PLAN.md` |
 
 ### Paso actual
 
