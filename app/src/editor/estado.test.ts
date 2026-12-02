@@ -266,6 +266,10 @@ describe('quiebres y uniones', () => {
       expect(tramoCercano(vs, { x: 3, y: 90 })).toBe(0)
     })
 
+    it('si el punto cae en la unión de dos tramos, elige el primero en el empate', () => {
+      expect(tramoCercano([{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }], { x: 10, y: 0 })).toBe(0)
+    })
+
     it('corre el tramo del medio sin tocar los demás', () => {
       const e = moverTramo(armarCable(), 'w1', 1, { x: 100, y: 140 })
       expect(recorrido(e)).toEqual([
@@ -296,6 +300,13 @@ describe('quiebres y uniones', () => {
       expect(moverTramo(e, 'w1', 1, { x: 60, y: 120 })).toBe(e)
     })
 
+    it('ignora un cable inexistente o un índice de tramo fuera del recorrido', () => {
+      const e = armarCable()
+      expect(moverTramo(e, 'no-existe', 0, { x: -40, y: 90 })).toBe(e)
+      expect(moverTramo(e, 'w1', -1, { x: -40, y: 90 })).toBe(e)
+      expect(moverTramo(e, 'w1', 3, { x: -40, y: 90 })).toBe(e)
+    })
+
     it('si queda derecho, se le sacan los quiebres', () => {
       let e = esquemaVacio()
       ;[e] = agregar(e, 'pulsador_na', 0, 0)
@@ -304,6 +315,17 @@ describe('quiebres y uniones', () => {
       // Recorrido: (0,80) (0,100) (40,100) (40,140) (0,140) (0,160). El tramo vertical x=40 vuelve a x=0.
       e = moverTramo(e, 'w1', 2, { x: 0, y: 120 })
       expect(e.cables[0].puntos).toBeUndefined()
+    })
+
+    it('al mover el tramo que termina en un borne deja un tramo corto unido al borne', () => {
+      const e = moverTramo(armarCable(), 'w1', 2, { x: 240, y: 150 })
+      expect(recorrido(e)).toEqual([
+        { x: 0, y: 80 },
+        { x: 0, y: 120 },
+        { x: 240, y: 120 },
+        { x: 240, y: 160 },
+        { x: 200, y: 160 },
+      ])
     })
   })
 

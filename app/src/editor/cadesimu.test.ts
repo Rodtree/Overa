@@ -10,6 +10,17 @@ import inversor from './muestras-cad/inversor.cad?raw'
 const MUESTRAS: Record<string, string> = { 'arranque-directo': arranqueDirecto, inversor, 'estrella-triangulo': estrellaTriangulo }
 const muestra = (nombre: string) => MUESTRAS[nombre]
 
+/** Elemento CADe_SIMU mínimo escrito en la prueba: cabecera, ocho bornes y 23 números. */
+function elementoCad(codigo: number, nombre: string, x = 0, y = 0): string {
+  const numeros = Array(23).fill(0)
+  numeros[8] = x
+  numeros[9] = y
+  const bornes = Array(8).fill('').join('#')
+  return `*1*${codigo}#${nombre}##${bornes}*${numeros.join('*')}#`
+}
+
+const cadManual = (...elementos: string[]) => `CADe_SIMU${elementos.join('')}$$$`
+
 describe('importar archivos de CADe_SIMU', () => {
   it('lee todos los elementos del arranque directo', () => {
     const els = leerElementos(muestra('arranque-directo'))!
@@ -19,6 +30,32 @@ describe('importar archivos de CADe_SIMU', () => {
 
   it('no es un archivo de CADe_SIMU', () => {
     expect(importarCad('{"version":1}')).toEqual({ error: 'El archivo no es de CADe_SIMU.' })
+  })
+
+  it('lee como lista vacía un CADe_SIMU sin elementos y explica que no hay nada importable', () => {
+    expect(leerElementos('')).toBeNull()
+    expect(leerElementos('CADe_SIMU$$$')).toEqual([])
+    expect(importarCad('CADe_SIMU$$$')).toEqual({ error: 'El archivo de CADe_SIMU no tiene nada que Overá pueda dibujar todavía.' })
+  })
+
+  it('avisa por los elementos desconocidos sin impedir importar los reconocidos', () => {
+    const texto = cadManual(elementoCad(8000, 'S1'), elementoCad(99999, 'INV'))
+    const resultado = importarCad(texto)
+    if ('error' in resultado) throw new Error(resultado.error)
+
+    expect(resultado.esquema.componentes).toHaveLength(1)
+    expect(resultado.avisos).toEqual(['No se pasaron elementos que Overá todavía no reconoce: INV.'])
+    expect(leerElementos(texto)?.map((el) => el.codigo)).toEqual([8000, 99999])
+  })
+
+  it('saltea un PLC y lo informa cuando hay otros elementos que sí puede dibujar', () => {
+    const texto = cadManual(elementoCad(8000, 'S1'), elementoCad(10204, 'PLC1'))
+    const resultado = importarCad(texto)
+    if ('error' in resultado) throw new Error(resultado.error)
+
+    expect(resultado.esquema.componentes).toHaveLength(1)
+    expect(resultado.avisos).toEqual(['No se pasaron PLC (Overá todavía no tiene PLC): PLC1.'])
+    expect(leerElementos(texto)?.map((el) => el.nombre)).toEqual(['S1', 'PLC1'])
   })
 
   for (const nombre of ['arranque-directo', 'inversor', 'estrella-triangulo']) {

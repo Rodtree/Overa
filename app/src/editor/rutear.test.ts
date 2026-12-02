@@ -28,6 +28,12 @@ function pisa(e: Esquema, cableId: string, compId: string) {
 }
 
 describe('rutear', () => {
+  it('devuelve null si el componente o el borne de origen no existen', () => {
+    const [e, a] = fusible(esquemaVacio(), 0, 0)
+    expect(rutear(e, { componente: 'no-existe', borne: '1' }, { componente: a, borne: '1' })).toBeNull()
+    expect(rutear(e, { componente: a, borne: 'no-existe' }, { componente: a, borne: '1' })).toBeNull()
+  })
+
   it('rodea un símbolo que está en el medio', () => {
     let e = esquemaVacio()
     let a: string, b: string, m: string
