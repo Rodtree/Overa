@@ -510,7 +510,10 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
 
   const titulo = (
     <Campo
-      className="rr h-9 w-[min(320px,38vw)] min-w-0 flex-none text-center text-[15px] font-medium outline-hidden hover:border-border focus:border-acento"
+      className={cn(
+        'rr h-9 min-w-0 text-[15px] font-medium outline-hidden hover:border-border focus:border-acento',
+        movil ? 'w-full text-left' : 'w-[min(320px,38vw)] flex-none text-center',
+      )}
       valor={esquema.titulo ?? ''}
       aplicar={(v) => actualizar((e) => ({ ...e, titulo: v.trim() || 'Esquema nuevo' }))}
       aria-label="Título del esquema"
@@ -528,14 +531,13 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
         oscuro={oscuro}
         onTema={onTema}
         onAyuda={() => abrirVistaMovil('ayuda')}
+        onColor={() => abrirVistaMovil('color')}
         simulando={simulando}
         onSimular={alternarSimulacion}
         sinSimular={!activo}
         conTitulo={activo}
         movil={movil}
       />
-
-      {movil && activo && <div className="flex h-11 shrink-0 items-center justify-center border-b bg-panel px-3">{titulo}</div>}
 
       {!activo && (
         <div className="min-h-0 flex-1 overflow-auto">
@@ -581,7 +583,7 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
               onEncuadrar={encuadrar}
               onPaleta={movil ? () => (propiedades.setAbierto(false), paleta.alternar()) : undefined}
               onPropiedades={movil ? () => abrirVistaMovil('propiedades') : undefined}
-              onColor={movil ? () => abrirVistaMovil('color') : undefined}
+              movil={movil}
             />
           </div>
           {aviso && (

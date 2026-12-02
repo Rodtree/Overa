@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { HelpCircle, MoreHorizontal, Moon, Play, Square, Sun } from 'lucide-react'
+import { HelpCircle, MoreHorizontal, Palette, Shapes, BookOpen, Moon, Play, Square, Sun } from 'lucide-react'
 import { Logo } from './Logo'
 import { BotonIcono } from './ui'
 import { cn } from './utils'
@@ -26,6 +26,8 @@ type Props = {
   movil?: boolean
   /** Celular: abre la ayuda desde el menú «⋯». */
   onAyuda?: () => void
+  /** Celular: abre el panel de color desde el menú «⋯». */
+  onColor?: () => void
 }
 
 export function BotonSimular({ simulando, onSimular, className, etiquetaOculta = false }: { simulando: boolean; onSimular: () => void; className?: string; etiquetaOculta?: boolean }) {
@@ -63,7 +65,7 @@ function ItemMenu({ icono, texto, onClick, cerrar }: { icono: ReactNode; texto: 
 }
 
 /** Menú «⋯» del celular: lo que en la compu tiene su propio botón (tema, ayuda). */
-function MenuMas({ oscuro, onTema, onAyuda }: { oscuro: boolean; onTema: () => void; onAyuda?: () => void }) {
+function MenuMas({ oscuro, onTema, onAyuda, onColor, pestana, onPestana }: { oscuro: boolean; onTema: () => void; onAyuda?: () => void; onColor?: () => void; pestana: PestanaApp; onPestana: (p: PestanaApp) => void }) {
   const [abierto, setAbierto] = useState(false)
   const caja = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -78,14 +80,20 @@ function MenuMas({ oscuro, onTema, onAyuda }: { oscuro: boolean; onTema: () => v
     }
   }, [abierto])
   return (
-    <div ref={caja} className="relative">
+    <div ref={caja} className="contents">
       <BotonIcono etiqueta="Más opciones" activo={abierto} onClick={() => setAbierto(!abierto)} className="h-10 w-10">
         <MoreHorizontal className="h-5 w-5" />
       </BotonIcono>
       {abierto && (
-        <div role="menu" className="anim-fundido absolute top-12 right-0 z-50 w-56 rounded-[14px] border bg-panel p-1.5 shadow-xl">
+        <div role="menu" className="anim-fundido absolute top-[54px] right-2 z-50 w-[min(260px,calc(100vw-16px))] rounded-[14px] border bg-panel p-1.5 shadow-xl">
+          {pestana === 'editor' ? (
+            <ItemMenu cerrar={() => setAbierto(false)} icono={<BookOpen className="h-5 w-5" />} texto="Ver ejemplos" onClick={() => onPestana('ejemplos')} />
+          ) : (
+            <ItemMenu cerrar={() => setAbierto(false)} icono={<Shapes className="h-5 w-5" />} texto="Volver al editor" onClick={() => onPestana('editor')} />
+          )}
+          {pestana === 'editor' && onColor && <ItemMenu cerrar={() => setAbierto(false)} icono={<Palette className="h-5 w-5" />} texto="Color de los componentes" onClick={onColor} />}
           <ItemMenu cerrar={() => setAbierto(false)} icono={oscuro ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />} texto={oscuro ? 'Modo claro' : 'Modo oscuro'} onClick={onTema} />
-          {onAyuda && <ItemMenu cerrar={() => setAbierto(false)} icono={<HelpCircle className="h-5 w-5" />} texto="Ayuda y atajos" onClick={onAyuda} />}
+          {pestana === 'editor' && onAyuda && <ItemMenu cerrar={() => setAbierto(false)} icono={<HelpCircle className="h-5 w-5" />} texto="Ayuda y atajos" onClick={onAyuda} />}
         </div>
       )}
     </div>
@@ -103,18 +111,18 @@ export function BarraSuperior(p: Props) {
         {p.archivo}
       </div>
       <div className="flex min-w-0 items-center justify-center gap-2">
-        {p.conTitulo !== false && <div className={p.movil ? 'hidden' : 'contents'}>{p.titulo}</div>}
+        {p.conTitulo !== false && <div className={p.movil ? 'min-w-0 flex-1' : 'contents'}>{p.titulo}</div>}
         {p.aviso}
       </div>
       <div className="flex items-center gap-1 sm:gap-2">
         {p.movil ? (
-          <MenuMas oscuro={p.oscuro} onTema={p.onTema} onAyuda={p.onAyuda} />
+          <MenuMas oscuro={p.oscuro} onTema={p.onTema} onAyuda={p.onAyuda} onColor={p.onColor} pestana={p.pestana} onPestana={p.onPestana} />
         ) : (
           <BotonIcono etiqueta={p.oscuro ? 'Pasar a modo claro' : 'Pasar a modo oscuro'} onClick={p.onTema}>
             {p.oscuro ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </BotonIcono>
         )}
-        <div role="tablist" aria-label="Vista" className="flex h-10 items-center rounded-[12px] border p-1">
+        <div role="tablist" aria-label="Vista" className={cn('h-10 items-center rounded-[12px] border p-1', p.movil ? 'hidden' : 'flex')}>
           {(['editor', 'ejemplos'] as const).map((v) => (
             <button
               key={v}
