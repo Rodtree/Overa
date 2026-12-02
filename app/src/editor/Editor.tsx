@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react'
-import { Bell, ChevronsLeft, ChevronsRight, Cable, Cpu, Gauge, Lightbulb, Pin, PinOff, Shield, SlidersHorizontal, Timer, ToggleLeft, Zap } from 'lucide-react'
+import { ChevronsLeft, ChevronsRight, Cable, Cpu, Gauge, HelpCircle, LayoutGrid, Lightbulb, Pin, PinOff, Shield, SlidersHorizontal, Timer, ToggleLeft, Zap, type LucideIcon } from 'lucide-react'
 import type { Esquema } from '../motor-pkg/motor.js'
 import { useSimulacion } from '../useSimulacion'
 import { BarraFlotante } from '../shell/BarraFlotante'
@@ -8,7 +8,8 @@ import { BarraSuperior, type PestanaApp } from '../shell/BarraSuperior'
 import { Bienvenida } from '../shell/Bienvenida'
 import { useLayout, usePanel } from '../shell/layout'
 import { LayoutProvider } from '../shell/LayoutProvider'
-import { CabeceraPanel, PanelLateral } from '../shell/PanelLateral'
+import { Ayuda } from '../shell/Ayuda'
+import { CabeceraPanel, PanelLateral, Riel, type ItemRiel } from '../shell/PanelLateral'
 import { BotonIcono } from '../shell/ui'
 import { cn } from '../shell/utils'
 import { useIsMobile } from '../shell/useIsMobile'
@@ -36,7 +37,7 @@ import { ESCALA_MAX, ESCALA_MIN, vistaQueEncuadra, type Vista } from './vista'
 import { comoGrupo, seleccionDe, type Seleccion } from './seleccion'
 import { Paleta } from './Paleta'
 import { Campo, Propiedades } from './Propiedades'
-import { G, ajustar, caja, simbolo } from './simbolos'
+import { CATEGORIAS, G, ajustar, caja, simbolo } from './simbolos'
 
 const CLAVE_BORRADOR = 'overa.borrador'
 
@@ -62,19 +63,25 @@ const igual = (a: Esquema, b: Esquema) => a === b || JSON.stringify(a) === JSON.
 /** Pedido de abrir un esquema en el editor; `n` cambia en cada pedido. */
 export type Apertura = { esquema: Esquema; n: number } | null
 
-const TIRA_PALETA = [
-  { icono: Zap, etiqueta: 'Componentes' },
-  { icono: Shield, etiqueta: 'Protecciones' },
-  { icono: ToggleLeft, etiqueta: 'Mando y pulsadores' },
-  { icono: Cpu, etiqueta: 'Contactores y relés' },
-  { icono: Timer, etiqueta: 'Temporizadores' },
-  { icono: Lightbulb, etiqueta: 'Señalización' },
-  { icono: Gauge, etiqueta: 'Motores' },
-  { icono: Cable, etiqueta: 'Bornes y uniones' },
+const TODO = '__todo'
+const ICONO_CATEGORIA: Record<string, LucideIcon> = {
+  Alimentación: Zap,
+  Protecciones: Shield,
+  Mando: ToggleLeft,
+  'Contactores y relés': Cpu,
+  Temporizadores: Timer,
+  Señalización: Lightbulb,
+  Motores: Gauge,
+  Cables: Cable,
+}
+const RIEL_PALETA: ItemRiel[] = [
+  { id: TODO, icono: LayoutGrid, etiqueta: 'Todos los componentes' },
+  ...CATEGORIAS.map((c) => ({ id: c, icono: ICONO_CATEGORIA[c] ?? Cpu, etiqueta: c })),
 ]
-const TIRA_PROPIEDADES = [
-  { icono: SlidersHorizontal, etiqueta: 'Propiedades' },
-  { icono: Bell, etiqueta: 'Ayuda' },
+type VistaDerecha = 'propiedades' | 'ayuda'
+const RIEL_DERECHO: ItemRiel[] = [
+  { id: 'propiedades', icono: SlidersHorizontal, etiqueta: 'Propiedades' },
+  { id: 'ayuda', icono: HelpCircle, etiqueta: 'Ayuda y atajos' },
 ]
 
 interface PropsEditor {
@@ -105,6 +112,8 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
   const propiedades = usePanel('propiedades', { abierto: false, ancho: 288 })
   const panelSim = usePanel('simulacion', { abierto: false, ancho: 180 }, [120, 480])
   const [fijado, setFijado] = useState(false)
+  const [vistaPaleta, setVistaPaleta] = useState<string>(TODO)
+  const [vistaDer, setVistaDer] = useState<VistaDerecha>('propiedades')
   const [bienvenida, setBienvenida] = useState(() => {
     try {
       return localStorage.getItem('overa.bienvenida') !== '1'
@@ -147,16 +156,50 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
     cerrarPaleta(false)
     abrirPropiedades(false)
   }, [movil, cerrarPaleta, abrirPropiedades])
-  // Propiedades se abre sola al elegir algo y se cierra al soltar, salvo que esté fijado.
+  // Propiedades se abre sola al elegir algo y se cierra al soltar, salvo que esté fijado o se esté viendo la ayuda.
   const hayEleccion = seleccion !== null
+  const habiaEleccion = useRef(hayEleccion)
+  const vistaDerRef = useRef(vistaDer)
   useEffect(() => {
+    vistaDerRef.current = vistaDer
+  }, [vistaDer])
+  useEffect(() => {
+    const antes = habiaEleccion.current
+    habiaEleccion.current = hayEleccion
     if (movil) return
-    if (hayEleccion) abrirPropiedades(true)
-    else if (!fijado) abrirPropiedades(false)
+    if (hayEleccion && !antes) abrirPropiedades(true)
+    else if (!hayEleccion && antes && !fijado && vistaDerRef.current === 'propiedades') abrirPropiedades(false)
   }, [hayEleccion, fijado, movil, abrirPropiedades])
+  // Con algo elegido se ven sus propiedades, aunque antes estuviera la ayuda.
+  const vistaActual: VistaDerecha = hayEleccion ? 'propiedades' : vistaDer
+
+  const alternarPropiedades = useCallback(() => {
+    if (propiedades.abierto && vistaActual === 'propiedades') propiedades.setAbierto(false)
+    else {
+      setVistaDer('propiedades')
+      propiedades.setAbierto(true)
+    }
+  }, [propiedades, vistaActual])
+  const elegirRielIzquierdo = (id: string) => {
+    if (paleta.abierto && vistaPaleta === id) paleta.setAbierto(false)
+    else {
+      setVistaPaleta(id)
+      paleta.setAbierto(true)
+    }
+  }
+  const elegirRielDerecho = (id: string) => {
+    const v = id as VistaDerecha
+    if (propiedades.abierto && vistaActual === v) {
+      setFijado(false)
+      propiedades.setAbierto(false)
+    } else {
+      setVistaDer(v)
+      propiedades.setAbierto(true)
+    }
+  }
   useEffect(() => {
-    registrarAtajos({ a: paleta.alternar, p: propiedades.alternar, s: panelSim.alternar })
-  }, [registrarAtajos, paleta.alternar, propiedades.alternar, panelSim.alternar])
+    registrarAtajos({ a: paleta.alternar, p: alternarPropiedades, s: panelSim.alternar })
+  }, [registrarAtajos, paleta.alternar, alternarPropiedades, panelSim.alternar])
 
   // Borrador automático: si se cierra la pestaña, el dibujo sigue ahí.
   useEffect(() => {
@@ -474,14 +517,16 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
       )}
 
       <div className={cn('relative min-h-0 flex-1', activo ? 'flex' : 'hidden')}>
-        <PanelLateral lado="izq" panel={paleta} iconosTira={TIRA_PALETA} oculto={enfoque || simulando} movil={movil} animacion="anim-izq">
-          <CabeceraPanel titulo="Componentes">
+        {!movil && <Riel lado="izq" items={RIEL_PALETA} activo={paleta.abierto ? vistaPaleta : null} onElegir={elegirRielIzquierdo} oculto={enfoque || simulando} />}
+        <PanelLateral lado="izq" panel={paleta} oculto={enfoque || simulando} movil={movil} animacion="anim-izq">
+          <CabeceraPanel titulo={vistaPaleta === TODO || movil ? 'Componentes' : vistaPaleta}>
             <BotonIcono etiqueta="Plegar (A)" onClick={() => paleta.setAbierto(false)}>
               <ChevronsLeft className="h-4 w-4" />
             </BotonIcono>
           </CabeceraPanel>
           <div className="min-h-0 flex-1 overflow-y-auto p-2">
             <Paleta
+              categoria={movil || vistaPaleta === TODO ? null : vistaPaleta}
               agregar={(id) => {
                 agregarSimbolo(id)
                 if (movil) paleta.setAbierto(false)
@@ -564,9 +609,9 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
           )}
         </div>
 
-        <PanelLateral lado="der" panel={propiedades} iconosTira={TIRA_PROPIEDADES} oculto={enfoque || simulando} movil={movil} animacion="anim-der">
-          <CabeceraPanel titulo="Propiedades">
-            {!movil && (
+        <PanelLateral lado="der" panel={propiedades} oculto={enfoque || simulando} movil={movil} animacion="anim-der">
+          <CabeceraPanel titulo={vistaActual === 'ayuda' ? 'Ayuda y atajos' : 'Propiedades'}>
+            {!movil && vistaActual === 'propiedades' && (
               <BotonIcono etiqueta={fijado ? 'Soltar el panel' : 'Fijar el panel'} activo={fijado} onClick={() => setFijado(!fijado)}>
                 {fijado ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
               </BotonIcono>
@@ -582,9 +627,14 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
             </BotonIcono>
           </CabeceraPanel>
           <div className="min-h-0 flex-1 overflow-y-auto p-3">
-            <Propiedades esquema={esquema} seleccion={seleccion} cambiar={actualizar} rotar={rotarSeleccion} borrar={borrarSeleccion} />
+            {vistaActual === 'ayuda' ? (
+              <Ayuda />
+            ) : (
+              <Propiedades esquema={esquema} seleccion={seleccion} cambiar={actualizar} rotar={rotarSeleccion} borrar={borrarSeleccion} ayuda={() => setVistaDer('ayuda')} />
+            )}
           </div>
         </PanelLateral>
+        {!movil && <Riel lado="der" items={RIEL_DERECHO} activo={propiedades.abierto ? vistaActual : null} onElegir={elegirRielDerecho} oculto={enfoque || simulando} />}
       </div>
 
       {activo && <BarraSimulacion sim={sim} simulando={simulando} expandido={panelSim.abierto} altura={panelSim.ancho} onAlternar={panelSim.alternar} onAltura={panelSim.setAncho} movil={movil} />}

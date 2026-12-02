@@ -1,30 +1,25 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import type { ControlPanel } from './layout'
-import { BotonIcono } from './ui'
 import { cn } from './utils'
 
-type Props = {
+type PropsPanel = {
   lado: 'izq' | 'der'
   panel: ControlPanel
-  /** Íconos de la tira plegada; al tocarlos se abre el panel. */
-  iconosTira: { icono: LucideIcon; etiqueta: string }[]
   children: ReactNode
   oculto?: boolean
-  /** En el celular no hay tira: el panel abierto se superpone al lienzo. */
+  /** En el celular el panel se superpone al lienzo. */
   movil?: boolean
   animacion?: string
 }
 
-/** Panel lateral plegable a una tira de 40 px, con vista temporal al pasar el mouse y borde redimensionable. */
-export function PanelLateral({ lado, panel, iconosTira, children, oculto = false, movil = false, animacion }: Props) {
-  const [vistaTemporal, setVistaTemporal] = useState(false)
+/** Panel lateral con borde redimensionable. Solo se dibuja abierto: la tira de íconos (`Riel`) es aparte y no desaparece. */
+export function PanelLateral({ lado, panel, children, oculto = false, movil = false, animacion }: PropsPanel) {
   const arrastre = useRef<{ x: number; ancho: number } | null>(null)
 
-  if (oculto) return null
+  if (oculto || !panel.abierto) return null
 
   if (movil) {
-    if (!panel.abierto) return null
     return (
       <aside
         className={cn(
@@ -37,58 +32,56 @@ export function PanelLateral({ lado, panel, iconosTira, children, oculto = false
     )
   }
 
-  const borde = (
-    <div
-      role="separator"
-      aria-orientation="vertical"
-      aria-label="Redimensionar panel"
-      className={cn('absolute top-0 bottom-0 z-10 w-1.5 cursor-col-resize transition-colors hover:bg-acento-borde', lado === 'izq' ? '-right-0.5' : '-left-0.5')}
-      onPointerDown={(e) => {
-        e.currentTarget.setPointerCapture(e.pointerId)
-        arrastre.current = { x: e.clientX, ancho: panel.ancho }
-      }}
-      onPointerMove={(e) => {
-        const a = arrastre.current
-        if (!a) return
-        const dx = e.clientX - a.x
-        panel.setAncho(a.ancho + (lado === 'izq' ? dx : -dx))
-      }}
-      onPointerUp={() => {
-        arrastre.current = null
-      }}
-    />
-  )
-
-  if (panel.abierto) {
-    return (
-      <aside style={{ width: panel.ancho }} className={cn('relative flex h-full shrink-0 flex-col bg-panel', lado === 'izq' ? 'border-r' : 'border-l', animacion)}>
-        {children}
-        {borde}
-      </aside>
-    )
-  }
-
   return (
-    <div className="relative h-full w-10 shrink-0" onMouseLeave={() => setVistaTemporal(false)}>
+    <aside style={{ width: panel.ancho }} className={cn('relative flex h-full shrink-0 flex-col bg-panel', lado === 'izq' ? 'border-r' : 'border-l', animacion)}>
+      {children}
       <div
-        className={cn('flex h-full w-10 flex-col items-center gap-1 bg-panel py-2', lado === 'izq' ? 'border-r' : 'border-l')}
-        onMouseEnter={() => setVistaTemporal(true)}
-      >
-        {iconosTira.map(({ icono: Icono, etiqueta }) => (
-          <BotonIcono key={etiqueta} etiqueta={etiqueta} onClick={() => panel.setAbierto(true)}>
-            <Icono className="h-4 w-4" />
-          </BotonIcono>
-        ))}
-      </div>
-      {vistaTemporal && (
-        <aside
-          style={{ width: panel.ancho }}
-          className={cn('absolute top-0 bottom-0 z-30 flex flex-col border bg-panel shadow-lg', lado === 'izq' ? 'left-10 anim-izq' : 'right-10 anim-der')}
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Redimensionar panel"
+        className={cn('absolute top-0 bottom-0 z-10 w-1.5 cursor-col-resize transition-colors hover:bg-acento-borde', lado === 'izq' ? '-right-0.5' : '-left-0.5')}
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId)
+          arrastre.current = { x: e.clientX, ancho: panel.ancho }
+        }}
+        onPointerMove={(e) => {
+          const a = arrastre.current
+          if (!a) return
+          const dx = e.clientX - a.x
+          panel.setAncho(a.ancho + (lado === 'izq' ? dx : -dx))
+        }}
+        onPointerUp={() => {
+          arrastre.current = null
+        }}
+      />
+    </aside>
+  )
+}
+
+export type ItemRiel = { id: string; icono: LucideIcon; etiqueta: string }
+
+/** Tira vertical de 40 px con un ícono por vista. Siempre visible; el ícono de la vista abierta queda marcado y al tocarlo se cierra. */
+export function Riel({ lado, items, activo, onElegir, oculto = false }: { lado: 'izq' | 'der'; items: ItemRiel[]; activo: string | null; onElegir: (id: string) => void; oculto?: boolean }) {
+  if (oculto) return null
+  return (
+    <nav aria-label={lado === 'izq' ? 'Categorías de componentes' : 'Paneles'} className={cn('flex h-full w-10 shrink-0 flex-col items-center gap-1 bg-panel py-2', lado === 'izq' ? 'border-r' : 'border-l')}>
+      {items.map(({ id, icono: Icono, etiqueta }) => (
+        <button
+          key={id}
+          type="button"
+          title={etiqueta}
+          aria-label={etiqueta}
+          aria-pressed={activo === id}
+          onClick={() => onElegir(id)}
+          className={cn(
+            'rr inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-muted-foreground transition-colors duration-[120ms] hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-acento',
+            activo === id && 'bg-acento-suave text-acento hover:bg-acento-suave hover:text-acento',
+          )}
         >
-          {children}
-        </aside>
-      )}
-    </div>
+          <Icono className="h-4 w-4" />
+        </button>
+      ))}
+    </nav>
   )
 }
 

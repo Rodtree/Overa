@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type InputHTMLAttributes } from 'react'
 import type { Esquema } from '../motor-pkg/motor.js'
 import { cambiarParametros, contactores, enderezar, errorNombre, errorNumero, esNumerable, renombrar, renumerar } from './estado'
 import type { Seleccion } from './seleccion'
+import { Icono } from './Paleta'
 import { COLORES, RPM_POR_DEFECTO, simbolo } from './simbolos'
 
 interface Props {
@@ -11,6 +12,8 @@ interface Props {
   cambiar: (f: (e: Esquema) => Esquema) => void
   rotar: () => void
   borrar: () => void
+  /** Abre el panel de ayuda. */
+  ayuda?: () => void
 }
 
 type PropsCampo = {
@@ -69,16 +72,16 @@ export function Campo({ valor, aplicar, validar, ...resto }: PropsCampo) {
   )
 }
 
-export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar }: Props) {
+export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar, ayuda }: Props) {
   if (!seleccion) {
     return (
       <aside className="propiedades">
-        <p className="sub">
-          Tocá un componente de la lista para agregarlo, o arrastralo directo a su lugar en el lienzo. Para cablear, tocá un borne y después otro; en el medio podés tocar el fondo para hacer quiebres, o terminar sobre otro cable para unirlo. Dos cables que se cruzan no se conectan. Arrastrá el fondo para elegir varios (o Shift + clic de a uno). Para moverte por el lienzo arrastrá con la rueda o el botón derecho; en el celular, con un dedo. La rueda hace zoom.
-        </p>
-        <p className="sub atajos">
-          <kbd>R</kbd> rota · <kbd>Supr</kbd> borra · <kbd>Esc</kbd> cancela · <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace · <kbd>Ctrl</kbd>+<kbd>A</kbd> elige todo · <kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>V</kbd>/<kbd>D</kbd> copia, pega y duplica · flechas mueven
-        </p>
+        <p className="vacio">Elegí un componente o un cable del dibujo para ver y cambiar sus propiedades.</p>
+        {ayuda && (
+          <button className="enlace" onClick={ayuda}>
+            Cómo se usa y atajos →
+          </button>
+        )}
       </aside>
     )
   }
@@ -94,7 +97,7 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar }: Prop
         <small className="sub">Arrastrá cualquiera de los elegidos (o usá las flechas) para mover todo junto. Shift + clic suma o saca uno. Ctrl+C / Ctrl+V copia y pega, Ctrl+D duplica.</small>
         <div className="fila chica">
           <button onClick={rotar}>Rotar todo (R)</button>
-          <button onClick={borrar}>Borrar todo (Supr)</button>
+          <button className="peligro" onClick={borrar}>Borrar todo (Supr)</button>
         </div>
       </aside>
     )
@@ -117,7 +120,7 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar }: Prop
         )}
         <div className="fila chica">
           {!!w.puntos?.length && <button onClick={() => cambiar((e) => enderezar(e, w.id))}>Enderezar</button>}
-          <button onClick={borrar}>Borrar cable</button>
+          <button className="peligro" onClick={borrar}>Borrar cable</button>
         </div>
       </aside>
     )
@@ -132,7 +135,7 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar }: Prop
         <h3>Punto de unión</h3>
         <small className="sub">Une los cables que llegan a él. Tocalo para sacar otro cable o arrastralo para moverlo.</small>
         <div className="fila chica">
-          <button onClick={borrar}>Borrar (Supr)</button>
+          <button className="peligro" onClick={borrar}>Borrar (Supr)</button>
         </div>
       </aside>
     )
@@ -142,7 +145,15 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar }: Prop
 
   return (
     <aside className="propiedades">
-      <h3>{def.rotulo}</h3>
+      <header className="cabecera-prop">
+        <span className="miniatura">
+          <Icono def={def} />
+        </span>
+        <div>
+          <strong>{def.rotulo}</strong>
+          <span className="mono">{c.nombre}</span>
+        </div>
+      </header>
       <label>
         Designación
         <Campo
@@ -170,7 +181,14 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar }: Prop
       )}
 
       {c.bornes && c.bornes.length > 0 && (
-        <p className="sub">Bornes: {c.bornes.join(' · ')}</p>
+        <div className="campo-bornes">
+          <span>Bornes</span>
+          <div>
+            {c.bornes.map((b) => (
+              <code key={b}>{b}</code>
+            ))}
+          </div>
+        </div>
       )}
 
       {def.forma === 'bobina_temporizada' && (
@@ -280,7 +298,7 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar }: Prop
 
       <div className="fila chica">
         <button onClick={rotar}>Rotar (R)</button>
-        <button onClick={borrar}>Borrar (Supr)</button>
+        <button className="peligro" onClick={borrar}>Borrar (Supr)</button>
       </div>
     </aside>
   )

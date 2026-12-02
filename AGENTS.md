@@ -90,14 +90,14 @@ dejes por las dudas.
 ### Paso actual
 
 **Interfaz nueva (diseño de Lovable, en pasos; Rodrigo confirma cada uno).** Referencia: el zip de Lovable (TanStack + shadcn, solo maqueta)
-no está en el repo; se porta a mano. Paso 1 hecho: estructura de paneles. Pendiente: 2) mejorar el lienzo/paleta/propiedades con el
-estilo nuevo, 3) afinar barra de simulación y atajos, 4) celular a fondo (hojas deslizables, título editable, menú "⋯").
+no está en el repo; se porta a mano. Paso 1 hecho: estructura de paneles. Paso 2 hecho: rieles fijos (izquierdo: Todo + una categoría por ícono; derecho:
+Propiedades y Ayuda), propiedades rediseñadas, `shell/Ayuda.tsx`. Pendiente: 3) afinar barra de simulación y atajos, 4) celular a fondo (hojas deslizables, título editable, menú "⋯").
 - Tailwind v4 **sin preflight** (`app/src/shell/shell.css`): capas `theme, legacy, base, components, utilities`. Todo `index.css`
   está dentro de `@layer legacy { … }` (lo viejo pierde contra las utilidades). Tokens de color en `shell.css` (acento índigo/violeta,
   superficies, `--background`…); `--fondo/--texto/--suave` viejos ahora siguen a la paleta nueva. Tema por `data-tema` (siempre puesto
   en `main.tsx`); variante `dark:` = `[data-tema='oscuro'] *`. Los botones nuevos llevan la clase `rr` (reinicio solo para ellos).
 - `app/src/shell/`: `layout.ts` (`usePanel`, `useLayout`), `LayoutProvider.tsx` (modo enfoque Tab, atajos A/P/S), `PanelLateral.tsx`
-  (tira de 40 px, vista al pasar el mouse, borde redimensionable; en celular se superpone), `BarraSuperior`, `BarraFlotante`
+  (`Riel`: tira fija de 40 px con un ícono por vista; `PanelLateral`: solo el panel abierto, borde redimensionable; en celular sin rieles y el panel se superpone), `BarraSuperior`, `BarraFlotante`
   (deshacer/rehacer/rotar/borrar/zoom), `BarraSimulacion` (reloj, avisos, velocidad; se expande hacia arriba), `Bienvenida`.
 - `Editor` ahora recibe `pestana`, `onPestana`, `oscuro`, `onTema`, `ejemplos` (contenido de la pestaña) y `abrir`; `App` solo lo arma.
   El contenedor lleva las clases `editor` y `simulando` (el CSS de cables vivos depende de ellas). Fuentes Inter/JetBrains Mono por Google Fonts.

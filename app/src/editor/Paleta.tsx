@@ -1,7 +1,7 @@
 import { Dibujo } from './Dibujo'
 import { CATEGORIAS, G, SIMBOLOS, caja, type DefSimbolo } from './simbolos'
 
-function Icono({ def }: { def: DefSimbolo }) {
+export function Icono({ def }: { def: DefSimbolo }) {
   const k = caja(def)
   const m = G * 0.75
   const x = k.x * G - m
@@ -17,11 +17,12 @@ function Icono({ def }: { def: DefSimbolo }) {
   )
 }
 
-export function Paleta({ agregar }: { agregar: (simboloId: string) => void }) {
+/** `categoria`: solo esa; sin ella, la lista completa. */
+export function Paleta({ agregar, categoria = null }: { agregar: (simboloId: string) => void; categoria?: string | null }) {
   return (
     <nav className="paleta" aria-label="Componentes">
-      {CATEGORIAS.map((cat) => (
-        <details key={cat} open>
+      {CATEGORIAS.filter((c) => !categoria || c === categoria).map((cat) => (
+        <details key={cat} open={categoria ? true : undefined} className={categoria ? 'fija' : undefined}>
           <summary>{cat}</summary>
           <div className="items">
             {SIMBOLOS.filter((s) => s.categoria === cat && !s.oculto).map((s) => (
