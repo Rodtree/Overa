@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type InputHTMLAttributes } from 'react'
 import type { Esquema } from '../motor-pkg/motor.js'
-import { cambiarParametros, contactores, enderezar, errorNombre, errorNumero, esNumerable, renombrar, renumerar } from './estado'
+import { cambiarColorDibujo, cambiarParametros, contactores, enderezar, errorNombre, errorNumero, esNumerable, renombrar, renumerar } from './estado'
 import type { Seleccion } from './seleccion'
 import { Icono } from './Paleta'
+import { COLORES_DIBUJO, esColorValido } from './colores'
 import { COLORES, RPM_POR_DEFECTO, simbolo } from './simbolos'
 
 interface Props {
@@ -72,6 +73,42 @@ export function Campo({ valor, aplicar, validar, ...resto }: PropsCampo) {
   )
 }
 
+/** Fila de muestras para elegir el color con que se dibuja el símbolo en el editor (no cambia lo exportado). */
+function SelectorColor({ actual, elegir }: { actual: string | undefined; elegir: (color: string | undefined) => void }) {
+  const valido = esColorValido(actual) ? actual : undefined
+  return (
+    <div className="selector-color">
+      <span className="rotulo">Color en el editor</span>
+      <div className="muestras" role="group" aria-label="Color en el editor">
+        <button
+          type="button"
+          className={`muestra auto ${valido ? '' : 'activa'}`}
+          title="Predeterminado"
+          aria-label="Color predeterminado"
+          aria-pressed={!valido}
+          onClick={() => elegir(undefined)}
+        />
+        {COLORES_DIBUJO.map(([nombre, codigo]) => (
+          <button
+            key={codigo}
+            type="button"
+            className={`muestra ${valido?.toLowerCase() === codigo ? 'activa' : ''}`}
+            style={{ background: codigo }}
+            title={nombre}
+            aria-label={nombre}
+            aria-pressed={valido?.toLowerCase() === codigo}
+            onClick={() => elegir(codigo)}
+          />
+        ))}
+        <label className="muestra propio" title="Otro color">
+          <input type="color" value={valido ?? '#4a3fb8'} onChange={(e) => elegir(e.target.value)} aria-label="Otro color" />
+        </label>
+      </div>
+      <small className="sub">Solo cambia el dibujo en pantalla: al exportar sale todo en negro.</small>
+    </div>
+  )
+}
+
 export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar, ayuda }: Props) {
   if (!seleccion) {
     return (
@@ -95,6 +132,13 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar, ayuda 
           {n} {n === 1 ? 'componente' : 'componentes'} y {seleccion.cables.length} {seleccion.cables.length === 1 ? 'cable' : 'cables'}
         </p>
         <small className="sub">Arrastrá cualquiera de los elegidos (o usá las flechas) para mover todo junto. Shift + clic suma o saca uno. Ctrl+C / Ctrl+V copia y pega, Ctrl+D duplica.</small>
+        <SelectorColor
+          actual={(() => {
+            const cs = seleccion.componentes.map((id) => esquema.componentes.find((x) => x.id === id)?.parametros?.colorDibujo)
+            return cs.length && cs.every((x) => x === cs[0]) ? cs[0] : undefined
+          })()}
+          elegir={(color) => cambiar((e) => cambiarColorDibujo(e, seleccion.componentes, color))}
+        />
         <div className="fila chica">
           <button onClick={rotar}>Rotar todo (R)</button>
           <button className="peligro" onClick={borrar}>Borrar todo (Supr)</button>
@@ -295,6 +339,11 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar, ayuda 
               : 'Elegí dos contactores distintos.'}
           </small>
         )}
+
+      <SelectorColor
+        actual={c.parametros?.colorDibujo}
+        elegir={(color) => cambiar((e) => cambiarColorDibujo(e, [c.id], color))}
+      />
 
       <div className="fila chica">
         <button onClick={rotar}>Rotar (R)</button>

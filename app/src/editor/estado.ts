@@ -289,6 +289,21 @@ export function errorNumero(esq: Esquema, id: string, texto: string): string | n
 export const cambiarParametros = (esq: Esquema, id: string, parametros: Componente['parametros']) =>
   cambiar(esq, id, (c) => ({ ...c, parametros }))
 
+/** Pone (o saca, con `undefined`) el color de dibujo de varios componentes. Los demás parámetros quedan como estaban. */
+export function cambiarColorDibujo(esq: Esquema, ids: string[], color: string | undefined): Esquema {
+  const elegidos = new Set(ids)
+  return {
+    ...esq,
+    componentes: esq.componentes.map((c) => {
+      if (!elegidos.has(c.id)) return c
+      const { colorDibujo: _viejo, ...resto } = c.parametros ?? {}
+      const parametros = color ? { ...resto, colorDibujo: color } : resto
+      const { parametros: _p, ...sinParametros } = c
+      return Object.keys(parametros).length ? { ...sinParametros, parametros } : sinParametros
+    }),
+  }
+}
+
 /** Une dos bornes con un cable, pasando por los puntos de quiebre. No repite cables ni une un borne consigo mismo. */
 export function cablear(esq: Esquema, a: PuntoConexion, b: PuntoConexion, puntos: Punto[] = []): [Esquema, string | null] {
   if (clave(a) === clave(b)) return [esq, null]

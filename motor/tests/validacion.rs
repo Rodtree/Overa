@@ -106,3 +106,14 @@ fn tipo_desconocido_falla_al_leer() {
     let roto = ARRANQUE_DIRECTO.replace("\"fusible\"", "\"tostadora\"");
     assert!(serde_json::from_str::<Esquema>(&roto).is_err());
 }
+
+#[test]
+fn el_color_de_dibujo_se_guarda_y_no_afecta_la_simulacion() {
+    use motor::esquema::Parametros;
+    let json = r##"{"colorDibujo":"#d6336c"}"##;
+    let p: Parametros = serde_json::from_str(json).unwrap();
+    assert_eq!(p.color_dibujo.as_deref(), Some("#d6336c"));
+    assert!(!p.es_vacio());
+    assert_eq!(serde_json::to_string(&p).unwrap(), json);
+    assert!(Parametros::default().es_vacio());
+}

@@ -76,6 +76,10 @@ pub struct Parametros {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[tsify(optional)]
     pub rpm: Option<u16>,
+    /// Color con que el usuario quiere ver el símbolo en el editor (`#rrggbb`). Solo lo usa el dibujo.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
+    pub color_dibujo: Option<String>,
 }
 
 impl Parametros {
@@ -85,6 +89,7 @@ impl Parametros {
             && self.tension_nominal.is_none()
             && self.color.is_none()
             && self.rpm.is_none()
+            && self.color_dibujo.is_none()
     }
 }
 

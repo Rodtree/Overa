@@ -4,6 +4,7 @@ import {
   borrar,
   borrarCable,
   cablear,
+  cambiarColorDibujo,
   cambiarParametros,
   conectados,
   esquemaVacio,
@@ -154,6 +155,17 @@ describe('cables', () => {
     let e = armar('contactor_bobina')
     e = cambiarParametros(e, 'c1', { retardoMs: 2000 })
     expect(e.componentes[0].parametros).toEqual({ retardoMs: 2000 })
+  })
+
+  it('el color de dibujo se pone en varios, conserva los demás parámetros y se saca', () => {
+    let e = armar('contactor_bobina', 'pulsador_na')
+    e = cambiarParametros(e, 'c1', { retardoMs: 2000 })
+    e = cambiarColorDibujo(e, ['c1', 'c2'], '#d6336c')
+    expect(e.componentes[0].parametros).toEqual({ retardoMs: 2000, colorDibujo: '#d6336c' })
+    expect(e.componentes[1].parametros).toEqual({ colorDibujo: '#d6336c' })
+    e = cambiarColorDibujo(e, ['c1', 'c2'], undefined)
+    expect(e.componentes[0].parametros).toEqual({ retardoMs: 2000 })
+    expect(e.componentes[1].parametros).toBeUndefined()
   })
 
   it('renumerar un contacto mueve sus cables al borne nuevo', () => {

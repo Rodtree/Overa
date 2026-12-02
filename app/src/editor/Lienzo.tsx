@@ -22,6 +22,7 @@ import {
   vertices,
 } from './estado'
 import { comoGrupo, seleccionDe, type Seleccion } from './seleccion'
+import { estiloColor } from './colores'
 import { G, ajustar, caja, girar, simbolo, type Punto } from './simbolos'
 
 /** Cable a medio hacer: desde qué borne sale y por qué quiebres pasa. */
@@ -462,7 +463,7 @@ export function Lienzo(p: Props) {
             const q = bornes[0].p
             const punto = { componente: c.id, borne: '1' }
             return (
-              <g key={c.id} className={`componente union ${esElegido ? 'elegido' : ''}`}>
+              <g key={c.id} style={estiloColor(c.parametros?.colorDibujo)} className={`componente union ${esElegido ? 'elegido' : ''}`}>
                 <circle cx={q.x} cy={q.y} r={4} className={`borne ${unidos.has(`${c.id}:1`) ? 'conectado' : 'suelto'}`} />
                 <circle
                   cx={q.x}
@@ -487,6 +488,7 @@ export function Lienzo(p: Props) {
           return (
             <g
               key={c.id}
+              style={estiloColor(c.parametros?.colorDibujo)}
               className={`componente ${esElegido ? 'elegido' : ''} ${manual ? 'manual' : ''} ${dispositivo?.disparado ? 'disparado' : ''} ${p.marcados?.has(c.id) ? 'repetido' : ''}`}
             >
               <g
