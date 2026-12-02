@@ -1,3 +1,4 @@
+@layer legacy {
 :root {
   color-scheme: light;
   --fondo: #f7f7f5;
@@ -477,16 +478,17 @@ button.simular {
 }
 
 .paleta {
-  height: 70vh;
-  min-height: 360px;
-  overflow-y: auto;
   font-size: 0.85rem;
 }
 
 .paleta summary {
   cursor: pointer;
+  padding: 6px 2px;
+  font-size: 10.5px;
   font-weight: 600;
-  padding: 6px 0;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
 }
 
 .paleta .items {
@@ -500,15 +502,23 @@ button.simular {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 8px;
+  padding: 3px 6px;
   text-align: left;
-  border-color: color-mix(in srgb, var(--suave) 40%, transparent);
+  font-size: 12.5px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+}
+
+.paleta button:hover {
+  background: var(--muted);
+  border-color: var(--border);
 }
 
 .paleta .icono {
   flex: none;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 30px;
 }
 
 .propiedades {
@@ -890,10 +900,21 @@ kbd {
 .menu summary {
   list-style: none;
   cursor: pointer;
-  padding: 8px 14px;
-  border: 1px solid var(--borde, color-mix(in srgb, var(--texto) 25%, transparent));
-  border-radius: 8px;
+  padding: 0 8px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: var(--muted-foreground);
+  border: 1px solid transparent;
+  border-radius: 6px;
   user-select: none;
+}
+
+.menu summary:hover {
+  background: var(--muted);
+  color: var(--foreground);
 }
 
 .menu summary::-webkit-details-marker {
@@ -901,7 +922,8 @@ kbd {
 }
 
 .menu[open] summary {
-  background: color-mix(in srgb, var(--texto) 8%, transparent);
+  background: var(--muted);
+  color: var(--foreground);
 }
 
 .menu-lista {
@@ -912,19 +934,20 @@ kbd {
   min-width: 260px;
   display: flex;
   flex-direction: column;
-  padding: 6px;
-  border-radius: 10px;
-  background: var(--fondo);
-  border: 1px solid color-mix(in srgb, var(--texto) 20%, transparent);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  padding: 4px;
+  border-radius: 6px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
 }
 
 .menu-lista button {
   text-align: left;
   border: none;
   background: none;
-  padding: 8px 10px;
-  border-radius: 6px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 12.5px;
 }
 
 .menu-lista button:hover {
@@ -1047,4 +1070,5 @@ kbd {
 .bienvenida ol {
   margin: 0.4rem 0 0.6rem;
   padding-left: 1.2rem;
+}
 }

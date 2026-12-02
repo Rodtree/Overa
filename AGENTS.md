@@ -85,9 +85,23 @@ dejes por las dudas.
 | 5. Símbolos y propiedades | Hecho y confirmado por Rodrigo |
 | 6. Simulación visual | Hecho y confirmado por Rodrigo |
 | 7. Guardar y exportar | Hecho y confirmado por Rodrigo |
-| 8. Publicación | En curso: falta que Rodrigo y un compañero armen un TP completo sin ayuda |
+| 8. Publicación | En curso: interfaz nueva (diseño de Lovable) en pasos; falta la prueba con TP reales |
 
 ### Paso actual
+
+**Interfaz nueva (diseño de Lovable, en pasos; Rodrigo confirma cada uno).** Referencia: el zip de Lovable (TanStack + shadcn, solo maqueta)
+no está en el repo; se porta a mano. Paso 1 hecho: estructura de paneles. Pendiente: 2) mejorar el lienzo/paleta/propiedades con el
+estilo nuevo, 3) afinar barra de simulación y atajos, 4) celular a fondo (hojas deslizables, título editable, menú "⋯").
+- Tailwind v4 **sin preflight** (`app/src/shell/shell.css`): capas `theme, legacy, base, components, utilities`. Todo `index.css`
+  está dentro de `@layer legacy { … }` (lo viejo pierde contra las utilidades). Tokens de color en `shell.css` (acento índigo/violeta,
+  superficies, `--background`…); `--fondo/--texto/--suave` viejos ahora siguen a la paleta nueva. Tema por `data-tema` (siempre puesto
+  en `main.tsx`); variante `dark:` = `[data-tema='oscuro'] *`. Los botones nuevos llevan la clase `rr` (reinicio solo para ellos).
+- `app/src/shell/`: `layout.ts` (`usePanel`, `useLayout`), `LayoutProvider.tsx` (modo enfoque Tab, atajos A/P/S), `PanelLateral.tsx`
+  (tira de 40 px, vista al pasar el mouse, borde redimensionable; en celular se superpone), `BarraSuperior`, `BarraFlotante`
+  (deshacer/rehacer/rotar/borrar/zoom), `BarraSimulacion` (reloj, avisos, velocidad; se expande hacia arriba), `Bienvenida`.
+- `Editor` ahora recibe `pestana`, `onPestana`, `oscuro`, `onTema`, `ejemplos` (contenido de la pestaña) y `abrir`; `App` solo lo arma.
+  El contenedor lleva las clases `editor` y `simulando` (el CSS de cables vivos depende de ellas). Fuentes Inter/JetBrains Mono por Google Fonts.
+- Sin hacer todavía: limpiar CSS viejo que quedó sin uso (`.cabecera`, `.pestanas`, `.area`, `.marco`, `.bienvenida`).
 
 Claude hace la interfaz (bloques 4–8). El agente externo (ChatGPT) hace la rutina de cierre y tareas chicas en
 ramas `gpt/*`. Bloque 7 (guardar y exportar) confirmado; rutina de cierre hecha y unida a `main` (94 pruebas; informe de errores sin hallazgos

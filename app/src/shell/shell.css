@@ -1,0 +1,218 @@
+/*
+ * Interfaz nueva (diseño de Lovable): Tailwind v4 sin el reinicio global (preflight), para no tocar el
+ * dibujo ni los paneles viejos, que viven en la capa `legacy` de index.css.
+ * Orden de capas: lo viejo queda debajo de todo, y las utilidades de Tailwind ganan.
+ */
+@layer theme, legacy, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./";
+@source "../editor";
+
+@custom-variant dark (&:is([data-tema='oscuro'] *));
+
+@theme inline {
+  --color-panel: var(--panel);
+  --color-acento: var(--acento);
+  --color-acento-hover: var(--acento-hover);
+  --color-acento-suave: var(--acento-suave);
+  --color-acento-borde: var(--acento-borde);
+  --color-simbolo: var(--simbolo);
+  --color-seleccion: var(--seleccion);
+  --color-energizado: var(--energizado);
+  --color-energizado-foreground: var(--energizado-foreground);
+  --color-energizado-hover: var(--energizado-hover);
+  --color-falla: var(--falla);
+  --color-aviso: var(--aviso);
+  --color-cond-l1: var(--cond-l1);
+  --color-cond-l2: var(--cond-l2);
+  --color-cond-l3: var(--cond-l3);
+  --color-cond-n: var(--cond-n);
+  --color-cond-pe-verde: var(--cond-pe-verde);
+  --color-cond-pe-amarillo: var(--cond-pe-amarillo);
+  --color-cond-pos: var(--cond-pos);
+  --color-cond-neg: var(--cond-neg);
+  --color-grilla: var(--grilla);
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 6px;
+  --background: oklch(0.973 0.008 293.9);
+  --foreground: oklch(0.222 0.048 287.3);
+  --card: oklch(1.000 0.000 89.9);
+  --card-foreground: oklch(0.222 0.048 287.3);
+  --popover: oklch(1.000 0.000 89.9);
+  --popover-foreground: oklch(0.222 0.048 287.3);
+  --primary: oklch(0.457 0.215 277.0);
+  --primary-foreground: oklch(1.000 0.000 89.9);
+  --secondary: oklch(0.949 0.012 291.3);
+  --secondary-foreground: oklch(0.222 0.048 287.3);
+  --muted: oklch(0.949 0.012 291.3);
+  --muted-foreground: oklch(0.530 0.051 290.1);
+  --accent: oklch(0.962 0.018 272.3);
+  --accent-foreground: oklch(0.398 0.177 277.4);
+  --destructive: oklch(0.535 0.203 27.6);
+  --destructive-foreground: oklch(1.000 0.000 89.9);
+  --border: oklch(0.908 0.024 291.0);
+  --input: oklch(0.908 0.024 291.0);
+  --ring: oklch(0.457 0.215 277.0);
+  --panel: oklch(1.000 0.000 89.9);
+  --acento: oklch(0.457 0.215 277.0);
+  --acento-hover: oklch(0.398 0.177 277.4);
+  --acento-suave: oklch(0.962 0.018 272.3);
+  --acento-borde: oklch(0.870 0.062 274.0);
+  --seleccion: oklch(0.539 0.193 6.5);
+  --energizado: oklch(0.527 0.137 150.1);
+  --energizado-foreground: oklch(1.000 0.000 89.9);
+  --energizado-hover: oklch(0.448 0.108 151.3);
+  --falla: oklch(0.535 0.203 27.6);
+  --aviso: oklch(0.555 0.146 49.0);
+  --cond-l1: oklch(0.459 0.088 57.3);
+  --cond-l2: oklch(0.218 0.000 89.9);
+  --cond-l3: oklch(0.568 0.200 26.4);
+  --cond-n: oklch(0.694 0.128 235.1);
+  --cond-pe-verde: oklch(0.616 0.168 145.4);
+  --cond-pe-amarillo: oklch(0.837 0.171 91.6);
+  --cond-pos: oklch(0.568 0.200 26.4);
+  --cond-neg: oklch(0.357 0.152 268.8);
+  --grilla: oklch(0.853 0.033 293.3);
+}
+
+[data-tema='oscuro'] {
+  color-scheme: dark;
+  --background: oklch(0.169 0.027 290.3);
+  --foreground: oklch(0.931 0.020 292.1);
+  --card: oklch(0.206 0.039 289.4);
+  --card-foreground: oklch(0.931 0.020 292.1);
+  --popover: oklch(0.206 0.039 289.4);
+  --popover-foreground: oklch(0.931 0.020 292.1);
+  --primary: oklch(0.657 0.176 286.1);
+  --primary-foreground: oklch(0.169 0.027 290.3);
+  --secondary: oklch(0.250 0.050 289.0);
+  --secondary-foreground: oklch(0.931 0.020 292.1);
+  --muted: oklch(0.250 0.050 289.0);
+  --muted-foreground: oklch(0.688 0.050 290.4);
+  --accent: oklch(0.243 0.058 285.7);
+  --accent-foreground: oklch(0.837 0.081 290.9);
+  --destructive: oklch(0.655 0.194 24.2);
+  --destructive-foreground: oklch(0.169 0.027 290.3);
+  --border: oklch(0.289 0.063 288.4);
+  --input: oklch(0.289 0.063 288.4);
+  --ring: oklch(0.657 0.176 286.1);
+  --panel: oklch(0.206 0.039 289.4);
+  --acento: oklch(0.657 0.176 286.1);
+  --acento-hover: oklch(0.724 0.140 288.5);
+  --acento-suave: oklch(0.243 0.058 285.7);
+  --acento-borde: oklch(0.365 0.100 285.6);
+  --seleccion: oklch(0.626 0.196 1.8);
+  --energizado: oklch(0.723 0.192 149.6);
+  --energizado-foreground: oklch(0.180 0.036 153.8);
+  --energizado-hover: oklch(0.800 0.182 151.7);
+  --falla: oklch(0.655 0.194 24.2);
+  --aviso: oklch(0.769 0.165 70.1);
+  --cond-l1: oklch(0.594 0.096 60.5);
+  --cond-l2: oklch(0.632 0.027 293.3);
+  --cond-l3: oklch(0.637 0.208 25.3);
+  --cond-n: oklch(0.774 0.115 229.5);
+  --cond-pe-verde: oklch(0.711 0.187 145.7);
+  --cond-pe-amarillo: oklch(0.837 0.171 91.6);
+  --cond-pos: oklch(0.637 0.208 25.3);
+  --cond-neg: oklch(0.579 0.161 272.3);
+  --grilla: oklch(0.307 0.069 287.5);
+}
+
+
+/* Los colores viejos (--fondo, --texto, --suave) pasan a seguir a la paleta nueva. */
+:root {
+  --fondo: var(--background);
+  --texto: var(--foreground);
+  --suave: var(--muted-foreground);
+}
+
+@layer base {
+  .shell { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  .shell :where(.border, .border-b, .border-t, .border-l, .border-r, .border-x, .border-y) { border-color: var(--border); }
+  /* Reinicio solo para los botones y campos nuevos (los viejos conservan su estilo). */
+  button.rr { background: transparent; border: 0 solid; padding: 0; margin: 0; font: inherit; color: inherit; border-radius: 0; cursor: pointer; }
+  button.rr:disabled { cursor: default; }
+  input.rr, select.rr { font: inherit; color: inherit; margin: 0; background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 0 8px; }
+}
+
+@utility lienzo-grilla {
+  background-color: var(--background);
+  background-image: radial-gradient(circle, var(--grilla) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+}
+@utility titulo-panel {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+@utility franja-pe {
+  background: repeating-linear-gradient(90deg, var(--cond-pe-verde) 0 6px, var(--cond-pe-amarillo) 6px 9px);
+}
+
+@keyframes entrar-izq { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+@keyframes entrar-der { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: none; } }
+@keyframes entrar-abajo { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes salir-abajo { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(16px); } }
+@keyframes fundido { from { opacity: 0; } to { opacity: 1; } }
+@keyframes destello { 0%, 100% { box-shadow: inset 0 0 0 1px transparent; } 30% { box-shadow: inset 0 0 0 1px var(--falla); } }
+
+@utility anim-izq { animation: entrar-izq 180ms ease-out both; }
+@utility anim-der { animation: entrar-der 180ms ease-out both; }
+@utility anim-abajo { animation: entrar-abajo 180ms ease-out both; }
+@utility anim-salir { animation: salir-abajo 180ms ease-out both; }
+@utility anim-fundido { animation: fundido 160ms ease-out both; }
+@utility anim-destello { animation: entrar-abajo 180ms ease-out both, destello 900ms ease-out 2; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-izq, .anim-der, .anim-abajo, .anim-salir, .anim-destello { animation: fundido 120ms linear both; }
+  .anim-salir { animation-direction: reverse; }
+  * { transition-property: color, background-color, border-color, opacity !important; }
+}

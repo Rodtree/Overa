@@ -29,14 +29,6 @@ const EJEMPLOS: { id: string; esquema: Esquema; ayuda: string }[] = [
   },
 ]
 
-function bienvenidaVista(): boolean {
-  try {
-    return localStorage.getItem('overa.bienvenida') === '1'
-  } catch {
-    return false
-  }
-}
-
 type Pestana = 'editor' | 'ejemplos'
 
 function pestanaInicial(): Pestana {
@@ -52,15 +44,6 @@ export default function App() {
   const [ejemplo, setEjemplo] = useState(EJEMPLOS[0])
   const [apertura, setApertura] = useState<Apertura>(null)
   const [tema, setTema] = useState<Tema>(() => temaGuardado() ?? temaDelSistema())
-  const [bienvenida, setBienvenida] = useState(() => !bienvenidaVista())
-  const cerrarBienvenida = () => {
-    setBienvenida(false)
-    try {
-      localStorage.setItem('overa.bienvenida', '1')
-    } catch {
-      // Sin almacenamiento: vuelve a aparecer, no pasa nada.
-    }
-  }
   const cambiarTema = () => {
     const nuevo = tema === 'oscuro' ? 'claro' : 'oscuro'
     aplicarTema(nuevo)
@@ -87,77 +70,29 @@ export default function App() {
     }
   }
 
-  return (
-    <main className={pestana === 'editor' ? 'ancho' : ''}>
-      <header className="cabecera">
-        <div>
-          <h1>Overá</h1>
-          <p className="sub">Simulador de circuitos de mando y potencia</p>
-        </div>
+  const ejemplos = (
+    <>
+      <div className="fila barra">
+        <select value={ejemplo.id} onChange={(e) => setEjemplo(EJEMPLOS.find((x) => x.id === e.target.value)!)}>
+          {EJEMPLOS.map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.esquema.titulo}
+            </option>
+          ))}
+        </select>
         <button
-          className="tema"
-          role="switch"
-          aria-checked={tema === 'oscuro'}
-          aria-label="Modo oscuro"
-          title={tema === 'oscuro' ? 'Pasar a modo claro' : 'Pasar a modo oscuro'}
-          onClick={cambiarTema}
+          onClick={() => {
+            setApertura((a) => ({ esquema: ejemplo.esquema, n: (a?.n ?? 0) + 1 }))
+            elegir('editor')
+          }}
+          title="Abre este ejemplo en el editor para modificarlo. Lo que tenías dibujado vuelve con deshacer."
         >
-          {tema === 'oscuro' ? '☀' : '☾'}
+          Abrir en el editor
         </button>
-        <div className="pestanas" role="tablist">
-          <button role="tab" aria-selected={pestana === 'editor'} className={pestana === 'editor' ? 'elegido' : ''} onClick={() => elegir('editor')}>
-            Editor
-          </button>
-          <button role="tab" aria-selected={pestana === 'ejemplos'} className={pestana === 'ejemplos' ? 'elegido' : ''} onClick={() => elegir('ejemplos')}>
-            Ejemplos
-          </button>
-        </div>
-      </header>
-
-      {bienvenida && (
-        <aside className="bienvenida" aria-label="Primeros pasos">
-          <strong>Primeros pasos</strong>
-          <ol>
-            <li>Elegí un símbolo en la paleta y tocá el lienzo para colocarlo.</li>
-            <li>Tocá un borne y después otro para cablearlos (tocar el fondo deja un quiebre).</li>
-            <li>Apretá <b>Simular</b> y accioná los pulsadores tocándolos en el dibujo.</li>
-            <li>
-              ¿Querés ver uno armado? En <b>Ejemplos</b> hay tres, y con <b>Archivo</b> podés guardar, compartir un link,
-              exportar a PDF o abrir un <code>.cad</code> de CADe_SIMU.
-            </li>
-          </ol>
-          <button onClick={cerrarBienvenida}>Entendido</button>
-        </aside>
-      )}
-
-      {/* El editor queda montado (oculto) al ir a Ejemplos, así no se pierde el deshacer. */}
-      <div hidden={pestana !== 'editor'}>
-        <Editor activo={pestana === 'editor'} abrir={apertura} />
       </div>
-
-      {pestana === 'ejemplos' && (
-        <>
-          <div className="fila barra">
-            <select value={ejemplo.id} onChange={(e) => setEjemplo(EJEMPLOS.find((x) => x.id === e.target.value)!)}>
-              {EJEMPLOS.map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.esquema.titulo}
-                </option>
-              ))}
-            </select>
-            <button
-              onClick={() => {
-                setApertura((a) => ({ esquema: ejemplo.esquema, n: (a?.n ?? 0) + 1 }))
-                elegir('editor')
-              }}
-              title="Abre este ejemplo en el editor para modificarlo. Lo que tenías dibujado vuelve con deshacer."
-            >
-              Abrir en el editor
-            </button>
-          </div>
-          <VistaEjemplo key={ejemplo.id} esquema={ejemplo.esquema} ayuda={ejemplo.ayuda} />
-        </>
-      )}
-    </main>
+      <VistaEjemplo key={ejemplo.id} esquema={ejemplo.esquema} ayuda={ejemplo.ayuda} />
+    </>
   )
+
+  return <Editor pestana={pestana} onPestana={elegir} oscuro={tema === 'oscuro'} onTema={cambiarTema} ejemplos={ejemplos} abrir={apertura} />
 }

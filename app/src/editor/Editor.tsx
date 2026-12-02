@@ -1,7 +1,17 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react'
+import { Bell, ChevronsLeft, ChevronsRight, Cable, Cpu, Gauge, Lightbulb, Pin, PinOff, Shield, SlidersHorizontal, Timer, ToggleLeft, Zap } from 'lucide-react'
 import type { Esquema } from '../motor-pkg/motor.js'
-import { PanelSimulacion } from '../PanelSimulacion'
 import { useSimulacion } from '../useSimulacion'
+import { BarraFlotante } from '../shell/BarraFlotante'
+import { BarraSimulacion } from '../shell/BarraSimulacion'
+import { BarraSuperior, type PestanaApp } from '../shell/BarraSuperior'
+import { Bienvenida } from '../shell/Bienvenida'
+import { useLayout, usePanel } from '../shell/layout'
+import { LayoutProvider } from '../shell/LayoutProvider'
+import { CabeceraPanel, PanelLateral } from '../shell/PanelLateral'
+import { BotonIcono } from '../shell/ui'
+import { cn } from '../shell/utils'
+import { useIsMobile } from '../shell/useIsMobile'
 import { Leyenda } from './Leyenda'
 import { MenuArchivo } from './MenuArchivo'
 import { reacomodar } from './rutear'
@@ -52,11 +62,64 @@ const igual = (a: Esquema, b: Esquema) => a === b || JSON.stringify(a) === JSON.
 /** Pedido de abrir un esquema en el editor; `n` cambia en cada pedido. */
 export type Apertura = { esquema: Esquema; n: number } | null
 
-/**
- * `activo`: la pestaña Editor está a la vista (si no, los atajos de teclado no actúan).
- * `abrir`: esquema que se abre reemplazando el dibujo (se puede deshacer).
- */
-export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Apertura }) {
+const TIRA_PALETA = [
+  { icono: Zap, etiqueta: 'Componentes' },
+  { icono: Shield, etiqueta: 'Protecciones' },
+  { icono: ToggleLeft, etiqueta: 'Mando y pulsadores' },
+  { icono: Cpu, etiqueta: 'Contactores y relés' },
+  { icono: Timer, etiqueta: 'Temporizadores' },
+  { icono: Lightbulb, etiqueta: 'Señalización' },
+  { icono: Gauge, etiqueta: 'Motores' },
+  { icono: Cable, etiqueta: 'Bornes y uniones' },
+]
+const TIRA_PROPIEDADES = [
+  { icono: SlidersHorizontal, etiqueta: 'Propiedades' },
+  { icono: Bell, etiqueta: 'Ayuda' },
+]
+
+interface PropsEditor {
+  /** Pestaña de la app. Con `ejemplos` el editor queda montado pero oculto (no se pierde el deshacer). */
+  pestana: PestanaApp
+  onPestana: (p: PestanaApp) => void
+  oscuro: boolean
+  onTema: () => void
+  /** Contenido de la pestaña Ejemplos. */
+  ejemplos: ReactNode
+  /** Esquema que se abre reemplazando el dibujo (se puede deshacer). */
+  abrir?: Apertura
+}
+
+export function Editor(p: PropsEditor) {
+  return (
+    <LayoutProvider activo={p.pestana === 'editor'}>
+      <EditorInterno {...p} />
+    </LayoutProvider>
+  )
+}
+
+function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = null }: PropsEditor) {
+  const activo = pestana === 'editor'
+  const movil = useIsMobile()
+  const { enfoque, registrarAtajos } = useLayout()
+  const paleta = usePanel('paleta', { abierto: true, ancho: 264 })
+  const propiedades = usePanel('propiedades', { abierto: false, ancho: 288 })
+  const panelSim = usePanel('simulacion', { abierto: false, ancho: 180 }, [120, 480])
+  const [fijado, setFijado] = useState(false)
+  const [bienvenida, setBienvenida] = useState(() => {
+    try {
+      return localStorage.getItem('overa.bienvenida') !== '1'
+    } catch {
+      return false
+    }
+  })
+  const cerrarBienvenida = () => {
+    setBienvenida(false)
+    try {
+      localStorage.setItem('overa.bienvenida', '1')
+    } catch {
+      // Sin almacenamiento: vuelve a aparecer, no pasa nada.
+    }
+  }
   const [historia, setHistoria] = useState<Historia>(() => ({ pasado: [], presente: cargarBorrador(), futuro: [] }))
   const [seleccion, setSeleccion] = useState<Seleccion>(null)
   const [cableando, setCableando] = useState<Cableado>(null)
@@ -75,6 +138,25 @@ export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Aper
   const marcados = useMemo(() => new Set(repetidos.flatMap((r) => r.ids)), [repetidos])
   const accionesArchivo = useRef<{ guardar: () => void; abrir: () => void } | null>(null)
   const sim = useSimulacion(esquema, simulando, !activo)
+
+  const { setAbierto: cerrarPaleta } = paleta
+  const { setAbierto: abrirPropiedades } = propiedades
+  // En el celular los paneles tapan el lienzo: empiezan cerrados.
+  useEffect(() => {
+    if (!movil) return
+    cerrarPaleta(false)
+    abrirPropiedades(false)
+  }, [movil, cerrarPaleta, abrirPropiedades])
+  // Propiedades se abre sola al elegir algo y se cierra al soltar, salvo que esté fijado.
+  const hayEleccion = seleccion !== null
+  useEffect(() => {
+    if (movil) return
+    if (hayEleccion) abrirPropiedades(true)
+    else if (!fijado) abrirPropiedades(false)
+  }, [hayEleccion, fijado, movil, abrirPropiedades])
+  useEffect(() => {
+    registrarAtajos({ a: paleta.alternar, p: propiedades.alternar, s: panelSim.alternar })
+  }, [registrarAtajos, paleta.alternar, propiedades.alternar, panelSim.alternar])
 
   // Borrador automático: si se cierra la pestaña, el dibujo sigue ahí.
   useEffect(() => {
@@ -353,66 +435,63 @@ export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Aper
     return () => window.removeEventListener('keydown', tecla)
   }, [deshacer, rehacer, rotarSeleccion, borrarSeleccion, copiarSeleccion, pegarRecorte, empujar, seleccion, simulando, activo, esquema, cableando])
 
-  return (
-    <div className={`editor ${simulando ? 'simulando' : ''}`}>
-      <div className="fila barra">
-        <Campo
-          className="titulo"
-          valor={esquema.titulo ?? ''}
-          aplicar={(v) => actualizar((e) => ({ ...e, titulo: v.trim() || 'Esquema nuevo' }))}
-          aria-label="Título del esquema"
-          disabled={simulando}
-        />
-        <button
-          className={`simular ${simulando ? 'elegido' : ''}`}
-          onClick={() => {
-            setSimulando(!simulando)
-            setSeleccion(null)
-            setCableando(null)
-          }}
-        >
-          {simulando ? '■ Volver a editar' : '▶ Simular'}
-        </button>
-        {!simulando && (
-          <>
-            <button onClick={deshacer} disabled={!historia.pasado.length} title="Deshacer (Ctrl+Z)">
-              ↶
-            </button>
-            <button onClick={rehacer} disabled={!historia.futuro.length} title="Rehacer (Ctrl+Y)">
-              ↷
-            </button>
-          </>
-        )}
-        <MenuArchivo esquema={esquema} abrir={abrirEsquema} nuevo={nuevo} lienzo={lienzoParaExportar} avisar={avisar} accionesRef={accionesArchivo} />
-        {aviso && (
-          <span className="aviso-archivo" role="status" key={aviso.n}>
-            {aviso.texto}
-          </span>
-        )}
-        <span className="separador" />
-        <button onClick={() => zoom(1 / 1.25)} title="Alejar">
-          −
-        </button>
-        <button onClick={() => zoom(1.25)} title="Acercar">
-          +
-        </button>
-        <button onClick={encuadrar} title="Ver todo el dibujo">
-          Encuadrar
-        </button>
-      </div>
+  const alternarSimulacion = () => {
+    setSimulando(!simulando)
+    setSeleccion(null)
+    setCableando(null)
+  }
 
-      {!simulando && repetidos.length > 0 && (
-        <ul className="avisos-dibujo" role="status">
-          {repetidos.map((r) => (
-            <li key={r.nombre}>⚠ {avisoRepetidos(r)}</li>
-          ))}
-        </ul>
+  const titulo = (
+    <Campo
+      className="rr h-7 w-[min(260px,38vw)] min-w-0 flex-none text-center text-[13px] font-medium outline-hidden hover:border-border focus:border-acento"
+      valor={esquema.titulo ?? ''}
+      aplicar={(v) => actualizar((e) => ({ ...e, titulo: v.trim() || 'Esquema nuevo' }))}
+      aria-label="Título del esquema"
+      disabled={simulando}
+    />
+  )
+
+  return (
+    <div className={cn('shell editor flex h-dvh flex-col overflow-hidden bg-background text-foreground', simulando && 'simulando')}>
+      <BarraSuperior
+        archivo={<MenuArchivo esquema={esquema} abrir={abrirEsquema} nuevo={nuevo} lienzo={lienzoParaExportar} avisar={avisar} accionesRef={accionesArchivo} />}
+        titulo={titulo}
+        pestana={pestana}
+        onPestana={onPestana}
+        oscuro={oscuro}
+        onTema={onTema}
+        simulando={simulando}
+        onSimular={alternarSimulacion}
+        sinSimular={!activo}
+        conTitulo={activo}
+        movil={movil}
+      />
+
+      {!activo && (
+        <div className="min-h-0 flex-1 overflow-auto">
+          <div className="mx-auto max-w-[900px] px-4 pt-4 pb-10 leading-normal">{ejemplos}</div>
+        </div>
       )}
 
-      <div className="area">
-        {!simulando && <Paleta agregar={agregarSimbolo} />}
+      <div className={cn('relative min-h-0 flex-1', activo ? 'flex' : 'hidden')}>
+        <PanelLateral lado="izq" panel={paleta} iconosTira={TIRA_PALETA} oculto={enfoque || simulando} movil={movil} animacion="anim-izq">
+          <CabeceraPanel titulo="Componentes">
+            <BotonIcono etiqueta="Plegar (A)" onClick={() => paleta.setAbierto(false)}>
+              <ChevronsLeft className="h-4 w-4" />
+            </BotonIcono>
+          </CabeceraPanel>
+          <div className="min-h-0 flex-1 overflow-y-auto p-2">
+            <Paleta
+              agregar={(id) => {
+                agregarSimbolo(id)
+                if (movil) paleta.setAbierto(false)
+              }}
+            />
+          </div>
+        </PanelLateral>
+
         <div
-          className="marco"
+          className="relative min-w-0 flex-1 overflow-hidden bg-background"
           ref={contenedor}
           onDragOver={(e) => e.dataTransfer.types.includes('text/overa-simbolo') && e.preventDefault()}
           onDrop={soltarSimbolo}
@@ -430,6 +509,36 @@ export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Aper
             vivo={simulando ? sim : undefined}
             marcados={simulando ? undefined : marcados}
           />
+          <div className="absolute top-3 left-1/2 z-10 -translate-x-1/2">
+            <BarraFlotante
+              editable={!simulando}
+              puedeDeshacer={historia.pasado.length > 0}
+              puedeRehacer={historia.futuro.length > 0}
+              hayAlgoElegido={seleccion !== null}
+              zoom={Math.round(vista.escala * 100)}
+              onDeshacer={deshacer}
+              onRehacer={rehacer}
+              onRotar={rotarSeleccion}
+              onBorrar={borrarSeleccion}
+              onZoomMenos={() => zoom(1 / 1.25)}
+              onZoomMas={() => zoom(1.25)}
+              onEncuadrar={encuadrar}
+              onPaleta={movil ? () => (propiedades.setAbierto(false), paleta.alternar()) : undefined}
+              onPropiedades={movil ? () => (paleta.setAbierto(false), propiedades.alternar()) : undefined}
+            />
+          </div>
+          {aviso && (
+            <span className="aviso-archivo anim-fundido absolute top-14 right-3 z-10" role="status" key={aviso.n}>
+              {aviso.texto}
+            </span>
+          )}
+          {!simulando && repetidos.length > 0 && (
+            <ul className="avisos-dibujo absolute top-14 left-1/2 z-10 max-w-[92%] -translate-x-1/2" role="status">
+              {repetidos.map((r) => (
+                <li key={r.nombre}>⚠ {avisoRepetidos(r)}</li>
+              ))}
+            </ul>
+          )}
           {cableando && (
             <p className="cartel">
               Tocá el fondo para hacer un quiebre, y un borne o un cable para terminar (Esc o Supr lo descarta)
@@ -438,20 +547,47 @@ export function Editor({ activo, abrir = null }: { activo: boolean; abrir?: Aper
               </button>
             </p>
           )}
+          {simulando && (
+            <div className="absolute bottom-3 left-3 z-10 max-w-[92%]">
+              <Leyenda estado={sim.estado} />
+            </div>
+          )}
+          {enfoque && (
+            <div className="anim-fundido absolute top-14 left-1/2 z-10 -translate-x-1/2 rounded-[6px] border bg-panel px-2 py-1 text-[11.5px] text-muted-foreground">
+              Modo enfoque · tocá <span className="font-mono">Tab</span> para volver
+            </div>
+          )}
+          {bienvenida && !simulando && (
+            <div className="absolute bottom-6 left-1/2 z-20 -translate-x-1/2">
+              <Bienvenida onCerrar={cerrarBienvenida} onEjemplos={() => onPestana('ejemplos')} />
+            </div>
+          )}
         </div>
-        {!simulando && (
-          <Propiedades
-            esquema={esquema}
-            seleccion={seleccion}
-            cambiar={actualizar}
-            rotar={rotarSeleccion}
-            borrar={borrarSeleccion}
-          />
-        )}
+
+        <PanelLateral lado="der" panel={propiedades} iconosTira={TIRA_PROPIEDADES} oculto={enfoque || simulando} movil={movil} animacion="anim-der">
+          <CabeceraPanel titulo="Propiedades">
+            {!movil && (
+              <BotonIcono etiqueta={fijado ? 'Soltar el panel' : 'Fijar el panel'} activo={fijado} onClick={() => setFijado(!fijado)}>
+                {fijado ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
+              </BotonIcono>
+            )}
+            <BotonIcono
+              etiqueta="Plegar (P)"
+              onClick={() => {
+                setFijado(false)
+                propiedades.setAbierto(false)
+              }}
+            >
+              <ChevronsRight className="h-4 w-4" />
+            </BotonIcono>
+          </CabeceraPanel>
+          <div className="min-h-0 flex-1 overflow-y-auto p-3">
+            <Propiedades esquema={esquema} seleccion={seleccion} cambiar={actualizar} rotar={rotarSeleccion} borrar={borrarSeleccion} />
+          </div>
+        </PanelLateral>
       </div>
 
-      {simulando && <Leyenda estado={sim.estado} />}
-      {simulando && <PanelSimulacion sim={sim} />}
+      {activo && <BarraSimulacion sim={sim} simulando={simulando} expandido={panelSim.abierto} altura={panelSim.ancho} onAlternar={panelSim.alternar} onAltura={panelSim.setAncho} movil={movil} />}
     </div>
   )
 }
