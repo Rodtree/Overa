@@ -103,6 +103,10 @@ Propiedades y Ayuda), propiedades rediseñadas, `shell/Ayuda.tsx`. Paso 3 hecho:
   El contenedor lleva las clases `editor` y `simulando` (el CSS de cables vivos depende de ellas). Fuentes Inter/JetBrains Mono por Google Fonts.
 - Sin hacer todavía: limpiar CSS viejo que quedó sin uso (`.cabecera`, `.pestanas`, `.area`, `.marco`, `.bienvenida`).
 
+En rama `gpt/planes-app-descargas` se documentan por separado el plan de escritorio con Tauri y el
+plan del sitio informativo/descargas: `docs/PLAN-APP-ESCRITORIO.md` y
+`docs/PLAN-WEB-DESCARGAS.md`. Son propuestas; todavía no se implementó la app ni se publicaron instaladores.
+
 Claude hace la interfaz (bloques 4–8). El agente externo (ChatGPT) hace la rutina de cierre y tareas chicas en
 ramas `gpt/*`. Bloque 7 (guardar y exportar) confirmado; rutina de cierre hecha y unida a `main` (94 pruebas; informe de errores sin hallazgos
 confirmados, solo un posible rAF activo al pausar, `useSimulacion.ts`, sin medir). Bloque 8 en curso (hecho: cartel de primeros pasos con `overa.bienvenida`, metadatos y `manifest.webmanifest`, ícono propio, README al día; falta la prueba con TP reales). Menú **Archivo** (`editor/MenuArchivo.tsx`):
