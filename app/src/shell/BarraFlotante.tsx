@@ -20,7 +20,7 @@ type Props = {
   onPropiedades?: () => void
 }
 
-const Sep = () => <span className="mx-0.5 h-5 w-px shrink-0 bg-border" />
+const Sep = () => <span className="mx-1 h-6 w-px shrink-0 bg-border" />
 
 /** Barra de herramientas flotante, arriba al centro del lienzo. */
 export function BarraFlotante(p: Props) {
@@ -28,46 +28,46 @@ export function BarraFlotante(p: Props) {
     <div
       role="toolbar"
       aria-label="Herramientas del lienzo"
-      className="anim-fundido flex max-w-[calc(100vw-16px)] items-center gap-0.5 overflow-x-auto rounded-[6px] border bg-panel p-1 shadow-sm"
+      className="anim-fundido flex max-w-[calc(100vw-16px)] items-center gap-0.5 overflow-x-auto rounded-[6px] border bg-panel p-1.5 shadow-sm"
     >
       {p.onPaleta && p.editable && (
         <BotonIcono etiqueta="Componentes (A)" onClick={p.onPaleta}>
-          <Shapes className="h-4 w-4" />
+          <Shapes className="h-5 w-5" />
         </BotonIcono>
       )}
       {p.onPropiedades && p.editable && (
         <BotonIcono etiqueta="Propiedades (P)" onClick={p.onPropiedades}>
-          <SlidersHorizontal className="h-4 w-4" />
+          <SlidersHorizontal className="h-5 w-5" />
         </BotonIcono>
       )}
       {(p.onPaleta || p.onPropiedades) && p.editable && <Sep />}
       {p.editable && (
         <>
           <BotonIcono etiqueta="Deshacer (Ctrl Z)" disabled={!p.puedeDeshacer} onClick={p.onDeshacer}>
-            <Undo2 className="h-4 w-4" />
+            <Undo2 className="h-5 w-5" />
           </BotonIcono>
           <BotonIcono etiqueta="Rehacer (Ctrl Y)" disabled={!p.puedeRehacer} onClick={p.onRehacer}>
-            <Redo2 className="h-4 w-4" />
+            <Redo2 className="h-5 w-5" />
           </BotonIcono>
           <Sep />
           <BotonIcono etiqueta="Rotar (R)" disabled={!p.hayAlgoElegido} onClick={p.onRotar}>
-            <RotateCw className="h-4 w-4" />
+            <RotateCw className="h-5 w-5" />
           </BotonIcono>
           <BotonIcono etiqueta="Borrar (Supr)" disabled={!p.hayAlgoElegido} onClick={p.onBorrar}>
-            <Eraser className="h-4 w-4" />
+            <Eraser className="h-5 w-5" />
           </BotonIcono>
           <Sep />
         </>
       )}
       <BotonIcono etiqueta="Alejar" onClick={p.onZoomMenos}>
-        <Minus className="h-4 w-4" />
+        <Minus className="h-5 w-5" />
       </BotonIcono>
-      <span className="w-11 shrink-0 text-center font-mono text-[11.5px] tabular-nums text-muted-foreground">{p.zoom}%</span>
+      <span className="hidden w-14 shrink-0 text-center font-mono text-[13px] tabular-nums text-muted-foreground sm:inline">{p.zoom}%</span>
       <BotonIcono etiqueta="Acercar" onClick={p.onZoomMas}>
-        <Plus className="h-4 w-4" />
+        <Plus className="h-5 w-5" />
       </BotonIcono>
       <BotonIcono etiqueta="Ver todo el dibujo" onClick={p.onEncuadrar}>
-        <Maximize className="h-4 w-4" />
+        <Maximize className="h-5 w-5" />
       </BotonIcono>
     </div>
   )

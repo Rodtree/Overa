@@ -29,7 +29,7 @@ const ATAJOS: [string[], string][] = [
 
 export function Ayuda() {
   return (
-    <div className="flex flex-col gap-4 text-[12.5px]">
+    <div className="flex flex-col gap-4 text-[14px]">
       <section>
         <h3 className="titulo-panel mb-2">Cómo se usa</h3>
         <dl className="m-0 flex flex-col gap-2">
@@ -45,7 +45,7 @@ export function Ayuda() {
         <h3 className="titulo-panel mb-2">Atajos</h3>
         <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
           {ATAJOS.map(([teclas, d]) => (
-            <li key={d} className="grid grid-cols-[104px_minmax(0,1fr)] items-start gap-2">
+            <li key={d} className="grid grid-cols-[120px_minmax(0,1fr)] items-start gap-2">
               <span className="flex flex-wrap items-center gap-0.5">
                 {teclas.map((t, i) => (
                   <span key={t} className="flex items-center gap-0.5">

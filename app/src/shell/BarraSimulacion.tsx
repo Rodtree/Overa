@@ -29,14 +29,14 @@ const COLOR = { falla: 'text-falla', aviso: 'text-aviso', info: 'text-acento' } 
 
 function Lista({ avisos, simulando }: { avisos: Aviso[]; simulando: boolean }) {
   if (!avisos.length)
-    return <p className="m-0 p-3 text-[12px] text-muted-foreground">{simulando ? 'Sin avisos por ahora.' : 'Sin avisos. Tocá Simular para probar el esquema.'}</p>
+    return <p className="m-0 p-3 text-[13px] text-muted-foreground">{simulando ? 'Sin avisos por ahora.' : 'Sin avisos. Tocá Simular para probar el esquema.'}</p>
   return (
     <ul className="m-0 list-none divide-y p-0">
       {avisos.map((a, i) => {
         const Icono = ICONO[a.tipo]
         return (
-          <li key={i} className={cn('grid grid-cols-[16px_minmax(0,1fr)] items-start gap-2 px-3 py-1.5 text-[12.5px]', a.tipo === 'falla' ? 'anim-destello' : 'anim-abajo')}>
-            <Icono className={cn('mt-0.5 h-3.5 w-3.5', COLOR[a.tipo])} />
+          <li key={i} className={cn('grid grid-cols-[16px_minmax(0,1fr)] items-start gap-2 px-3 py-1.5 text-[13.5px]', a.tipo === 'falla' ? 'anim-destello' : 'anim-abajo')}>
+            <Icono className={cn('mt-0.5 h-4 w-4', COLOR[a.tipo])} />
             <span className="min-w-0">{a.texto}</span>
           </li>
         )
@@ -55,7 +55,7 @@ function Reloj({ reloj }: { reloj: { readonly current: number } }) {
   const s = t / 1000
   const m = Math.floor(s / 60)
   return (
-    <span className="w-[86px] shrink-0 font-mono text-[13px] tabular-nums">
+    <span className="w-[104px] shrink-0 font-mono text-[15px] tabular-nums">
       {String(m).padStart(2, '0')}:{(s - m * 60).toFixed(1).padStart(4, '0')} s
     </span>
   )
@@ -108,9 +108,9 @@ export function BarraSimulacion({ sim, simulando, expandido, altura, onAlternar,
           </div>
         </div>
       )}
-      <div className="flex h-10 items-center gap-1 overflow-x-auto px-2 sm:gap-3 sm:px-3">
+      <div className="flex h-12 items-center gap-1 overflow-x-auto px-2 sm:gap-4 sm:px-4">
         <Reloj reloj={sim.reloj} />
-        <span className="flex shrink-0 items-center gap-1.5 text-[12px]">
+        <span className="flex shrink-0 items-center gap-2 text-[13.5px]">
           <span className={cn('h-2 w-2 rounded-full', simulando && !pausado ? 'bg-energizado' : simulando ? 'bg-aviso' : 'bg-muted-foreground')} />
           {simulando ? (pausado ? 'En pausa' : 'Simulando') : 'Detenido'}
         </span>
@@ -118,29 +118,29 @@ export function BarraSimulacion({ sim, simulando, expandido, altura, onAlternar,
           type="button"
           onClick={onAlternar}
           aria-expanded={expandido}
-          className="rr flex h-7 shrink-0 items-center gap-1.5 rounded-[6px] px-2 text-[12px] hover:bg-muted"
+          className="rr flex h-9 shrink-0 items-center gap-2 rounded-[8px] px-2.5 text-[13.5px] hover:bg-muted"
         >
-          <AlertTriangle className={cn('h-3.5 w-3.5', fallas ? 'text-falla' : 'text-muted-foreground')} />
+          <AlertTriangle className={cn('h-4 w-4', fallas ? 'text-falla' : 'text-muted-foreground')} />
           <span className="font-mono">{avisos.length}</span>
           <span className="hidden sm:inline">{avisos.length === 1 ? 'aviso' : 'avisos'}</span>
         </button>
         <div className="ml-auto flex shrink-0 items-center gap-0.5">
           {simulando && (
             <>
-              <BotonIcono etiqueta={pausado ? 'Reanudar' : 'Pausa'} onClick={() => sim.setVelocidad(pausado ? velocidadElegida : 0)} className={movil ? 'h-9 w-9' : ''}>
-                {pausado ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+              <BotonIcono etiqueta={pausado ? 'Reanudar' : 'Pausa'} onClick={() => sim.setVelocidad(pausado ? velocidadElegida : 0)} className={movil ? 'h-10 w-10' : ''}>
+                {pausado ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
               </BotonIcono>
-              <BotonIcono etiqueta="Siguiente cambio" disabled={!pausado} onClick={sim.pasoAPaso} className={movil ? 'h-9 w-9' : ''}>
-                <StepForward className="h-3.5 w-3.5" />
+              <BotonIcono etiqueta="Siguiente cambio" disabled={!pausado} onClick={sim.pasoAPaso} className={movil ? 'h-10 w-10' : ''}>
+                <StepForward className="h-4 w-4" />
               </BotonIcono>
-              <BotonIcono etiqueta="Reiniciar la simulación" disabled={!reiniciando} onClick={sim.reiniciar} className={movil ? 'h-9 w-9' : ''}>
-                <RotateCcw className="h-3.5 w-3.5" />
+              <BotonIcono etiqueta="Reiniciar la simulación" disabled={!reiniciando} onClick={sim.reiniciar} className={movil ? 'h-10 w-10' : ''}>
+                <RotateCcw className="h-4 w-4" />
               </BotonIcono>
               <select
                 aria-label="Velocidad"
                 value={velocidadElegida}
                 onChange={(e) => sim.setVelocidad(Number(e.target.value))}
-                className="rr h-7 max-w-[130px] cursor-pointer bg-panel text-[12px] text-muted-foreground hover:bg-muted"
+                className="rr h-9 max-w-[150px] cursor-pointer bg-panel text-[13.5px] text-muted-foreground hover:bg-muted"
               >
                 {VELOCIDADES.map((v) => (
                   <option key={v.valor} value={v.valor}>
@@ -156,7 +156,7 @@ export function BarraSimulacion({ sim, simulando, expandido, altura, onAlternar,
                 <Kbd>S</Kbd>
               </span>
               <BotonIcono etiqueta={expandido ? 'Contraer panel' : 'Expandir panel'} onClick={onAlternar}>
-                <ChevronUp className={cn('h-4 w-4 transition-transform duration-150', expandido && 'rotate-180')} />
+                <ChevronUp className={cn('h-5 w-5 transition-transform duration-150', expandido && 'rotate-180')} />
               </BotonIcono>
             </>
           )}

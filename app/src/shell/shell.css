@@ -187,9 +187,9 @@
   background-size: 16px 16px;
 }
 @utility titulo-panel {
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted-foreground);
 }

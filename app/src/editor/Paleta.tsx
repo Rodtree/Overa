@@ -22,7 +22,7 @@ export function Paleta({ agregar, categoria = null }: { agregar: (simboloId: str
   return (
     <nav className="paleta" aria-label="Componentes">
       {CATEGORIAS.filter((c) => !categoria || c === categoria).map((cat) => (
-        <details key={cat} open={categoria ? true : undefined} className={categoria ? 'fija' : undefined}>
+        <details key={cat} open className={categoria ? 'fija' : undefined}>
           <summary>{cat}</summary>
           <div className="items">
             {SIMBOLOS.filter((s) => s.categoria === cat && !s.oculto).map((s) => (

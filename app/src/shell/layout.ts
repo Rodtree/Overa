@@ -1,13 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 
-export const ANCHO_MIN = 220
-export const ANCHO_MAX = 420
+export const ANCHO_MIN = 240
+export const ANCHO_MAX = 520
 
 type EstadoPanel = { abierto: boolean; ancho: number }
 
 /** Estado abierto/cerrado y ancho (o alto) de un panel, guardado en localStorage. */
 export function usePanel(nombre: string, inicial: EstadoPanel, limites: [number, number] = [ANCHO_MIN, ANCHO_MAX]) {
-  const clave = `overa.panel.${nombre}`
+  const clave = `overa.panel.v2.${nombre}`
   const [estado, setEstado] = useState<EstadoPanel>(() => {
     try {
       const p = JSON.parse(localStorage.getItem(clave) ?? 'null') as Partial<EstadoPanel> | null

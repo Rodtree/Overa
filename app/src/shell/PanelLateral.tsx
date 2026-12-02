@@ -64,7 +64,7 @@ export type ItemRiel = { id: string; icono: LucideIcon; etiqueta: string }
 export function Riel({ lado, items, activo, onElegir, oculto = false }: { lado: 'izq' | 'der'; items: ItemRiel[]; activo: string | null; onElegir: (id: string) => void; oculto?: boolean }) {
   if (oculto) return null
   return (
-    <nav aria-label={lado === 'izq' ? 'Categorías de componentes' : 'Paneles'} className={cn('flex h-full w-10 shrink-0 flex-col items-center gap-1 bg-panel py-2', lado === 'izq' ? 'border-r' : 'border-l')}>
+    <nav aria-label={lado === 'izq' ? 'Categorías de componentes' : 'Paneles'} className={cn('flex h-full w-12 shrink-0 flex-col items-center gap-1.5 bg-panel py-2.5', lado === 'izq' ? 'border-r' : 'border-l')}>
       {items.map(({ id, icono: Icono, etiqueta }) => (
         <button
           key={id}
@@ -74,11 +74,11 @@ export function Riel({ lado, items, activo, onElegir, oculto = false }: { lado: 
           aria-pressed={activo === id}
           onClick={() => onElegir(id)}
           className={cn(
-            'rr inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-muted-foreground transition-colors duration-[120ms] hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-acento',
+            'rr inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] text-muted-foreground transition-colors duration-[120ms] hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-acento',
             activo === id && 'bg-acento-suave text-acento hover:bg-acento-suave hover:text-acento',
           )}
         >
-          <Icono className="h-4 w-4" />
+          <Icono className="h-5 w-5" />
         </button>
       ))}
     </nav>
@@ -87,7 +87,7 @@ export function Riel({ lado, items, activo, onElegir, oculto = false }: { lado: 
 
 export function CabeceraPanel({ titulo, children }: { titulo: string; children?: ReactNode }) {
   return (
-    <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-b px-3">
+    <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b px-4">
       <h2 className="titulo-panel m-0 truncate">{titulo}</h2>
       <div className="flex items-center gap-0.5">{children}</div>
     </div>

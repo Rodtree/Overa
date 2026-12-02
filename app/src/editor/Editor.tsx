@@ -108,9 +108,9 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
   const activo = pestana === 'editor'
   const movil = useIsMobile()
   const { enfoque, registrarAtajos } = useLayout()
-  const paleta = usePanel('paleta', { abierto: true, ancho: 264 })
-  const propiedades = usePanel('propiedades', { abierto: false, ancho: 288 })
-  const panelSim = usePanel('simulacion', { abierto: false, ancho: 180 }, [120, 480])
+  const paleta = usePanel('paleta', { abierto: true, ancho: 320 })
+  const propiedades = usePanel('propiedades', { abierto: false, ancho: 340 })
+  const panelSim = usePanel('simulacion', { abierto: false, ancho: 220 }, [120, 520])
   const [fijado, setFijado] = useState(false)
   const [vistaPaleta, setVistaPaleta] = useState<string>(TODO)
   const [vistaDer, setVistaDer] = useState<VistaDerecha>('propiedades')
@@ -486,7 +486,7 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
 
   const titulo = (
     <Campo
-      className="rr h-7 w-[min(260px,38vw)] min-w-0 flex-none text-center text-[13px] font-medium outline-hidden hover:border-border focus:border-acento"
+      className="rr h-9 w-[min(320px,38vw)] min-w-0 flex-none text-center text-[15px] font-medium outline-hidden hover:border-border focus:border-acento"
       valor={esquema.titulo ?? ''}
       aplicar={(v) => actualizar((e) => ({ ...e, titulo: v.trim() || 'Esquema nuevo' }))}
       aria-label="Título del esquema"
@@ -521,10 +521,10 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
         <PanelLateral lado="izq" panel={paleta} oculto={enfoque || simulando} movil={movil} animacion="anim-izq">
           <CabeceraPanel titulo={vistaPaleta === TODO || movil ? 'Componentes' : vistaPaleta}>
             <BotonIcono etiqueta="Plegar (A)" onClick={() => paleta.setAbierto(false)}>
-              <ChevronsLeft className="h-4 w-4" />
+              <ChevronsLeft className="h-5 w-5" />
             </BotonIcono>
           </CabeceraPanel>
-          <div className="min-h-0 flex-1 overflow-y-auto p-2">
+          <div className="min-h-0 flex-1 overflow-y-auto p-3">
             <Paleta
               categoria={movil || vistaPaleta === TODO ? null : vistaPaleta}
               agregar={(id) => {
@@ -613,7 +613,7 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
           <CabeceraPanel titulo={vistaActual === 'ayuda' ? 'Ayuda y atajos' : 'Propiedades'}>
             {!movil && vistaActual === 'propiedades' && (
               <BotonIcono etiqueta={fijado ? 'Soltar el panel' : 'Fijar el panel'} activo={fijado} onClick={() => setFijado(!fijado)}>
-                {fijado ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
+                {fijado ? <PinOff className="h-5 w-5" /> : <Pin className="h-5 w-5" />}
               </BotonIcono>
             )}
             <BotonIcono
@@ -623,10 +623,10 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
                 propiedades.setAbierto(false)
               }}
             >
-              <ChevronsRight className="h-4 w-4" />
+              <ChevronsRight className="h-5 w-5" />
             </BotonIcono>
           </CabeceraPanel>
-          <div className="min-h-0 flex-1 overflow-y-auto p-3">
+          <div className="min-h-0 flex-1 overflow-y-auto p-4">
             {vistaActual === 'ayuda' ? (
               <Ayuda />
             ) : (
