@@ -24,4 +24,3 @@ No pude reproducir estos casos en un dispositivo táctil; quedan como **sin conf
 - `Lienzo.tsx`: el umbral de arrastre distingue mouse (3 px) y otros punteros (10 px); el cableado táctil espera a levantar el dedo para confirmar el borne. La pinza termina al quedar menos de dos dedos. No encontré un fallo reproducible en esos flujos con uno o dos dedos.
 - `PanelColor.tsx` y `HojaMovil`: sus gestos responden a `pointercancel` además de `pointerup`.
 - `BarraSuperior.tsx`: el menú móvil ofrece las opciones conectadas desde el editor y cierra al elegir una; no encontré un fallo reproducible.
-
