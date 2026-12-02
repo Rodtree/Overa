@@ -85,11 +85,12 @@ dejes por las dudas.
 | 5. Símbolos y propiedades | Hecho y confirmado por Rodrigo |
 | 6. Simulación visual | Hecho y confirmado por Rodrigo |
 | 7. Guardar y exportar | Hecho y confirmado por Rodrigo |
-| 8. Publicación | En curso: interfaz nueva (diseño de Lovable) en pasos; falta la prueba con TP reales |
+| 8. Publicación | Hecho; Rodrigo lo da por cerrado (2 dic 2026). La prueba con un TP completo espera a los componentes de la etapa 2 |
+| Etapa 2. Componentes | Por empezar (ver `docs/PLAN.md`: fin de carrera, flotante, presostato, termostato, detector de presencia, falta de fase, sirena, transformador, fuente 24 V, más temporizadores, Dahlander) |
 
 ### Paso actual
 
-**Estado (2 dic 2026): Rodrigo dio por buena la interfaz nueva en compu y celular («por ahora está bien»). Se manda la rutina de cierre a Codex. El bloque 8 sigue en curso hasta la prueba con TP reales.**
+**Estado (2 dic 2026): Rodrigo dio por buena la interfaz nueva en compu y celular y por cerrado el bloque 8 (con la etapa 1 puede armar los distintos tipos de arranque; para TP completos necesita los componentes de la etapa 2). Rutina de cierre enviada a Codex. Próximo: etapa 2, de a un grupo de componentes por vez, con Rodrigo eligiendo el orden.**
 
 **Interfaz nueva (diseño de Lovable, en pasos; Rodrigo confirma cada uno).** Referencia: el zip de Lovable (TanStack + shadcn, solo maqueta)
 no está en el repo; se porta a mano. Paso 1 hecho: estructura de paneles. Paso 2 hecho: rieles fijos (izquierdo: Todo + una categoría por ícono; derecho:

@@ -231,7 +231,7 @@ El estado actual de cada bloque está en `AGENTS.md` (sección Progreso).
 | 8. Publicación | App en línea con link y prueba con circuitos reales de la cursada | Rodrigo y un compañero arman un TP completo sin ayuda |
 
 La interfaz (bloques 4 a 8) la hace Claude sobre este repo; OpenCode toma tareas acotadas en ramas
-`opencode/*`. La etapa 2 de componentes empieza después del bloque 8.
+`opencode/*`. El bloque 8 se cerró el 2 dic 2026 (Rodrigo): con la etapa 1 ya arma los distintos tipos de arranque, y la prueba con un TP completo espera a la etapa 2.
 
 ### Pendientes anotados
 
