@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { Moon, Play, Square, Sun } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { HelpCircle, MoreHorizontal, Moon, Play, Square, Sun } from 'lucide-react'
 import { Logo } from './Logo'
 import { BotonIcono } from './ui'
 import { cn } from './utils'
@@ -24,6 +24,8 @@ type Props = {
   /** Sin esquema para simular (pestaña Ejemplos): el botón no se muestra. */
   sinSimular?: boolean
   movil?: boolean
+  /** Celular: abre la ayuda desde el menú «⋯». */
+  onAyuda?: () => void
 }
 
 export function BotonSimular({ simulando, onSimular, className, etiquetaOculta = false }: { simulando: boolean; onSimular: () => void; className?: string; etiquetaOculta?: boolean }) {
@@ -43,6 +45,53 @@ export function BotonSimular({ simulando, onSimular, className, etiquetaOculta =
   )
 }
 
+function ItemMenu({ icono, texto, onClick, cerrar }: { icono: ReactNode; texto: string; onClick: () => void; cerrar: () => void }) {
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      className="rr flex h-12 w-full items-center gap-3 rounded-[10px] px-3 text-left text-[15px] hover:bg-muted"
+      onClick={() => {
+        cerrar()
+        onClick()
+      }}
+    >
+      {icono}
+      {texto}
+    </button>
+  )
+}
+
+/** Menú «⋯» del celular: lo que en la compu tiene su propio botón (tema, ayuda). */
+function MenuMas({ oscuro, onTema, onAyuda }: { oscuro: boolean; onTema: () => void; onAyuda?: () => void }) {
+  const [abierto, setAbierto] = useState(false)
+  const caja = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!abierto) return
+    const fuera = (e: PointerEvent) => !caja.current?.contains(e.target as Node) && setAbierto(false)
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setAbierto(false)
+    document.addEventListener('pointerdown', fuera)
+    document.addEventListener('keydown', esc)
+    return () => {
+      document.removeEventListener('pointerdown', fuera)
+      document.removeEventListener('keydown', esc)
+    }
+  }, [abierto])
+  return (
+    <div ref={caja} className="relative">
+      <BotonIcono etiqueta="Más opciones" activo={abierto} onClick={() => setAbierto(!abierto)} className="h-10 w-10">
+        <MoreHorizontal className="h-5 w-5" />
+      </BotonIcono>
+      {abierto && (
+        <div role="menu" className="anim-fundido absolute top-12 right-0 z-50 w-56 rounded-[14px] border bg-panel p-1.5 shadow-xl">
+          <ItemMenu cerrar={() => setAbierto(false)} icono={oscuro ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />} texto={oscuro ? 'Modo claro' : 'Modo oscuro'} onClick={onTema} />
+          {onAyuda && <ItemMenu cerrar={() => setAbierto(false)} icono={<HelpCircle className="h-5 w-5" />} texto="Ayuda y atajos" onClick={onAyuda} />}
+        </div>
+      )}
+    </div>
+  )
+}
+
 /** Barra superior de 48 px: marca, archivo, título del esquema, tema, pestañas y Simular. */
 export function BarraSuperior(p: Props) {
   return (
@@ -58,9 +107,13 @@ export function BarraSuperior(p: Props) {
         {p.aviso}
       </div>
       <div className="flex items-center gap-1 sm:gap-2">
-        <BotonIcono etiqueta={p.oscuro ? 'Pasar a modo claro' : 'Pasar a modo oscuro'} onClick={p.onTema} className={p.movil ? 'h-10 w-10' : ''}>
-          {p.oscuro ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-        </BotonIcono>
+        {p.movil ? (
+          <MenuMas oscuro={p.oscuro} onTema={p.onTema} onAyuda={p.onAyuda} />
+        ) : (
+          <BotonIcono etiqueta={p.oscuro ? 'Pasar a modo claro' : 'Pasar a modo oscuro'} onClick={p.onTema}>
+            {p.oscuro ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+          </BotonIcono>
+        )}
         <div role="tablist" aria-label="Vista" className="flex h-10 items-center rounded-[12px] border p-1">
           {(['editor', 'ejemplos'] as const).map((v) => (
             <button

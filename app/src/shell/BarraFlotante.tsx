@@ -1,4 +1,4 @@
-import { Eraser, Maximize, Minus, Plus, Redo2, RotateCw, SlidersHorizontal, Undo2, Shapes } from 'lucide-react'
+import { Eraser, Maximize, Minus, Plus, Redo2, RotateCw, SlidersHorizontal, Undo2, Shapes, Palette } from 'lucide-react'
 import { BotonIcono } from './ui'
 
 type Props = {
@@ -18,6 +18,7 @@ type Props = {
   /** En el celular, los botones que abren los paneles. */
   onPaleta?: () => void
   onPropiedades?: () => void
+  onColor?: () => void
 }
 
 const Sep = () => <span className="mx-1 h-6 w-px shrink-0 bg-border" />
@@ -38,6 +39,11 @@ export function BarraFlotante(p: Props) {
       {p.onPropiedades && p.editable && (
         <BotonIcono etiqueta="Propiedades (P)" onClick={p.onPropiedades}>
           <SlidersHorizontal className="h-[22px] w-[22px]" />
+        </BotonIcono>
+      )}
+      {p.onColor && p.editable && (
+        <BotonIcono etiqueta="Color de los componentes" onClick={p.onColor}>
+          <Palette className="h-[22px] w-[22px]" />
         </BotonIcono>
       )}
       {(p.onPaleta || p.onPropiedades) && p.editable && <Sep />}

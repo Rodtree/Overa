@@ -1,3 +1,4 @@
+import { avisosDe, type Aviso, type Objetivo } from './avisos'
 import { useEffect, useRef, useState } from 'react'
 import { AlertTriangle, ChevronUp, Info, OctagonAlert, Pause, Play, RotateCcw, StepForward } from 'lucide-react'
 import type { Sim } from '../useSimulacion'
@@ -10,24 +11,10 @@ const VELOCIDADES = [
   { valor: 0.01, rotulo: 'Muy lenta ×0,01' },
 ]
 
-type Aviso = { tipo: 'falla' | 'aviso' | 'info'; texto: string }
-
-/** Todo lo que el motor avisó, ordenado: fallas, advertencias y el aviso suelto de la interfaz. */
-function avisosDe(sim: Sim): Aviso[] {
-  const { carga, estado, aviso } = sim
-  const r: Aviso[] = []
-  if (carga.fase === 'error') r.push({ tipo: 'falla', texto: `No se pudo cargar el motor: ${carga.mensaje}` })
-  if (carga.fase === 'esquema') for (const m of carga.errores) r.push({ tipo: 'falla', texto: m })
-  for (const m of estado?.mensajesFallas ?? []) r.push({ tipo: 'falla', texto: m })
-  for (const m of estado?.mensajesAdvertencias ?? []) r.push({ tipo: 'aviso', texto: m })
-  if (aviso) r.push({ tipo: 'falla', texto: aviso })
-  return r
-}
-
 const ICONO = { falla: OctagonAlert, aviso: AlertTriangle, info: Info } as const
 const COLOR = { falla: 'text-falla', aviso: 'text-aviso', info: 'text-acento' } as const
 
-function Lista({ avisos, simulando }: { avisos: Aviso[]; simulando: boolean }) {
+function Lista({ avisos, simulando, onResaltar }: { avisos: Aviso[]; simulando: boolean; onResaltar?: (o: Objetivo) => void }) {
   if (!avisos.length)
     return <p className="m-0 p-3 text-[13px] text-muted-foreground">{simulando ? 'Sin avisos por ahora.' : 'Sin avisos. Tocá Simular para probar el esquema.'}</p>
   return (
@@ -37,7 +24,13 @@ function Lista({ avisos, simulando }: { avisos: Aviso[]; simulando: boolean }) {
         return (
           <li key={i} className={cn('grid grid-cols-[16px_minmax(0,1fr)] items-start gap-2 px-3 py-1.5 text-[13.5px]', a.tipo === 'falla' ? 'anim-destello' : 'anim-abajo')}>
             <Icono className={cn('mt-0.5 h-5 w-5', COLOR[a.tipo])} />
-            <span className="min-w-0">{a.texto}</span>
+            {a.objetivo && onResaltar ? (
+              <button type="button" className="rr min-w-0 text-left underline decoration-dotted underline-offset-2 hover:text-acento" title="Mostrar en el dibujo" onClick={() => onResaltar(a.objetivo!)}>
+                {a.texto}
+              </button>
+            ) : (
+              <span className="min-w-0">{a.texto}</span>
+            )}
           </li>
         )
       })}
@@ -69,10 +62,12 @@ type Props = {
   onAlternar: () => void
   onAltura: (h: number) => void
   movil?: boolean
+  /** Al tocar un aviso, resalta en el dibujo lo que señala. */
+  onResaltar?: (o: Objetivo) => void
 }
 
 /** Barra inferior de 40 px: reloj, estado, avisos y velocidad. Se expande hacia arriba con la lista de avisos. */
-export function BarraSimulacion({ sim, simulando, expandido, altura, onAlternar, onAltura, movil = false }: Props) {
+export function BarraSimulacion({ sim, simulando, expandido, altura, onAlternar, onAltura, movil = false, onResaltar }: Props) {
   const arrastre = useRef<{ y: number; h: number } | null>(null)
   const avisos = avisosDe(sim)
   const fallas = avisos.filter((a) => a.tipo === 'falla').length
@@ -104,7 +99,7 @@ export function BarraSimulacion({ sim, simulando, expandido, altura, onAlternar,
             <h2 className="titulo-panel m-0">Avisos y fallas</h2>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto" data-testid="resultado">
-            <Lista avisos={avisos} simulando={simulando} />
+            <Lista avisos={avisos} simulando={simulando} onResaltar={onResaltar} />
           </div>
         </div>
       )}

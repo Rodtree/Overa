@@ -4,6 +4,7 @@ import type { Esquema } from '../motor-pkg/motor.js'
 import { useSimulacion } from '../useSimulacion'
 import { BarraFlotante } from '../shell/BarraFlotante'
 import { BarraSimulacion } from '../shell/BarraSimulacion'
+import type { Objetivo } from '../shell/avisos'
 import { BarraSuperior, type PestanaApp } from '../shell/BarraSuperior'
 import { Bienvenida } from '../shell/Bienvenida'
 import { useLayout, usePanel } from '../shell/layout'
@@ -188,6 +189,15 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
       propiedades.setAbierto(true)
     }
   }, [propiedades, vistaActual])
+  // Celular: una sola hoja a la vez; tocar el botón de la vista abierta la cierra.
+  const abrirVistaMovil = (v: VistaDerecha) => {
+    paleta.setAbierto(false)
+    if (propiedades.abierto && vistaActual === v) propiedades.setAbierto(false)
+    else {
+      setVistaDer(v)
+      propiedades.setAbierto(true)
+    }
+  }
   const elegirRielIzquierdo = (id: string) => {
     if (paleta.abierto && vistaPaleta === id) paleta.setAbierto(false)
     else {
@@ -367,6 +377,12 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
   }
 
   /** Ajusta el zoom para ver todo el dibujo. */
+  // Tocar un aviso de la simulación elige en el dibujo los aparatos y cables a los que se refiere.
+  const resaltar = (o: Objetivo) => {
+    const componentes = esquema.componentes.filter((c) => o.nombres.includes(c.nombre)).map((c) => c.id)
+    const cables = esquema.cables.filter((w) => o.cables.includes(w.id)).map((w) => w.id)
+    setSeleccion(seleccionDe({ componentes, cables }))
+  }
   const encuadrar = () => {
     const r = contenedor.current?.getBoundingClientRect()
     if (!r?.width) return // oculto: se encuadra al mostrarse
@@ -511,6 +527,7 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
         onPestana={onPestana}
         oscuro={oscuro}
         onTema={onTema}
+        onAyuda={() => abrirVistaMovil('ayuda')}
         simulando={simulando}
         onSimular={alternarSimulacion}
         sinSimular={!activo}
@@ -563,7 +580,8 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
               onZoomMas={() => zoom(1.25)}
               onEncuadrar={encuadrar}
               onPaleta={movil ? () => (propiedades.setAbierto(false), paleta.alternar()) : undefined}
-              onPropiedades={movil ? () => (paleta.setAbierto(false), propiedades.alternar()) : undefined}
+              onPropiedades={movil ? () => abrirVistaMovil('propiedades') : undefined}
+              onColor={movil ? () => abrirVistaMovil('color') : undefined}
             />
           </div>
           {aviso && (
@@ -656,7 +674,7 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
         {!movil && <Riel lado="der" items={RIEL_DERECHO} activo={propiedades.abierto ? vistaActual : null} onElegir={elegirRielDerecho} oculto={enfoque || simulando} />}
       </div>
 
-      {activo && <BarraSimulacion sim={sim} simulando={simulando} expandido={panelSim.abierto} altura={panelSim.ancho} onAlternar={panelSim.alternar} onAltura={panelSim.setAncho} movil={movil} />}
+      {activo && <BarraSimulacion sim={sim} simulando={simulando} expandido={panelSim.abierto} altura={panelSim.ancho} onAlternar={panelSim.alternar} onAltura={panelSim.setAncho} movil={movil} onResaltar={resaltar} />}
     </div>
   )
 }
