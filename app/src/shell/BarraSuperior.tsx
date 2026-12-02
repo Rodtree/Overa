@@ -32,7 +32,7 @@ export function BotonSimular({ simulando, onSimular, className, etiquetaOculta =
       type="button"
       onClick={onSimular}
       className={cn(
-        'rr inline-flex h-10 items-center gap-2 rounded-[8px] px-3 sm:px-4 text-[14px] font-semibold transition-colors',
+        'rr inline-flex h-10 items-center gap-2 rounded-[12px] px-3 sm:px-4 text-[14px] font-semibold transition-colors',
         simulando ? 'bg-falla text-primary-foreground hover:opacity-90' : 'bg-energizado text-energizado-foreground hover:bg-energizado-hover',
         className,
       )}
@@ -46,7 +46,7 @@ export function BotonSimular({ simulando, onSimular, className, etiquetaOculta =
 /** Barra superior de 48 px: marca, archivo, título del esquema, tema, pestañas y Simular. */
 export function BarraSuperior(p: Props) {
   return (
-    <header className="grid h-14 shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b bg-panel px-2 sm:px-3">
+    <header className="relative z-40 grid h-14 shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b bg-panel px-2 sm:px-3">
       <div className="flex items-center gap-1 sm:gap-2">
         <Logo className="h-8 w-8" />
         {!p.movil && <span className="text-[16px] font-semibold tracking-tight">Overá</span>}
@@ -61,7 +61,7 @@ export function BarraSuperior(p: Props) {
         <BotonIcono etiqueta={p.oscuro ? 'Pasar a modo claro' : 'Pasar a modo oscuro'} onClick={p.onTema} className={p.movil ? 'h-10 w-10' : ''}>
           {p.oscuro ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
         </BotonIcono>
-        <div role="tablist" aria-label="Vista" className="flex h-10 items-center rounded-[8px] border p-1">
+        <div role="tablist" aria-label="Vista" className="flex h-10 items-center rounded-[12px] border p-1">
           {(['editor', 'ejemplos'] as const).map((v) => (
             <button
               key={v}
@@ -70,7 +70,7 @@ export function BarraSuperior(p: Props) {
               aria-selected={p.pestana === v}
               onClick={() => p.onPestana(v)}
               className={cn(
-                'rr h-8 rounded-[6px] px-2 text-[13.5px] text-muted-foreground transition-colors duration-[120ms] hover:text-foreground sm:px-3.5 sm:text-[14px]',
+                'rr h-8 rounded-[10px] px-2 text-[13.5px] text-muted-foreground transition-colors duration-[120ms] hover:text-foreground sm:px-3.5 sm:text-[14px]',
                 p.pestana === v && 'bg-acento-suave font-medium text-acento hover:text-acento',
               )}
             >

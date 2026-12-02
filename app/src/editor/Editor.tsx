@@ -510,6 +510,8 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
         movil={movil}
       />
 
+      {movil && activo && <div className="flex h-11 shrink-0 items-center justify-center border-b bg-panel px-3">{titulo}</div>}
+
       {!activo && (
         <div className="min-h-0 flex-1 overflow-auto">
           <div className="mx-auto max-w-[900px] px-4 pt-4 pb-10 leading-normal">{ejemplos}</div>
@@ -518,22 +520,6 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
 
       <div className={cn('relative min-h-0 flex-1', activo ? 'flex' : 'hidden')}>
         {!movil && <Riel lado="izq" items={RIEL_PALETA} activo={paleta.abierto ? vistaPaleta : null} onElegir={elegirRielIzquierdo} oculto={enfoque || simulando} />}
-        <PanelLateral lado="izq" panel={paleta} oculto={enfoque || simulando} movil={movil} animacion="anim-izq">
-          <CabeceraPanel titulo={vistaPaleta === TODO || movil ? 'Componentes' : vistaPaleta}>
-            <BotonIcono etiqueta="Plegar (A)" onClick={() => paleta.setAbierto(false)}>
-              <ChevronsLeft className="h-5 w-5" />
-            </BotonIcono>
-          </CabeceraPanel>
-          <div className="min-h-0 flex-1 overflow-y-auto p-3">
-            <Paleta
-              categoria={movil || vistaPaleta === TODO ? null : vistaPaleta}
-              agregar={(id) => {
-                agregarSimbolo(id)
-                if (movil) paleta.setAbierto(false)
-              }}
-            />
-          </div>
-        </PanelLateral>
 
         <div
           className="relative min-w-0 flex-1 overflow-hidden bg-background"
@@ -598,42 +584,58 @@ function EditorInterno({ pestana, onPestana, oscuro, onTema, ejemplos, abrir = n
             </div>
           )}
           {enfoque && (
-            <div className="anim-fundido absolute top-14 left-1/2 z-10 -translate-x-1/2 rounded-[6px] border bg-panel px-2 py-1 text-[11.5px] text-muted-foreground">
+            <div className="anim-fundido absolute top-14 left-1/2 z-10 -translate-x-1/2 rounded-[10px] border bg-panel px-2 py-1 text-[11.5px] text-muted-foreground">
               Modo enfoque · tocá <span className="font-mono">Tab</span> para volver
             </div>
           )}
           {bienvenida && !simulando && (
-            <div className="absolute bottom-6 left-1/2 z-20 -translate-x-1/2">
+            <div className="absolute bottom-6 left-1/2 z-[15] -translate-x-1/2">
               <Bienvenida onCerrar={cerrarBienvenida} onEjemplos={() => onPestana('ejemplos')} />
             </div>
           )}
+          <PanelLateral lado="izq" panel={paleta} oculto={enfoque || simulando} movil={movil}>
+            <CabeceraPanel titulo={vistaPaleta === TODO || movil ? 'Componentes' : vistaPaleta}>
+              <BotonIcono etiqueta="Plegar (A)" onClick={() => paleta.setAbierto(false)}>
+                <ChevronsLeft className="h-5 w-5" />
+              </BotonIcono>
+            </CabeceraPanel>
+            <div className="min-h-0 flex-1 overflow-y-auto p-3">
+              <Paleta
+                categoria={movil || vistaPaleta === TODO ? null : vistaPaleta}
+                agregar={(id) => {
+                  agregarSimbolo(id)
+                  if (movil) paleta.setAbierto(false)
+                }}
+              />
+            </div>
+          </PanelLateral>
+          <PanelLateral lado="der" panel={propiedades} oculto={enfoque || simulando} movil={movil}>
+            <CabeceraPanel titulo={vistaActual === 'ayuda' ? 'Ayuda y atajos' : 'Propiedades'}>
+              {!movil && vistaActual === 'propiedades' && (
+                <BotonIcono etiqueta={fijado ? 'Soltar el panel' : 'Fijar el panel'} activo={fijado} onClick={() => setFijado(!fijado)}>
+                  {fijado ? <PinOff className="h-5 w-5" /> : <Pin className="h-5 w-5" />}
+                </BotonIcono>
+              )}
+              <BotonIcono
+                etiqueta="Plegar (P)"
+                onClick={() => {
+                  setFijado(false)
+                  propiedades.setAbierto(false)
+                }}
+              >
+                <ChevronsRight className="h-5 w-5" />
+              </BotonIcono>
+            </CabeceraPanel>
+            <div className="min-h-0 flex-1 overflow-y-auto p-4">
+              {vistaActual === 'ayuda' ? (
+                <Ayuda />
+              ) : (
+                <Propiedades esquema={esquema} seleccion={seleccion} cambiar={actualizar} rotar={rotarSeleccion} borrar={borrarSeleccion} ayuda={() => setVistaDer('ayuda')} />
+              )}
+            </div>
+          </PanelLateral>
         </div>
 
-        <PanelLateral lado="der" panel={propiedades} oculto={enfoque || simulando} movil={movil} animacion="anim-der">
-          <CabeceraPanel titulo={vistaActual === 'ayuda' ? 'Ayuda y atajos' : 'Propiedades'}>
-            {!movil && vistaActual === 'propiedades' && (
-              <BotonIcono etiqueta={fijado ? 'Soltar el panel' : 'Fijar el panel'} activo={fijado} onClick={() => setFijado(!fijado)}>
-                {fijado ? <PinOff className="h-5 w-5" /> : <Pin className="h-5 w-5" />}
-              </BotonIcono>
-            )}
-            <BotonIcono
-              etiqueta="Plegar (P)"
-              onClick={() => {
-                setFijado(false)
-                propiedades.setAbierto(false)
-              }}
-            >
-              <ChevronsRight className="h-5 w-5" />
-            </BotonIcono>
-          </CabeceraPanel>
-          <div className="min-h-0 flex-1 overflow-y-auto p-4">
-            {vistaActual === 'ayuda' ? (
-              <Ayuda />
-            ) : (
-              <Propiedades esquema={esquema} seleccion={seleccion} cambiar={actualizar} rotar={rotarSeleccion} borrar={borrarSeleccion} ayuda={() => setVistaDer('ayuda')} />
-            )}
-          </div>
-        </PanelLateral>
         {!movil && <Riel lado="der" items={RIEL_DERECHO} activo={propiedades.abierto ? vistaActual : null} onElegir={elegirRielDerecho} oculto={enfoque || simulando} />}
       </div>
 

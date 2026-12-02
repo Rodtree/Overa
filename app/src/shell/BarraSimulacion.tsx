@@ -36,7 +36,7 @@ function Lista({ avisos, simulando }: { avisos: Aviso[]; simulando: boolean }) {
         const Icono = ICONO[a.tipo]
         return (
           <li key={i} className={cn('grid grid-cols-[16px_minmax(0,1fr)] items-start gap-2 px-3 py-1.5 text-[13.5px]', a.tipo === 'falla' ? 'anim-destello' : 'anim-abajo')}>
-            <Icono className={cn('mt-0.5 h-4 w-4', COLOR[a.tipo])} />
+            <Icono className={cn('mt-0.5 h-5 w-5', COLOR[a.tipo])} />
             <span className="min-w-0">{a.texto}</span>
           </li>
         )
@@ -118,9 +118,9 @@ export function BarraSimulacion({ sim, simulando, expandido, altura, onAlternar,
           type="button"
           onClick={onAlternar}
           aria-expanded={expandido}
-          className="rr flex h-9 shrink-0 items-center gap-2 rounded-[8px] px-2.5 text-[13.5px] hover:bg-muted"
+          className="rr flex h-9 shrink-0 items-center gap-2 rounded-[12px] px-2.5 text-[13.5px] hover:bg-muted"
         >
-          <AlertTriangle className={cn('h-4 w-4', fallas ? 'text-falla' : 'text-muted-foreground')} />
+          <AlertTriangle className={cn('h-5 w-5', fallas ? 'text-falla' : 'text-muted-foreground')} />
           <span className="font-mono">{avisos.length}</span>
           <span className="hidden sm:inline">{avisos.length === 1 ? 'aviso' : 'avisos'}</span>
         </button>
@@ -128,13 +128,13 @@ export function BarraSimulacion({ sim, simulando, expandido, altura, onAlternar,
           {simulando && (
             <>
               <BotonIcono etiqueta={pausado ? 'Reanudar' : 'Pausa'} onClick={() => sim.setVelocidad(pausado ? velocidadElegida : 0)} className={movil ? 'h-10 w-10' : ''}>
-                {pausado ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                {pausado ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
               </BotonIcono>
               <BotonIcono etiqueta="Siguiente cambio" disabled={!pausado} onClick={sim.pasoAPaso} className={movil ? 'h-10 w-10' : ''}>
-                <StepForward className="h-4 w-4" />
+                <StepForward className="h-5 w-5" />
               </BotonIcono>
               <BotonIcono etiqueta="Reiniciar la simulación" disabled={!reiniciando} onClick={sim.reiniciar} className={movil ? 'h-10 w-10' : ''}>
-                <RotateCcw className="h-4 w-4" />
+                <RotateCcw className="h-5 w-5" />
               </BotonIcono>
               <select
                 aria-label="Velocidad"

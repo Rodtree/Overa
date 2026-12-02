@@ -16,7 +16,7 @@ export const BotonIcono = forwardRef<HTMLButtonElement, Props>(function BotonIco
       title={etiqueta}
       aria-pressed={activo}
       className={cn(
-        'rr inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] text-muted-foreground transition-colors duration-[120ms] hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-acento disabled:opacity-40',
+        'rr inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-muted-foreground transition-colors duration-[120ms] hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-acento disabled:opacity-40',
         activo && 'bg-acento-suave text-acento hover:bg-acento-suave hover:text-acento',
         className,
       )}
@@ -28,5 +28,5 @@ export const BotonIcono = forwardRef<HTMLButtonElement, Props>(function BotonIco
 })
 
 export function Kbd({ children }: { children: string }) {
-  return <kbd className="rounded-[4px] border border-border bg-muted px-1 font-mono text-[11.5px] text-muted-foreground">{children}</kbd>
+  return <kbd className="rounded-[6px] border border-border bg-muted px-1 font-mono text-[11.5px] text-muted-foreground">{children}</kbd>
 }

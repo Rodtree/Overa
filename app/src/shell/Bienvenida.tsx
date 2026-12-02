@@ -4,7 +4,7 @@ import { BotonIcono } from './ui'
 /** Cartel de primeros pasos, la primera vez que se entra. */
 export function Bienvenida({ onCerrar, onEjemplos }: { onCerrar: () => void; onEjemplos: () => void }) {
   return (
-    <aside aria-label="Primeros pasos" className="anim-abajo w-[min(92vw,440px)] rounded-[6px] border bg-panel p-3 text-[14px] shadow-lg">
+    <aside aria-label="Primeros pasos" className="anim-abajo w-[min(92vw,440px)] rounded-[14px] border bg-panel p-3 text-[14px] shadow-xl">
       <div className="mb-1 flex items-center justify-between">
         <strong className="titulo-panel">Primeros pasos</strong>
         <BotonIcono etiqueta="Cerrar" onClick={onCerrar}>

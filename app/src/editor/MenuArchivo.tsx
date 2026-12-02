@@ -1,5 +1,6 @@
 // Menú Archivo: guardar y abrir .ovc, Mis esquemas (en el navegador), link para compartir y exportar.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Download, FilePlus2, FileText, FolderOpen, FolderTree, ImageIcon, Link2, Save, Shapes, type LucideIcon } from 'lucide-react'
 import type { Esquema } from '../motor-pkg/motor.js'
 import {
   EXTENSION,
@@ -28,6 +29,16 @@ interface Props {
   accionesRef?: React.RefObject<{ guardar: () => void; abrir: () => void } | null>
 }
 
+function Item({ icono: Icono, atajo, onClick, children }: { icono: LucideIcon; atajo?: string; onClick: () => void; children: ReactNode }) {
+  return (
+    <button role="menuitem" onClick={onClick}>
+      <Icono className="h-4 w-4" aria-hidden />
+      <span>{children}</span>
+      {atajo && <kbd className="atajo">{atajo}</kbd>}
+    </button>
+  )
+}
+
 export function MenuArchivo({ esquema, abrir, nuevo, lienzo, avisar, accionesRef }: Props) {
   const menu = useRef<HTMLDetailsElement>(null)
   const elegirArchivo = useRef<HTMLInputElement>(null)
@@ -35,6 +46,21 @@ export function MenuArchivo({ esquema, abrir, nuevo, lienzo, avisar, accionesRef
   const [guardados, setGuardados] = useState<Guardado[]>([])
 
   const cerrar = () => menu.current?.removeAttribute('open')
+
+  // Tocar afuera o apretar Esc cierra el menú.
+  useEffect(() => {
+    const afuera = (e: Event) => {
+      const m = menu.current
+      if (m?.open && !m.contains(e.target as Node)) cerrar()
+    }
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && cerrar()
+    document.addEventListener('pointerdown', afuera)
+    document.addEventListener('keydown', esc)
+    return () => {
+      document.removeEventListener('pointerdown', afuera)
+      document.removeEventListener('keydown', esc)
+    }
+  }, [])
 
   const guardarArchivo = () => {
     cerrar()
@@ -110,36 +136,36 @@ export function MenuArchivo({ esquema, abrir, nuevo, lienzo, avisar, accionesRef
       <details className="menu" ref={menu}>
         <summary>Archivo ▾</summary>
         <div className="menu-lista" role="menu">
-          <button role="menuitem" onClick={() => (cerrar(), nuevo())}>
+          <Item icono={FilePlus2} onClick={() => (cerrar(), nuevo())}>
             Nuevo
-          </button>
-          <button role="menuitem" onClick={abrirArchivo} title="Ctrl+O">
-            Abrir archivo ({EXTENSION} o .cad)…
-          </button>
-          <button role="menuitem" onClick={guardarArchivo} title="Ctrl+S">
+          </Item>
+          <Item icono={FolderOpen} onClick={abrirArchivo} atajo="Ctrl O">
+            Abrir… ({EXTENSION} o .cad)
+          </Item>
+          <Item icono={Download} onClick={guardarArchivo} atajo="Ctrl S">
             Guardar archivo ({EXTENSION})
-          </button>
+          </Item>
           <hr />
-          <button role="menuitem" onClick={guardarAca}>
+          <Item icono={Save} onClick={guardarAca}>
             Guardar en Mis esquemas
-          </button>
-          <button role="menuitem" onClick={verGuardados}>
+          </Item>
+          <Item icono={FolderTree} onClick={verGuardados}>
             Mis esquemas…
-          </button>
+          </Item>
           <hr />
-          <button role="menuitem" onClick={copiarLink}>
+          <Item icono={Link2} onClick={copiarLink}>
             Copiar link para compartir
-          </button>
+          </Item>
           <hr />
-          <button role="menuitem" onClick={() => exportarComo('pdf')}>
+          <Item icono={FileText} onClick={() => exportarComo('pdf')}>
             Exportar PDF (para imprimir)
-          </button>
-          <button role="menuitem" onClick={() => exportarComo('png')}>
+          </Item>
+          <Item icono={ImageIcon} onClick={() => exportarComo('png')}>
             Exportar imagen PNG
-          </button>
-          <button role="menuitem" onClick={() => exportarComo('svg')}>
+          </Item>
+          <Item icono={Shapes} onClick={() => exportarComo('svg')}>
             Exportar SVG (dibujo vectorial)
-          </button>
+          </Item>
         </div>
       </details>
       <input

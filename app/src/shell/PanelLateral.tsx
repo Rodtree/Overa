@@ -8,63 +8,72 @@ type PropsPanel = {
   panel: ControlPanel
   children: ReactNode
   oculto?: boolean
-  /** En el celular el panel se superpone al lienzo. */
+  /** En el celular el panel es más angosto y ocupa todo el alto. */
   movil?: boolean
-  animacion?: string
 }
 
-/** Panel lateral con borde redimensionable. Solo se dibuja abierto: la tira de íconos (`Riel`) es aparte y no desaparece. */
-export function PanelLateral({ lado, panel, children, oculto = false, movil = false, animacion }: PropsPanel) {
+/**
+ * Panel flotante sobre el lienzo (no lo empuja: la grilla no se mueve). Entra y sale deslizándose.
+ * Va dentro del contenedor del lienzo, que debe ser `relative`.
+ */
+export function PanelLateral({ lado, panel, children, oculto = false, movil = false }: PropsPanel) {
   const arrastre = useRef<{ x: number; ancho: number } | null>(null)
-
-  if (oculto || !panel.abierto) return null
-
-  if (movil) {
-    return (
-      <aside
-        className={cn(
-          'absolute top-0 bottom-0 z-30 flex w-[min(86vw,360px)] flex-col border bg-panel shadow-lg',
-          lado === 'izq' ? 'left-0 anim-izq' : 'right-0 anim-der',
-        )}
-      >
-        {children}
-      </aside>
-    )
-  }
+  const visible = panel.abierto && !oculto
+  const ancho = movil ? 'min(86vw, 360px)' : `min(${panel.ancho}px, calc(100% - 16px))`
 
   return (
-    <aside style={{ width: panel.ancho }} className={cn('relative flex h-full shrink-0 flex-col bg-panel', lado === 'izq' ? 'border-r' : 'border-l', animacion)}>
+    <aside
+      aria-hidden={!visible}
+      inert={!visible}
+      style={{ width: ancho }}
+      className={cn(
+        'absolute z-20 flex flex-col overflow-hidden border bg-panel shadow-xl transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none',
+        movil ? 'top-0 bottom-0 rounded-none' : 'top-2 bottom-2 rounded-[14px]',
+        lado === 'izq' ? (movil ? 'left-0' : 'left-2') : movil ? 'right-0' : 'right-2',
+        visible
+          ? 'translate-x-0 opacity-100'
+          : cn('pointer-events-none opacity-0', lado === 'izq' ? '-translate-x-[calc(100%+16px)]' : 'translate-x-[calc(100%+16px)]'),
+      )}
+    >
       {children}
-      <div
-        role="separator"
-        aria-orientation="vertical"
-        aria-label="Redimensionar panel"
-        className={cn('absolute top-0 bottom-0 z-10 w-1.5 cursor-col-resize transition-colors hover:bg-acento-borde', lado === 'izq' ? '-right-0.5' : '-left-0.5')}
-        onPointerDown={(e) => {
-          e.currentTarget.setPointerCapture(e.pointerId)
-          arrastre.current = { x: e.clientX, ancho: panel.ancho }
-        }}
-        onPointerMove={(e) => {
-          const a = arrastre.current
-          if (!a) return
-          const dx = e.clientX - a.x
-          panel.setAncho(a.ancho + (lado === 'izq' ? dx : -dx))
-        }}
-        onPointerUp={() => {
-          arrastre.current = null
-        }}
-      />
+      {!movil && (
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Redimensionar panel"
+          className={cn('absolute top-0 bottom-0 z-10 w-2 cursor-col-resize transition-colors hover:bg-acento-borde', lado === 'izq' ? 'right-0' : 'left-0')}
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId)
+            arrastre.current = { x: e.clientX, ancho: panel.ancho }
+          }}
+          onPointerMove={(e) => {
+            const a = arrastre.current
+            if (!a) return
+            const dx = e.clientX - a.x
+            panel.setAncho(a.ancho + (lado === 'izq' ? dx : -dx))
+          }}
+          onPointerUp={() => {
+            arrastre.current = null
+          }}
+        />
+      )}
     </aside>
   )
 }
 
 export type ItemRiel = { id: string; icono: LucideIcon; etiqueta: string }
 
-/** Tira vertical de 40 px con un ícono por vista. Siempre visible; el ícono de la vista abierta queda marcado y al tocarlo se cierra. */
+/**
+ * Tira vertical con un ícono por vista. Siempre ocupa su lugar (así el lienzo no se corre);
+ * el ícono de la vista abierta queda marcado y al tocarlo se cierra.
+ */
 export function Riel({ lado, items, activo, onElegir, oculto = false }: { lado: 'izq' | 'der'; items: ItemRiel[]; activo: string | null; onElegir: (id: string) => void; oculto?: boolean }) {
-  if (oculto) return null
   return (
-    <nav aria-label={lado === 'izq' ? 'Categorías de componentes' : 'Paneles'} className={cn('flex h-full w-12 shrink-0 flex-col items-center gap-1.5 bg-panel py-2.5', lado === 'izq' ? 'border-r' : 'border-l')}>
+    <nav
+      aria-label={lado === 'izq' ? 'Categorías de componentes' : 'Paneles'}
+      aria-hidden={oculto}
+      className={cn('flex h-full w-14 shrink-0 flex-col items-center gap-1.5 bg-panel py-2.5', lado === 'izq' ? 'border-r' : 'border-l', oculto && 'invisible')}
+    >
       {items.map(({ id, icono: Icono, etiqueta }) => (
         <button
           key={id}
@@ -74,11 +83,11 @@ export function Riel({ lado, items, activo, onElegir, oculto = false }: { lado: 
           aria-pressed={activo === id}
           onClick={() => onElegir(id)}
           className={cn(
-            'rr inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] text-muted-foreground transition-colors duration-[120ms] hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-acento',
+            'rr inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] text-muted-foreground transition-colors duration-[120ms] hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-acento',
             activo === id && 'bg-acento-suave text-acento hover:bg-acento-suave hover:text-acento',
           )}
         >
-          <Icono className="h-5 w-5" />
+          <Icono className="h-6 w-6" />
         </button>
       ))}
     </nav>
@@ -87,7 +96,7 @@ export function Riel({ lado, items, activo, onElegir, oculto = false }: { lado: 
 
 export function CabeceraPanel({ titulo, children }: { titulo: string; children?: ReactNode }) {
   return (
-    <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b px-4">
+    <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b px-4">
       <h2 className="titulo-panel m-0 truncate">{titulo}</h2>
       <div className="flex items-center gap-0.5">{children}</div>
     </div>
