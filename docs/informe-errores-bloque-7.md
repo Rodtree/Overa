@@ -12,5 +12,3 @@ No confirmé errores reproducibles en la apertura de `.ovc`/`.cad`, los links pa
 - **Esperado:** si pausar debe detener también el trabajo de animación, no deberían repetirse callbacks mientras el estado y el reloj permanecen quietos.
 - **Qué pude verificar:** el botón pone la velocidad en `0` (`PanelSimulacion.tsx:4-9, 42-47`); el callback no avanza el tiempo con esa velocidad, pero vuelve a solicitar otro cuadro (`useSimulacion.ts:102-116`). No medí el perfil en un navegador, así que no confirmé impacto de rendimiento ni lo presento como error confirmado.
 - **Origen probable:** `app/src/useSimulacion.ts:102-119`.
-
-
