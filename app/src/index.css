@@ -360,7 +360,8 @@ button.simular {
 }
 
 .lienzo .componente,
-.paleta .trazo {
+.paleta .trazo,
+.propiedades .cabecera-prop .trazo {
   fill: none;
   stroke: var(--simbolo);
   stroke-width: 1.6;
