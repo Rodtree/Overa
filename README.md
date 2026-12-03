@@ -181,6 +181,15 @@ La simulación corre en tiempo real, y la podés frenar para ver detalles:
 ### ¿Qué pasa con los cables al mover componentes?
 - Los cables afectados se reacomodan solos. Para correr uno en paralelo, elegilo con un toque y después arrastrá uno de sus tramos.
 
+### ¿Cómo cambio el color de los componentes?
+- Abrí **Color** y elegí si querés pintar los **Elegidos** o **Todos**. Volver al color predeterminado lo quita. El color es solo para el dibujo en pantalla: al exportar sale todo en negro.
+
+### ¿Cómo uso Overá en el celular?
+- Abrí la paleta o las propiedades desde la barra. Los paneles aparecen como hojas desde abajo: tocá el asa para cambiar entre tamaños o arrastrala para agrandar, achicar o cerrar. En **⋯** están Ejemplos, Color, tema y Ayuda. Para cablear, tocá un borne y después otro; **Cancelar** descarta el cable pendiente. Usá dos dedos para hacer zoom.
+
+### ¿Dónde encuentro la ayuda y los atajos?
+- En la compu, abrí **Ayuda y atajos** desde el riel derecho; en el celular, desde **⋯ > Ayuda y atajos**. Ahí están los pasos de uso y la lista de atajos.
+
 ## Autor
 
 Rodrigo ([@Rodtree](https://github.com/Rodtree)), estudiante de la Tecnicatura Superior en Automatización y Robótica.

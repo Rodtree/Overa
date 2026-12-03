@@ -17,4 +17,14 @@ describe('aNegro', () => {
   it('el negro sigue siendo negro', () => {
     expect(aNegro('rgb(0, 0, 0)')).toBe('#000000')
   })
+  it('pasa formatos de color CSS no reconocidos a negro', () => {
+    expect(aNegro('hsl(210, 70%, 50%)')).toBe('#000000')
+    expect(aNegro('red')).toBe('#000000')
+    expect(aNegro('currentColor')).toBe('#000000')
+  })
+  it('conserva referencias url y también el formato rgb transparente', () => {
+    expect(aNegro('url(#degradado)')).toBe('url(#degradado)')
+    expect(aNegro('url( #gradiente )')).toBe('url( #gradiente )')
+    expect(aNegro('rgba(20, 40, 60, 0)')).toBe('rgba(20, 40, 60, 0)')
+  })
 })
