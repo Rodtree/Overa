@@ -216,6 +216,11 @@ export function Lienzo(p: Props) {
     if (a?.tipo === 'pinza') {
       // Al levantar un dedo termina la pinza; no se toma como toque.
       if (punteros.current.size < 2) arrastre.current = null
+      // Si quedan dos o más (se levantó un tercero), la pinza sigue con la referencia al día: sin saltos.
+      else {
+        const { d, m } = pinza()
+        arrastre.current = { tipo: 'pinza', d0: d, m0: m, v0: vista }
+      }
       return
     }
     if (e.pointerType === 'mouse' && e.button !== 0) return

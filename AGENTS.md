@@ -106,9 +106,7 @@ Propiedades y Ayuda), propiedades rediseñadas, `shell/Ayuda.tsx`. Paso 3 hecho:
   El contenedor lleva las clases `editor` y `simulando` (el CSS de cables vivos depende de ellas). Fuentes Inter/JetBrains Mono por Google Fonts.
 - Sin hacer todavía: limpiar CSS viejo que quedó sin uso (`.cabecera`, `.pestanas`, `.area`, `.marco`, `.bienvenida`).
 
-En rama `gpt/planes-app-descargas` se documentan por separado el plan de escritorio con Tauri y el
-plan del sitio informativo/descargas: `docs/PLAN-APP-ESCRITORIO.md` y
-`docs/PLAN-WEB-DESCARGAS.md`. Son propuestas; todavía no se implementó la app ni se publicaron instaladores.
+Planes aparte (propuestas de Codex, revisadas y unidas a `main`; nada implementado todavía, ni la app ni instaladores): `docs/PLAN-APP-ESCRITORIO.md` (Tauri 2, Windows primero) y `docs/PLAN-WEB-DESCARGAS.md` (sitio informativo y descargas con Lovable y GitHub Releases). Los archivos del repo van con fin de línea LF (`.gitattributes`): si una rama trae diffs enormes, es CRLF.
 
 Claude hace la interfaz (bloques 4–8). El agente externo (ChatGPT) hace la rutina de cierre y tareas chicas en
 ramas `gpt/*`. Bloque 7 (guardar y exportar) confirmado; rutina de cierre hecha y unida a `main` (94 pruebas; informe de errores sin hallazgos

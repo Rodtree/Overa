@@ -56,6 +56,9 @@ function PanelEscritorio({ lado, panel, visible, children }: { lado: 'izq' | 'de
         onPointerUp={() => {
           arrastre.current = null
         }}
+        onPointerCancel={() => {
+          arrastre.current = null
+        }}
       />
     </aside>
   )
