@@ -153,6 +153,8 @@ de empezar el siguiente. Cada componente nuevo toca siempre las mismas capas, y 
 | 12. Realismo (opcional) | Bobina que se quema con mucha sobretensión, fuentes de continua en serie y a PE, rpm con aceleración, corriente en los cables | Alto: el motor calcula tensión, no corriente | Se decide después del bloque 11, según lo que pida la cursada |
 | 13. Prueba con TP reales | Rodrigo y un compañero arman un TP completo sin ayuda; se corrigen los faltantes | — | Es el criterio que quedó pendiente del bloque 8 |
 
+**Inventario de CADe_SIMU (pendiente)**: falta la lista completa de lo que trae CADe_SIMU para decidir qué entra en la etapa 2. Hoy se sabe, por el importador de `.cad` (`editor/cadesimu.ts`) y las tres muestras de Rodrigo, que CADe_SIMU tiene y Overá todavía no: PLC (se saltea con aviso), temporizador `10066`, selector de 3 posiciones `6020`, protección `9040`, alimentación `3011`, y la bocina `9012` que se importa como luz piloto. Rodrigo va a pasar capturas de los menús de componentes de CADe_SIMU (o Gemini el informe) y con eso se arma la tabla CADe_SIMU contra Overá, con cada componente asignado a un bloque o descartado.
+
 **Decisiones a tomar antes de cada bloque**
 
 | Pregunta | Para qué bloque |
