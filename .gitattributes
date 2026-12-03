@@ -1,0 +1,2 @@
+# Todo el repo usa fin de línea LF (evita diffs enormes cuando se edita desde Windows).
+* text=auto eol=lf
