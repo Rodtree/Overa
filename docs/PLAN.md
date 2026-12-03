@@ -155,7 +155,23 @@ de empezar el siguiente. Cada componente nuevo toca siempre las mismas capas, y 
 | 12. Realismo (opcional) | Bobina que se quema con mucha sobretensión, fuentes de continua en serie y a PE, rpm con aceleración, corriente en los cables | Alto: el motor calcula tensión, no corriente | Se decide después del bloque 11, según lo que pida la cursada |
 | 13. Prueba con TP reales | Rodrigo y un compañero arman un TP completo sin ayuda; se corrigen los faltantes | — | Es el criterio que quedó pendiente del bloque 8 |
 
-**Inventario de CADe_SIMU (pendiente)**: falta la lista completa de lo que trae CADe_SIMU para decidir qué entra en la etapa 2. Hoy se sabe, por el importador de `.cad` (`editor/cadesimu.ts`) y las tres muestras de Rodrigo, que CADe_SIMU tiene y Overá todavía no: PLC (se saltea con aviso), temporizador `10066`, selector de 3 posiciones `6020`, protección `9040`, alimentación `3011`, y la bocina `9012` que se importa como luz piloto. Rodrigo va a pasar capturas de los menús de componentes de CADe_SIMU (o Gemini el informe) y con eso se arma la tabla CADe_SIMU contra Overá, con cada componente asignado a un bloque o descartado.
+**Inventario de CADe_SIMU (a partir de las capturas de Rodrigo, 3 dic 2026)**: las capturas muestran las barras de herramientas, sin los nombres de cada botón, así que lo de abajo es lo que se ve en los íconos, con lo dudoso marcado con «?». Falta confirmar nombres pasando el mouse por cada ícono.
+
+| Barra de CADe_SIMU | Qué se ve | Overá hoy | Dónde va |
+| --- | --- | --- | --- |
+| Alimentación | Fase, neutro, PE, L-N, L-N-PE, 3 fases con y sin N y PE, tierra, fuentes de continua y variantes | Parcial: red trifásica con N y PE, monofásica y 24 Vcc | Variantes sueltas de red: bajo, a pedido |
+| Fusibles y seccionadores | De 1 a 5 polos, fusibles y seccionadores con fusible | Parcial: fusible y termomagnético de hasta 3 polos | Bloque 9, ampliar polos si hace falta |
+| Interruptores y contactores de potencia | De 1 a 5 polos, contactores con bobina integrada, guardamotores, térmicos | Parcial: contactor y térmico tripolares, guardamotor | Bloque 9 (polos), el resto está |
+| Motores | Monofásico, trifásico, de dos velocidades (?), con freno (?), de continua (?), ventiladores y resistencias (?) | Parcial: monofásico, trifásico 3 y 6 bornes | Bloque 11 (Dahlander); el resto, a evaluar |
+| Electrónica | Diodos, rectificadores, tiristores y transistores (?), contadores (?) | No | Fuera del alcance por ahora |
+| Contactos de mando | Contactos NA y NC de 1 a 4 polos, con flechas de accionamiento y variantes retardadas (?) | Parcial: NA y NC; temporizados 55-56 y 67-68 | Bloque 10 |
+| Bobinas y relés | Bobinas de relé y contactor, y otras con letras (E, KR, P, V, T) que podrían ser electroválvula, relé, presostato, vacuostato, temporizador (?) | Parcial: bobina de contactor y de relé, temporizadores a la conexión y a la desconexión | Bloques 9 y 10, según lo que sean |
+| Pulsadores, selectores y sensores | Pulsadores y selectores de varios tipos, finales de carrera (?), detectores y flotante (?) | Parcial: pulsadores NA y NC, seta, selector | Bloque 9 |
+| Relés especiales y térmicos | Relés de estado sólido (SSR), relés y contactos térmicos | Parcial: térmico | Bloque 11 (falta de fase), SSR a evaluar |
+| Bloques de relé con módulos | Cajas con contactos y bobinas combinadas | No | A evaluar |
+| PLC (lenguaje ladder) | Contactos, bobinas, flancos, «First Scan», temporizadores y contadores de ladder | No: el importador los saltea con aviso | Fuera de alcance de la etapa 2; sería un bloque propio |
+| PLC (entradas, salidas y módulos) | Entradas y salidas digitales y analógicas, CPU y módulos | No | Mismo bloque propio del PLC |
+| Elementos visuales (2D/3D) | Luces, señalizadores, pilotos, pulsadores y motores en imagen, cuadros | Parcial: piloto y motor animado | Opcional |
 
 **Decisiones a tomar antes de cada bloque**
 
