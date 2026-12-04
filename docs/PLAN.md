@@ -155,23 +155,26 @@ de empezar el siguiente. Cada componente nuevo toca siempre las mismas capas, y 
 | 12. Realismo (opcional) | Bobina que se quema con mucha sobretensión, fuentes de continua en serie y a PE, rpm con aceleración, corriente en los cables | Alto: el motor calcula tensión, no corriente | Se decide después del bloque 11, según lo que pida la cursada |
 | 13. Prueba con TP reales | Rodrigo y un compañero arman un TP completo sin ayuda; se corrigen los faltantes | — | Es el criterio que quedó pendiente del bloque 8 |
 
-**Inventario de CADe_SIMU (a partir de las capturas de Rodrigo, 3 dic 2026)**: las capturas muestran las barras de herramientas, sin los nombres de cada botón, así que lo de abajo es lo que se ve en los íconos, con lo dudoso marcado con «?». Falta confirmar nombres pasando el mouse por cada ícono.
+**Inventario de CADe_SIMU V4.2 (confirmado con los nombres que trae el programa, 4 dic 2026)**: la lista sale de los textos de menús y botones del `.exe` que mandó Rodrigo (solo nombres, como un manual; no se copia código ni símbolos). Lo que dice «?» es una variante que aparece en los textos pero no se vio en las capturas.
 
-| Barra de CADe_SIMU | Qué se ve | Overá hoy | Dónde va |
+| Barra de CADe_SIMU | Componentes (nombres del programa) | Overá hoy | Dónde va |
 | --- | --- | --- | --- |
-| Alimentación | Fase, neutro, PE, L-N, L-N-PE, 3 fases con y sin N y PE, tierra, fuentes de continua y variantes | Parcial: red trifásica con N y PE, monofásica y 24 Vcc | Variantes sueltas de red: bajo, a pedido |
-| Fusibles y seccionadores | De 1 a 5 polos, fusibles y seccionadores con fusible | Parcial: fusible y termomagnético de hasta 3 polos | Bloque 9, ampliar polos si hace falta |
-| Interruptores y contactores de potencia | De 1 a 5 polos, contactores con bobina integrada, guardamotores, térmicos | Parcial: contactor y térmico tripolares, guardamotor | Bloque 9 (polos), el resto está |
-| Motores | Monofásico, trifásico, de dos velocidades (?), con freno (?), de continua (?), ventiladores y resistencias (?) | Parcial: monofásico, trifásico 3 y 6 bornes | Bloque 11 (Dahlander); el resto, a evaluar |
-| Electrónica | Diodos, rectificadores, tiristores y transistores (?), contadores (?) | No | Fuera del alcance por ahora |
-| Contactos de mando | Contactos NA y NC de 1 a 4 polos, con flechas de accionamiento y variantes retardadas (?) | Parcial: NA y NC; temporizados 55-56 y 67-68 | Bloque 10 |
-| Bobinas y relés | Bobinas de relé y contactor, y otras con letras (E, KR, P, V, T) que podrían ser electroválvula, relé, presostato, vacuostato, temporizador (?) | Parcial: bobina de contactor y de relé, temporizadores a la conexión y a la desconexión | Bloques 9 y 10, según lo que sean |
-| Pulsadores, selectores y sensores | Pulsadores y selectores de varios tipos, finales de carrera (?), detectores y flotante (?) | Parcial: pulsadores NA y NC, seta, selector | Bloque 9 |
-| Relés especiales y térmicos | Relés de estado sólido (SSR), relés y contactos térmicos | Parcial: térmico | Bloque 11 (falta de fase), SSR a evaluar |
-| Bloques de relé con módulos | Cajas con contactos y bobinas combinadas | No | A evaluar |
-| PLC (lenguaje ladder) | Contactos, bobinas, flancos, «First Scan», temporizadores y contadores de ladder | No: el importador los saltea con aviso | Fuera de alcance de la etapa 2; sería un bloque propio |
-| PLC (entradas, salidas y módulos) | Entradas y salidas digitales y analógicas, CPU y módulos | No | Mismo bloque propio del PLC |
-| Elementos visuales (2D/3D) | Luces, señalizadores, pilotos, pulsadores y motores en imagen, cuadros | Parcial: piloto y motor animado | Opcional |
+| Alimentaciones | Fase, neutro, PE, F+N, F+N+PE, trifásica con y sin N/PE, fuentes de continua, pila/batería | Parcial: red trifásica con N y PE, monofásica y 24 Vcc | Variantes sueltas: bajo, a pedido |
+| Fusibles y seccionadores | Fusible I, IN, II, III, IIIN; fusible seccionable (mismas variantes) | Parcial: fusible hasta 3 polos | Bloque 9 (polos), seccionable a evaluar |
+| Automáticos, diferenciales, térmicos, disyuntores | Interruptor automático I, IN, II, III, IIIN; interruptor diferencial IN e IIIN; relé térmico; disyuntor I a IIIN; limitador de sobretensiones IN/IIIN; conmutador I-0-II, I-II-III y de cruce | Parcial: termomagnético, guardamotor y relé térmico | Bloque 9 (diferencial, conmutadores), limitador a evaluar |
+| Contactores e interruptores | Contactor I, II, III, IIII; interruptor I a IIII | Parcial: contactor tripolar | Bloque 9 (polos) |
+| Motores | Monofásico, trifásico, trifásico Y-D, rotor bobinado (anillos), dos velocidades, Dahlander, trifásico como monofásico, freno, paso a paso unipolar y bipolar con sus controladores, motor neumático | Parcial: monofásico, trifásico 3 y 6 bornes | Bloque 11 (Dahlander, dos velocidades, rotor bobinado); freno y paso a paso a evaluar |
+| Potencia | Transformador, rectificador, fuente de alimentación, motor de cc (imán permanente e independiente), resistencias I y III, autotransformador III, arrancador electrónico c.a., variadores de velocidad c.a. y c.c. (con su control) | No (solo fuente de 24 Vcc) | Bloque 11: transformador, resistencia y autotransformador; arrancador y variadores, a evaluar |
+| Contactos | Contacto NA, NC, NA+NC y CON; contactos auxiliares del relé térmico; contactos temporizados a la conexión, a la desconexión y a la conexión-desconexión (cada uno NA, NC, NA+NC, CON) | Parcial: NA y NC; temporizados 55-56 y 67-68 | Bloque 10 |
+| Accionamientos | Pulsador NA, NC, NA-NC, CON; pulsador seta (mismas cuatro); interruptor NA, NC, NA-NC, CON; final de carrera NA, NC, NA-NC, COM | Parcial: pulsadores NA/NC, seta, selector | Bloque 9 (final de carrera y variantes NA-NC y CON) |
+| Bobinas y señales | Bobina de contactor/relé, bobina biestable, bobina de electroválvula, temporizador a la conexión, a la desconexión y a la conexión-desconexión, relé intermitente, piloto de señalización (fijo e intermitente), bocina, sirena, timbre, zumbador, telerruptor (relé de pasos) | Parcial: bobina, temporizadores a la conexión y desconexión, piloto | Bloque 10 (temporizadores, intermitente); electroválvula, biestable y telerruptor a evaluar; sirena y zumbador, bajo costo |
+| Detectores | Inductivo NA/NC, capacitivo NA/NC, magnético NA/NC, barrera fotoeléctrica (emisor y receptor NA/NC), presostato NA/NC, vacuostato NA/NC | No | Bloque 9 (contacto seco: presostato, vacuostato, y detectores) |
+| Relés electrónicos | Relé de falta de fase, falta de fase + N, secuencia de fase, secuencia + N, falta y secuencia; relés de estado sólido SSR de cc y de ca; contactor de estado sólido y inversor de estado sólido; toma de corriente | No (la falta de fase la detecta el térmico) | Bloque 11 (falta y secuencia de fase); SSR a evaluar |
+| Lógica y contadores | AND/OR/NAND/EXOR y compañía, flancos, asignar, módulo lógico, contador y contador ascendente-descendente, contador de 4 bits, divisor binario, generador y contador de pulsos, temporizador de pulso, interruptor horario, display BCD y de 7 segmentos, preselector, decodificador | No | Fuera de la etapa 2; interruptor horario y temporizador de pulso, a evaluar en el bloque 10 |
+| Grafcet | Etapa, etapa inicial, macroetapa, transición, acción, divergencias y convergencias en Y y O, enlaces | No | Etapa 3 |
+| PLC y Ladder | PLC S7-1200, CPU, entradas y salidas digitales, alimentación de E/S, intercambio PC_SIMU, Ladder (contactos, bobinas, flancos, «First Scan», temporizadores, contadores) | No: el importador los saltea con aviso | Etapa 3 (bloque propio) |
+| Actuadores neumáticos | Simple y doble efecto, sin vástago (y magnético), de giro, pinza simple y doble efecto, ventosa, motor neumático (y reversible), actuador lineal eléctrico | No | Etapa 3 (electroneumática) |
+| Conexiones | Borne cuadrado y redondo (2 y 3), conexión de entrada, cable de color, espesores 1 a 4, espejo y giro | Parcial: bornes, cables y rotación | Color de cable y grosor, opcionales |
 
 **Decisiones a tomar antes de cada bloque**
 
