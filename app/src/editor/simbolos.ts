@@ -16,6 +16,9 @@ export type Forma =
   | 'polos_interruptor'
   | 'polos_fusible'
   | 'polos_termico'
+  | 'polos_diferencial'
+  | 'conmutador_na'
+  | 'conmutador_cruce'
   | 'fusible'
   | 'contacto_na'
   | 'contacto_nc'
@@ -70,6 +73,14 @@ const POS_TRIPOLAR = [
   { x: 4, y: 0 },
   { x: 4, y: 4 },
 ]
+/** Bornes y posiciones de un componente de `n` polos: 1-2, 3-4, 5-6, 7-8 (el cuarto es el neutro). */
+const polos = (n: number) => ({
+  bornes: Array.from({ length: 2 * n }, (_, i) => String(i + 1)),
+  posiciones: Array.from({ length: n }, (_, i) => [
+    { x: i * 2, y: 0 },
+    { x: i * 2, y: 4 },
+  ]).flat(),
+})
 const fila = (n: number, y = 0) => Array.from({ length: n }, (_, i) => ({ x: i * 2, y }))
 
 /** Colores de luz piloto (IEC 60073) con su código IEC 60757. */
@@ -474,6 +485,82 @@ export const SIMBOLOS: DefSimbolo[] = [
   },
 ]
 
+// Variantes de 1, 2 y 4 polos (las de 3 ya existen), y diferenciales de 2 y 4 polos.
+const NOMBRE_POLOS: Record<number, string> = { 1: 'unipolar', 2: 'bipolar', 4: 'tetrapolar' }
+for (const n of [1, 2, 4]) {
+  const p = polos(n)
+  SIMBOLOS.push({
+    id: `termomagnetica_${n}p`,
+    rotulo: `Termomagnética ${NOMBRE_POLOS[n]}`,
+    categoria: 'Protecciones',
+    tipo: 'interruptor_termomagnetico',
+    prefijo: 'Q',
+    forma: 'polos_interruptor',
+    ...p,
+  })
+  if (n > 1)
+    SIMBOLOS.push({
+      id: `fusible_${n}p`,
+      rotulo: `Fusibles ${NOMBRE_POLOS[n]}es`,
+      categoria: 'Protecciones',
+      tipo: 'fusible',
+      prefijo: 'F',
+      forma: 'polos_fusible',
+      ...p,
+    })
+  if (n > 1)
+    SIMBOLOS.push({
+      id: `diferencial_${n}p`,
+      rotulo: `Interruptor diferencial ${NOMBRE_POLOS[n]}`,
+      categoria: 'Protecciones',
+      tipo: 'interruptor_diferencial',
+      prefijo: 'Q',
+      forma: 'polos_diferencial',
+      ...p,
+    })
+  SIMBOLOS.push({
+    id: `contactor_polos_${n}p`,
+    rotulo: `Contactor: polos (${NOMBRE_POLOS[n]})`,
+    categoria: 'Contactores y relés',
+    tipo: 'contactor',
+    prefijo: 'KM',
+    forma: 'polos_contacto',
+    enlaza: true,
+    ...p,
+  })
+}
+
+// Conmutadores: un contacto NA por posición (13-14 en I, 23-24 en II, 33-34 en III), todos con la misma designación.
+SIMBOLOS.push(
+  {
+    id: 'conmutador_na',
+    rotulo: 'Conmutador de posiciones: contacto (I-0-II, I-II-III)',
+    categoria: 'Mando',
+    tipo: 'conmutador',
+    prefijo: 'S',
+    forma: 'conmutador_na',
+    bornes: ['13', '14'],
+    posiciones: DOS,
+    enlaza: true,
+    contacto: 'na',
+  },
+  {
+    id: 'conmutador_cruce',
+    rotulo: 'Conmutador de cruce',
+    categoria: 'Mando',
+    tipo: 'conmutador_cruce',
+    prefijo: 'S',
+    forma: 'conmutador_cruce',
+    bornes: ['1', '2', '3', '4'],
+    posiciones: [
+      { x: 0, y: 0 },
+      { x: 2, y: 0 },
+      { x: 0, y: 4 },
+      { x: 2, y: 4 },
+    ],
+  },
+)
+
 // Sensores: todos son el mismo tipo del motor (contacto seco que queda accionado).
 const SENSORES: { clase: (typeof CLASES_SENSOR)[number]; rotulo: string; prefijo: string }[] = [
   { clase: 'fc', rotulo: 'Final de carrera', prefijo: 'S' },
@@ -514,7 +601,7 @@ export function girar(p: Punto, rotacion: number): Punto {
 }
 
 /** Caja que encierra los bornes de un símbolo, en cuadros, sin girar. */
-const CON_MANDO: Forma[] = ['pulsador_na', 'pulsador_nc', 'emergencia', 'selector', 'termico_nc', 'termico_na', 'temporizado_nc', 'temporizado_na']
+const CON_MANDO: Forma[] = ['pulsador_na', 'pulsador_nc', 'emergencia', 'selector', 'termico_nc', 'termico_na', 'temporizado_nc', 'temporizado_na', 'polos_diferencial', 'conmutador_na', 'conmutador_cruce']
 
 export function caja(def: DefSimbolo) {
   if (def.forma === 'enclavamiento') return { x: -1, y: -1, w: 2, h: 2 }

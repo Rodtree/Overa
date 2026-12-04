@@ -36,6 +36,8 @@ describe('accionAlTocar', () => {
     expect(accionAlTocar('pulsador_emergencia', disp())).toEqual({ tocar: 'alternar' })
     expect(accionAlTocar('selector', disp())).toEqual({ tocar: 'alternar' })
     expect(accionAlTocar('sensor', disp())).toEqual({ tocar: 'alternar' })
+    expect(accionAlTocar('conmutador', disp())).toEqual({ tocar: 'alternar' })
+    expect(accionAlTocar('conmutador_cruce', disp())).toEqual({ tocar: 'alternar' })
   })
   it('el fusible se dispara y, disparado, se rearma', () => {
     expect(accionAlTocar('fusible', disp())).toEqual({ tocar: 'disparar' })
@@ -72,3 +74,12 @@ describe('accionAlTocar', () => {
     for (const tipo of tipos) expect(accionAlTocar(tipo, disp())).toBeNull()
   })
 })
+
+describe('accionAlTocar: interruptor diferencial', () => {
+  it('la palanca lo abre y lo rearma; el botón de prueba lo dispara', () => {
+    expect(accionAlTocar('interruptor_diferencial', disp())).toEqual({ tocar: 'alternar' })
+    expect(accionAlTocar('interruptor_diferencial', disp(true))).toEqual({ tocar: 'rearmar' })
+    expect(accionAlTocar('interruptor_diferencial', disp(), 'prueba')).toEqual({ tocar: 'disparar' })
+  })
+})
+

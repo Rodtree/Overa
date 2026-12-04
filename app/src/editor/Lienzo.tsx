@@ -330,7 +330,9 @@ export function Lienzo(p: Props) {
     const d = dispositivoDe.get(nombre)
     const vivo = p.vivo
     if (!d || !vivo) return
-    const acc = accionAlTocar(tipo, d)
+    // Algunos aparatos tienen una parte propia que se toca aparte (el botón de prueba del diferencial).
+    const parte = (e.target as Element).closest?.('[data-parte]')?.getAttribute('data-parte') ?? undefined
+    const acc = accionAlTocar(tipo, d, parte)
     if (!acc) return
     e.stopPropagation()
     vivo.accionar({ tipo: acc.tocar, nombre })
@@ -536,9 +538,9 @@ export function Lienzo(p: Props) {
                 <rect className="toque" x={k.x * G} y={k.y * G} width={k.w * G} height={Math.max(k.h, 1) * G} />
                 {/* Debajo, el mismo dibujo con trazo grueso del color del fondo: tapa los cables que pasan por detrás. */}
                 <g className="halo" aria-hidden="true">
-                  <Dibujo def={def} color={c.parametros?.color} estado={dispositivo} rpm={c.parametros?.rpm} />
+                  <Dibujo def={def} color={c.parametros?.color} estado={dispositivo} rpm={c.parametros?.rpm} numero={Number(c.bornes?.[0]?.[0])} />
                 </g>
-                <Dibujo def={def} color={c.parametros?.color} estado={dispositivo} rpm={c.parametros?.rpm} />
+                <Dibujo def={def} color={c.parametros?.color} estado={dispositivo} rpm={c.parametros?.rpm} numero={Number(c.bornes?.[0]?.[0])} />
                 {manual && <title>{`Tocá para accionar ${c.nombre}`}</title>}
               </g>
               <text x={izq - 4} y={medio + 4} textAnchor="end" className="designacion" onPointerDown={(e) => tomar(e, c.id, c.x, c.y)}>

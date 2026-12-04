@@ -529,3 +529,36 @@ describe('bornesRepetidos', () => {
     expect(avisoRepetidos(r[0])).toContain('95-96')
   })
 })
+
+describe('polos y conmutadores del bloque 9', () => {
+  it('los polos tienen los bornes de su cantidad de polos', () => {
+    const bornes = (id: string) => {
+      const [e] = agregar(esquemaVacio(), id, 0, 0)
+      return e.componentes[0].bornes
+    }
+    expect(bornes('termomagnetica_1p')).toEqual(['1', '2'])
+    expect(bornes('termomagnetica_2p')).toEqual(['1', '2', '3', '4'])
+    expect(bornes('termomagnetica_4p')).toEqual(['1', '2', '3', '4', '5', '6', '7', '8'])
+    expect(bornes('fusible_4p')).toHaveLength(8)
+    expect(bornes('diferencial_2p')).toEqual(['1', '2', '3', '4'])
+    expect(bornes('contactor_polos_4p')).toHaveLength(8)
+  })
+
+  it('los contactos de un conmutador toman 13-14, 23-24 y 33-34 con la misma designación', () => {
+    let e = esquemaVacio()
+    for (let i = 0; i < 3; i++) [e] = agregar(e, 'conmutador_na', i * 100, 0)
+    expect(new Set(e.componentes.map((c) => c.nombre)).size).toBe(1)
+    expect(e.componentes.map((c) => c.bornes)).toEqual([
+      ['13', '14'],
+      ['23', '24'],
+      ['33', '34'],
+    ])
+  })
+
+  it('el conmutador de cruce tiene cuatro bornes', () => {
+    const [e] = agregar(esquemaVacio(), 'conmutador_cruce', 0, 0)
+    expect(e.componentes[0].tipo).toBe('conmutador_cruce')
+    expect(e.componentes[0].bornes).toEqual(['1', '2', '3', '4'])
+  })
+})
+

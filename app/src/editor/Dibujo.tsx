@@ -32,7 +32,7 @@ function Mando({ children, empujado = false }: { children: ReactNode; empujado?:
 
 const pulsador = <path d="M-26 31V47M-26 31h-4M-26 47h-4" />
 
-function Dos({ forma, color, estado }: { forma: DefSimbolo['forma']; color?: string; estado?: EstadoDispositivo }) {
+function Dos({ forma, color, estado, numero }: { forma: DefSimbolo['forma']; color?: string; estado?: EstadoDispositivo; numero?: number }) {
   // `a`: el aparato está accionado (contactor cerrado, pulsador apretado, térmico disparado…).
   const a = estado?.activo ?? false
   const energizado = estado?.energizado ?? false
@@ -65,6 +65,21 @@ function Dos({ forma, color, estado }: { forma: DefSimbolo['forma']; color?: str
           </Mando>
         </>
       )
+    case 'conmutador_na': {
+      // Cierra solo en la posición que le corresponde; sin simulación se dibuja abierto.
+      const cierra = estado?.posicion !== undefined && estado.posicion === numero
+      return (
+        <>
+          <ContactoNA cerrado={cierra} />
+          <Mando empujado={cierra}>
+            <path d={cierra ? 'M-34 39L-26 31V47L-18 39' : 'M-30 31H-26V47H-22'} />
+            <text x={-31} y={29} fontSize={8} textAnchor="middle" stroke="none" fill="currentColor">
+              {ROMANOS[numero ?? 1]}
+            </text>
+          </Mando>
+        </>
+      )
+    }
     case 'selector':
       return (
         <>
@@ -208,8 +223,8 @@ function Disparadores({ manual }: { manual: boolean }) {
   )
 }
 
-function Tripolar({ forma, tipo, estado }: { forma: DefSimbolo['forma']; tipo: DefSimbolo['tipo']; estado?: EstadoDispositivo }) {
-  const xs = [0, 2 * G, 4 * G]
+function Tripolar({ forma, tipo, estado, n }: { forma: DefSimbolo['forma']; tipo: DefSimbolo['tipo']; estado?: EstadoDispositivo; n: number }) {
+  const xs = Array.from({ length: n }, (_, i) => i * 2 * G)
   const a = estado?.activo ?? false
   if (forma === 'polos_fusible') return <>{xs.map((x) => <Fusible key={x} x={x} quemado={a} />)}</>
   if (forma === 'polos_termico')
@@ -229,8 +244,28 @@ function Tripolar({ forma, tipo, estado }: { forma: DefSimbolo['forma']; tipo: D
           {forma === 'polos_interruptor' && <path d={`M${x - 5} 25l10 10M${x + 5} 25l-10 10`} />}
         </g>
       ))}
-      <path d={`M-7 39H${4 * G - 7}`} strokeDasharray="3 3" />
+      {n > 1 && <path d={`M-7 39H${xs[n - 1] - 7}`} strokeDasharray="3 3" />}
       {forma === 'polos_interruptor' && <Disparadores manual={tipo === 'guardamotor'} />}
+      {forma === 'polos_diferencial' && <Diferencial disparado={estado?.disparado ?? false} />}
+    </>
+  )
+}
+
+/** Diferencial: toroide con IΔ y botón de prueba «T» (tocarlo simula una fuga a tierra y lo dispara). */
+function Diferencial({ disparado }: { disparado: boolean }) {
+  return (
+    <>
+      <path d="M-22 39h15" strokeDasharray="3 3" />
+      <circle cx={-29} cy={31} r={7} />
+      <text x={-29} y={34} fontSize={8} textAnchor="middle" stroke="none" fill="currentColor">
+        IΔ
+      </text>
+      <g data-parte="prueba" className={disparado ? 'prueba disparada' : 'prueba'}>
+        <rect x={-36} y={44} width={14} height={12} />
+        <text x={-29} y={53} fontSize={9} textAnchor="middle" stroke="none" fill="currentColor">
+          T
+        </text>
+      </g>
     </>
   )
 }
@@ -324,7 +359,34 @@ function Alimentacion({ def }: { def: DefSimbolo }) {
 }
 
 /** `estado`: estado del aparato en la simulación (sin simulación, se dibuja en reposo). */
-export function Dibujo({ def, color, estado, rpm }: { def: DefSimbolo; color?: string; estado?: EstadoDispositivo; rpm?: number }) {
+const ROMANOS = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']
+
+/** Conmutador de cruce: en reposo 1-3 y 2-4; accionado se cruzan (1-4 y 2-3). */
+function Cruce({ accionado }: { accionado: boolean }) {
+  return (
+    <>
+      <path d={accionado ? 'M0 0V20L40 60V80M40 0V20L0 60V80' : 'M0 0V80M40 0V80'} />
+      <path d="M-7 40H-22" strokeDasharray="3 3" />
+      <path d={accionado ? 'M-34 32L-26 24V56L-18 48' : 'M-30 24H-26V56H-22'} />
+    </>
+  )
+}
+
+export function Dibujo({
+  def,
+  color,
+  estado,
+  rpm,
+  numero,
+}: {
+  def: DefSimbolo
+  color?: string
+  estado?: EstadoDispositivo
+  rpm?: number
+  /** Número de orden del contacto (el 2 de 23-24): en qué posición de un conmutador cierra. */
+  numero?: number
+}) {
+  if (def.forma === 'conmutador_cruce') return <Cruce accionado={estado?.activo ?? false} />
   if (def.forma === 'enclavamiento')
     return (
       <>
@@ -334,6 +396,6 @@ export function Dibujo({ def, color, estado, rpm }: { def: DefSimbolo; color?: s
     )
   if (def.forma === 'motor') return <Motor def={def} estado={estado} rpm={rpm} />
   if (def.forma === 'alimentacion') return <Alimentacion def={def} />
-  if (def.forma.startsWith('polos_')) return <Tripolar forma={def.forma} tipo={def.tipo} estado={estado} />
-  return <Dos forma={def.forma} color={color} estado={estado} />
+  if (def.forma.startsWith('polos_')) return <Tripolar forma={def.forma} tipo={def.tipo} estado={estado} n={def.bornes.length / 2} />
+  return <Dos forma={def.forma} color={color} estado={estado} numero={numero} />
 }
