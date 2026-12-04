@@ -166,9 +166,9 @@ de empezar el siguiente. Cada componente nuevo toca siempre las mismas capas, y 
 | Motores | Monofásico, trifásico, trifásico Y-D, rotor bobinado (anillos), dos velocidades, Dahlander, trifásico como monofásico, freno, paso a paso unipolar y bipolar con sus controladores, motor neumático | Parcial: monofásico, trifásico 3 y 6 bornes | Bloque 11 (Dahlander, dos velocidades, rotor bobinado); freno y paso a paso a evaluar |
 | Potencia | Transformador, rectificador, fuente de alimentación, motor de cc (imán permanente e independiente), resistencias I y III, autotransformador III, arrancador electrónico c.a., variadores de velocidad c.a. y c.c. (con su control) | No (solo fuente de 24 Vcc) | Bloque 11: transformador, resistencia y autotransformador; arrancador y variadores, a evaluar |
 | Contactos | Contacto NA, NC, NA+NC y CON; contactos auxiliares del relé térmico; contactos temporizados a la conexión, a la desconexión y a la conexión-desconexión (cada uno NA, NC, NA+NC, CON) | Parcial: NA y NC; temporizados 55-56 y 67-68 | Bloque 10 |
-| Accionamientos | Pulsador NA, NC, NA-NC, CON; pulsador seta (mismas cuatro); interruptor NA, NC, NA-NC, CON; final de carrera NA, NC, NA-NC, COM | Parcial: pulsadores NA/NC, seta, selector | Bloque 9 (final de carrera y variantes NA-NC y CON) |
+| Accionamientos | Pulsador NA, NC, NA-NC, CON; pulsador seta (mismas cuatro); interruptor NA, NC, NA-NC, CON; final de carrera NA, NC, NA-NC, COM | Parcial: pulsadores NA/NC, seta, selector | Bloque 9 hecho: final de carrera NA y NC (4 dic 2026); las variantes NA-NC y CON, a pedido |
 | Bobinas y señales | Bobina de contactor/relé, bobina biestable, bobina de electroválvula, temporizador a la conexión, a la desconexión y a la conexión-desconexión, relé intermitente, piloto de señalización (fijo e intermitente), bocina, sirena, timbre, zumbador, telerruptor (relé de pasos) | Parcial: bobina, temporizadores a la conexión y desconexión, piloto | Bloque 10 (temporizadores, intermitente); electroválvula, biestable y telerruptor a evaluar; sirena y zumbador, bajo costo |
-| Detectores | Inductivo NA/NC, capacitivo NA/NC, magnético NA/NC, barrera fotoeléctrica (emisor y receptor NA/NC), presostato NA/NC, vacuostato NA/NC | No | Bloque 9 (contacto seco: presostato, vacuostato, y detectores) |
+| Detectores | Inductivo NA/NC, capacitivo NA/NC, magnético NA/NC, barrera fotoeléctrica (emisor y receptor NA/NC), presostato NA/NC, vacuostato NA/NC | Hecho (bloque 9): presostato, vacuostato y detectores como contacto seco | Falta el sensor de 3 hilos, para cuando se vea el PLC |
 | Relés electrónicos | Relé de falta de fase, falta de fase + N, secuencia de fase, secuencia + N, falta y secuencia; relés de estado sólido SSR de cc y de ca; contactor de estado sólido y inversor de estado sólido; toma de corriente | No (la falta de fase la detecta el térmico) | Bloque 11 (falta y secuencia de fase); SSR a evaluar |
 | Lógica y contadores | AND/OR/NAND/EXOR y compañía, flancos, asignar, módulo lógico, contador y contador ascendente-descendente, contador de 4 bits, divisor binario, generador y contador de pulsos, temporizador de pulso, interruptor horario, display BCD y de 7 segmentos, preselector, decodificador | No | Fuera de la etapa 2; interruptor horario y temporizador de pulso, a evaluar en el bloque 10 |
 | Grafcet | Etapa, etapa inicial, macroetapa, transición, acción, divergencias y convergencias en Y y O, enlaces | No | Etapa 3 |
@@ -195,6 +195,8 @@ de empezar el siguiente. Cada componente nuevo toca siempre las mismas capas, y 
 ### Etapa 3 — futuro, fuera de este plan
 
 PLC con Ladder, electroneumática, Arduino.
+
+La cursada de Rodrigo programa el PLC en **Machine Expert** (Schneider), no en el estilo de CADe_SIMU (que simula un S7-1200). Antes de diseñar el bloque del PLC hay que revisar qué lenguajes y qué aparatos usa la cursada (entradas y salidas del PLC, Ladder, tal vez bloques de función) y decidir qué parte simula Overá.
 
 ## Circuitos de prueba
 

@@ -402,7 +402,7 @@ impl Aparato {
             T::Contactor | T::ReleAuxiliar => self.cerrado,
             T::TemporizadorConexion | T::TemporizadorDesconexion => self.temporizado,
             T::PulsadorNa | T::PulsadorNc => self.presionado,
-            T::PulsadorEmergencia | T::Selector => self.enclavado,
+            T::PulsadorEmergencia | T::Selector | T::Sensor => self.enclavado,
             T::ReleTermico | T::Fusible => self.disparado,
             T::InterruptorTermomagnetico | T::Guardamotor => self.cerrado && !self.disparado,
             T::MotorTrifasico3Bornes | T::MotorTrifasico6Bornes | T::MotorMonofasico => self
@@ -739,7 +739,7 @@ impl Simulador {
                     puente(ap, "95", "96", Conduccion::Nc(ap));
                     puente(ap, "97", "98", Conduccion::Na(ap));
                 }
-                T::PulsadorNa | T::PulsadorNc | T::PulsadorEmergencia | T::Selector => {
+                T::PulsadorNa | T::PulsadorNc | T::PulsadorEmergencia | T::Selector | T::Sensor => {
                     contactos_aux(&mut puente);
                 }
                 T::Contactor | T::ReleAuxiliar => {
@@ -873,7 +873,7 @@ impl Simulador {
             (Accion::Presionar { .. }, T::PulsadorEmergencia) => a.enclavado = true,
             (Accion::Soltar { .. }, T::PulsadorNa | T::PulsadorNc) => a.presionado = false,
             (Accion::Soltar { .. }, T::PulsadorEmergencia) => {}
-            (Accion::Alternar { .. }, T::PulsadorEmergencia | T::Selector) => {
+            (Accion::Alternar { .. }, T::PulsadorEmergencia | T::Selector | T::Sensor) => {
                 a.enclavado = !a.enclavado
             }
             (Accion::Alternar { .. }, T::InterruptorTermomagnetico | T::Guardamotor) => {

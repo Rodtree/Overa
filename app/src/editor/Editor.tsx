@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react'
-import { ChevronsLeft, ChevronsRight, Cable, Cpu, Gauge, HelpCircle, LayoutGrid, Lightbulb, Palette, Pin, PinOff, Shield, SlidersHorizontal, Timer, ToggleLeft, Zap, type LucideIcon } from 'lucide-react'
+import { ChevronsLeft, ChevronsRight, Cable, Cpu, Gauge, HelpCircle, LayoutGrid, Lightbulb, Palette, Pin, PinOff, Radar, Shield, SlidersHorizontal, Timer, ToggleLeft, Zap, type LucideIcon } from 'lucide-react'
 import type { Esquema } from '../motor-pkg/motor.js'
 import { useSimulacion } from '../useSimulacion'
 import { BarraFlotante } from '../shell/BarraFlotante'
@@ -71,6 +71,7 @@ const ICONO_CATEGORIA: Record<string, LucideIcon> = {
   Alimentación: Zap,
   Protecciones: Shield,
   Mando: ToggleLeft,
+  Sensores: Radar,
   'Contactores y relés': Cpu,
   Temporizadores: Timer,
   Señalización: Lightbulb,

@@ -36,6 +36,7 @@ function Dos({ forma, color, estado }: { forma: DefSimbolo['forma']; color?: str
   // `a`: el aparato está accionado (contactor cerrado, pulsador apretado, térmico disparado…).
   const a = estado?.activo ?? false
   const energizado = estado?.energizado ?? false
+  if (forma.startsWith('sensor_')) return <Sensor forma={forma} accionado={a} />
   switch (forma) {
     case 'contacto_na':
       return <ContactoNA cerrado={a} />
@@ -126,6 +127,51 @@ function Dos({ forma, color, estado }: { forma: DefSimbolo['forma']; color?: str
     default:
       return null
   }
+}
+
+/** Sensor de contacto seco: el contacto NA o NC con su accionamiento propio a la izquierda. */
+function Sensor({ forma, accionado }: { forma: string; accionado: boolean }) {
+  const [, clase, tipo] = forma.split('_')
+  const letra = (t: string) => (
+    <text x={-33} y={42} fontSize={9} textAnchor="middle" stroke="none" fill="currentColor">
+      {t}
+    </text>
+  )
+  let mando: ReactNode
+  switch (clase) {
+    case 'fc': // palanca con rodillo
+      mando = <circle cx={-30} cy={39} r={4} />
+      break
+    case 'presion':
+      mando = (
+        <>
+          <circle cx={-33} cy={39} r={7} />
+          {letra('p')}
+        </>
+      )
+      break
+    case 'vacio':
+      mando = (
+        <>
+          <circle cx={-33} cy={39} r={7} />
+          {letra('-p')}
+        </>
+      )
+      break
+    default: // detectores: rombo con la inicial de lo que detectan
+      mando = (
+        <>
+          <path d="M-40 39L-33 32L-26 39L-33 46Z" />
+          {letra(clase === 'inductivo' ? 'L' : clase === 'capacitivo' ? 'C' : 'M')}
+        </>
+      )
+  }
+  return (
+    <>
+      {tipo === 'nc' ? <ContactoNC abierto={accionado} /> : <ContactoNA cerrado={accionado} />}
+      <Mando empujado={accionado}>{mando}</Mando>
+    </>
+  )
 }
 
 function Fusible({ x = 0, quemado = false }: { x?: number; quemado?: boolean }) {

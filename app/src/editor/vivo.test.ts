@@ -35,6 +35,7 @@ describe('accionAlTocar', () => {
   it('la seta y el selector se alternan', () => {
     expect(accionAlTocar('pulsador_emergencia', disp())).toEqual({ tocar: 'alternar' })
     expect(accionAlTocar('selector', disp())).toEqual({ tocar: 'alternar' })
+    expect(accionAlTocar('sensor', disp())).toEqual({ tocar: 'alternar' })
   })
   it('el fusible se dispara y, disparado, se rearma', () => {
     expect(accionAlTocar('fusible', disp())).toEqual({ tocar: 'disparar' })

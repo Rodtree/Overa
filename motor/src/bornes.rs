@@ -130,7 +130,7 @@ pub fn validez(tipo: TipoComponente, borne: &str) -> Validez {
         T::ReleTermico => es_polo(borne) || matches!(borne, "95" | "96" | "97" | "98"),
         T::PulsadorNa => es_aux_de(borne, Clase::Na),
         T::PulsadorNc | T::PulsadorEmergencia => es_aux_de(borne, Clase::Nc),
-        T::Selector => es_aux(borne),
+        T::Selector | T::Sensor => es_aux(borne),
         T::Contactor => matches!(borne, "A1" | "A2") || es_polo(borne) || es_aux(borne),
         T::ReleAuxiliar => matches!(borne, "A1" | "A2") || es_aux(borne),
         T::LuzPiloto => matches!(borne, "X1" | "X2"),

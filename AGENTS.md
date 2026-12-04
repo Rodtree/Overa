@@ -86,9 +86,12 @@ dejes por las dudas.
 | 6. Simulación visual | Hecho y confirmado por Rodrigo |
 | 7. Guardar y exportar | Hecho y confirmado por Rodrigo |
 | 8. Publicación | Hecho; Rodrigo lo da por cerrado (2 dic 2026). La prueba con un TP completo espera a los componentes de la etapa 2 |
-| Etapa 2. Componentes | Planificada, sin empezar: bloques 9 (sensores de contacto), 10 (temporizadores), 11 (potencia extra), 12 (realismo, opcional) y 13 (prueba con TP reales). Plan y decisiones abiertas en `docs/PLAN.md` |
+| Etapa 2. Componentes | En curso. Bloque 9 (sensores de contacto): hecho, esperando que Rodrigo lo pruebe en la página. Siguen 10 (temporizadores), 11 (potencia extra), 12 (realismo, opcional) y 13 (prueba con TP reales). Plan y decisiones abiertas en `docs/PLAN.md` |
 
 ### Paso actual
+
+**Bloque 9 (4 dic 2026), esperando confirmación de Rodrigo:** tipo `Sensor` del motor (contacto seco que queda accionado hasta alternarlo, como el selector; bornes 13-14 NA o 11-12 NC; `motor/tests/sensores.rs`, 6 pruebas). En la interfaz, categoría **Sensores** con 12 símbolos (`SENSORES` en `editor/simbolos.ts`, `Sensor` en `Dibujo.tsx`): final de carrera (S), presostato, vacuostato y detectores inductivo, capacitivo y magnético (B), cada uno NA y NC. Se accionan tocándolos (`accionAlTocar`: alternar). Decisiones de Rodrigo: quedan accionados, designación por tipo, detector = solo contacto seco. Los símbolos son aproximaciones (rodillo, círculo con «p» o «-p», rombo con L/C/M): falta compararlos con la hoja de símbolos del profesor. Sin hacer: variantes de 1 a 5 polos, diferencial y conmutadores (siguen en el bloque 9 del plan), importar los códigos de CADe_SIMU de estos sensores (`cadesimu.ts`). Rodrigo aclaró que su cursada también usa PLC, programado en Machine Expert: el PLC va en la etapa 3 y hay que planificarlo con esa herramienta.
+
 
 **Estado (2 dic 2026): Rodrigo dio por buena la interfaz nueva en compu y celular y por cerrado el bloque 8 (con la etapa 1 puede armar los distintos tipos de arranque; para TP completos necesita los componentes de la etapa 2). Rutina de cierre enviada a Codex. Próximo: etapa 2, de a un grupo de componentes por vez, con Rodrigo eligiendo el orden.**
 

@@ -5,6 +5,10 @@ export const G = 20
 
 export type Punto = { x: number; y: number }
 
+/** Clases de sensor de contacto seco, cada una en versión NA y NC. */
+export const CLASES_SENSOR = ['fc', 'presion', 'vacio', 'inductivo', 'capacitivo', 'magnetico'] as const
+export type FormaSensor = `sensor_${(typeof CLASES_SENSOR)[number]}_${'na' | 'nc'}`
+
 /** Forma de dibujar un símbolo. El dibujo en sí está en `Dibujo.tsx`. */
 export type Forma =
   | 'alimentacion'
@@ -19,6 +23,7 @@ export type Forma =
   | 'pulsador_nc'
   | 'emergencia'
   | 'selector'
+  | FormaSensor
   | 'termico_nc'
   | 'termico_na'
   | 'temporizado_nc'
@@ -469,6 +474,30 @@ export const SIMBOLOS: DefSimbolo[] = [
   },
 ]
 
+// Sensores: todos son el mismo tipo del motor (contacto seco que queda accionado).
+const SENSORES: { clase: (typeof CLASES_SENSOR)[number]; rotulo: string; prefijo: string }[] = [
+  { clase: 'fc', rotulo: 'Final de carrera', prefijo: 'S' },
+  { clase: 'presion', rotulo: 'Presostato', prefijo: 'B' },
+  { clase: 'vacio', rotulo: 'Vacuostato', prefijo: 'B' },
+  { clase: 'inductivo', rotulo: 'Detector inductivo', prefijo: 'B' },
+  { clase: 'capacitivo', rotulo: 'Detector capacitivo', prefijo: 'B' },
+  { clase: 'magnetico', rotulo: 'Detector magnético', prefijo: 'B' },
+]
+for (const s of SENSORES) {
+  for (const nc of [false, true]) {
+    SIMBOLOS.push({
+      id: `sensor_${s.clase}_${nc ? 'nc' : 'na'}`,
+      rotulo: `${s.rotulo} ${nc ? 'NC' : 'NA'}`,
+      categoria: 'Sensores',
+      tipo: 'sensor',
+      prefijo: s.prefijo,
+      forma: `sensor_${s.clase}_${nc ? 'nc' : 'na'}`,
+      bornes: nc ? ['11', '12'] : ['13', '14'],
+      posiciones: DOS,
+    })
+  }
+}
+
 const POR_ID = new Map(SIMBOLOS.map((s) => [s.id, s]))
 
 export function simbolo(id: string | undefined): DefSimbolo | undefined {
@@ -502,7 +531,7 @@ export function caja(def: DefSimbolo) {
     return { x: x0 - 1, y: 0, w: Math.max(x1 - x0, 4) + 2, h }
   }
   // Con accionamiento a la izquierda: la designación va más afuera para no pisarlo.
-  if (def.forma === 'polos_interruptor' || CON_MANDO.includes(def.forma)) return { x: x0 - 2, y: y0, w: x1 - x0 + 3, h: y1 - y0 }
+  if (def.forma === 'polos_interruptor' || CON_MANDO.includes(def.forma) || def.forma.startsWith('sensor_')) return { x: x0 - 2, y: y0, w: x1 - x0 + 3, h: y1 - y0 }
   return { x: x0 - 1, y: y0, w: x1 - x0 + 2, h: y1 - y0 }
 }
 

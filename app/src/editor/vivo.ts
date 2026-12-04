@@ -20,6 +20,7 @@ export function accionAlTocar(tipo: TipoComponente, d: EstadoDispositivo): { toc
       return { tocar: 'presionar', soltar: 'soltar' }
     case 'pulsador_emergencia':
     case 'selector':
+    case 'sensor':
       return { tocar: 'alternar' }
     case 'rele_termico':
     case 'fusible':

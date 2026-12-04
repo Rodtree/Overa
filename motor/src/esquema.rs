@@ -114,6 +114,9 @@ pub enum TipoComponente {
     PulsadorNc,
     PulsadorEmergencia,
     Selector,
+    /// Final de carrera, presostato, vacuostato o detector: contacto seco que se acciona a mano y
+    /// queda accionado hasta alternarlo de nuevo. Sus bornes son 13-14 (NA) o 11-12 (NC), como el selector.
+    Sensor,
     Contactor,
     ReleAuxiliar,
     TemporizadorConexion,
