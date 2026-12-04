@@ -96,10 +96,15 @@ impl ContactoTemporizado {
 }
 
 /// Polos principales de potencia.
-pub const POLOS: [(&str, &str); 3] = [("1", "2"), ("3", "4"), ("5", "6")];
+pub const POLOS: [(&str, &str); 4] = [("1", "2"), ("3", "4"), ("5", "6"), ("7", "8")];
 
 fn es_polo(b: &str) -> bool {
     matches!(b, "1" | "2" | "3" | "4" | "5" | "6")
+}
+
+/// Polos de 1 a 4 polos (el cuarto, 7-8, es el del neutro).
+fn es_polo4(b: &str) -> bool {
+    es_polo(b) || matches!(b, "7" | "8")
 }
 
 fn es_aux(b: &str) -> bool {
@@ -124,14 +129,15 @@ pub fn validez(tipo: TipoComponente, borne: &str) -> Validez {
         T::AlimentacionTrifasica => matches!(borne, "L1" | "L2" | "L3" | "N" | "PE"),
         T::AlimentacionMonofasica => matches!(borne, "L" | "N" | "PE"),
         T::AlimentacionContinua => matches!(borne, "+" | "-"),
-        T::InterruptorTermomagnetico => es_polo(borne),
-        T::Fusible => es_polo(borne),
+        T::InterruptorTermomagnetico | T::InterruptorDiferencial | T::Fusible => es_polo4(borne),
         T::Guardamotor => es_polo(borne) || es_aux(borne),
         T::ReleTermico => es_polo(borne) || matches!(borne, "95" | "96" | "97" | "98"),
         T::PulsadorNa => es_aux_de(borne, Clase::Na),
         T::PulsadorNc | T::PulsadorEmergencia => es_aux_de(borne, Clase::Nc),
         T::Selector | T::Sensor => es_aux(borne),
-        T::Contactor => matches!(borne, "A1" | "A2") || es_polo(borne) || es_aux(borne),
+        T::Contactor => matches!(borne, "A1" | "A2") || es_polo4(borne) || es_aux(borne),
+        T::Conmutador => es_aux_de(borne, Clase::Na),
+        T::ConmutadorCruce => matches!(borne, "1" | "2" | "3" | "4"),
         T::ReleAuxiliar => matches!(borne, "A1" | "A2") || es_aux(borne),
         T::LuzPiloto => matches!(borne, "X1" | "X2"),
         T::Borne => true,

@@ -107,6 +107,9 @@ pub enum TipoComponente {
     /// Fuente de continua de 24 V, bornes "+" y "-".
     AlimentacionContinua,
     InterruptorTermomagnetico,
+    /// Interruptor diferencial de 2 o 4 polos (1-2, 3-4, 5-6, 7-8). Se rearma a mano y se dispara con
+    /// la acción `Disparar` (botón de prueba: simula una fuga a tierra). No protege contra cortocircuitos.
+    InterruptorDiferencial,
     Fusible,
     Guardamotor,
     ReleTermico,
@@ -117,6 +120,11 @@ pub enum TipoComponente {
     /// Final de carrera, presostato, vacuostato o detector: contacto seco que se acciona a mano y
     /// queda accionado hasta alternarlo de nuevo. Sus bornes son 13-14 (NA) o 11-12 (NC), como el selector.
     Sensor,
+    /// Conmutador de varias posiciones: el contacto NA `n3-n4` cierra en la posición `n`.
+    /// Con contactos hasta el 2 es I-0-II (empieza en 0); con 3 es I-II-III (empieza en I).
+    Conmutador,
+    /// Conmutador de cruce (inversor intermedio): en reposo une 1-3 y 2-4; accionado, 1-4 y 2-3.
+    ConmutadorCruce,
     Contactor,
     ReleAuxiliar,
     TemporizadorConexion,

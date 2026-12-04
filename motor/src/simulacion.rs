@@ -157,6 +157,9 @@ pub struct EstadoDispositivo {
     /// Estado de marcha, solo para motores.
     #[tsify(optional)]
     pub motor: Option<EstadoMotor>,
+    /// Posición actual de un conmutador (0 = centro).
+    #[tsify(optional)]
+    pub posicion: Option<u8>,
 }
 
 /// Cómo está un motor.
@@ -365,13 +368,18 @@ struct Aparato {
     disparo_en: Option<u64>,
     /// Estado de marcha, si es un motor.
     motor: Option<EstadoMotor>,
+    /// Posición de un conmutador (0 = centro) y cuántas tiene.
+    posicion: u8,
+    posiciones: u8,
 }
 
 impl Aparato {
     fn nuevo(nombre: String, tipo: TipoComponente) -> Self {
         let cerrado = matches!(
             tipo,
-            TipoComponente::InterruptorTermomagnetico | TipoComponente::Guardamotor
+            TipoComponente::InterruptorTermomagnetico
+                | TipoComponente::InterruptorDiferencial
+                | TipoComponente::Guardamotor
         );
         Aparato {
             nombre,
@@ -392,6 +400,8 @@ impl Aparato {
             motivo: None,
             disparo_en: None,
             motor: None,
+            posicion: 0,
+            posiciones: 0,
         }
     }
 
@@ -404,7 +414,11 @@ impl Aparato {
             T::PulsadorNa | T::PulsadorNc => self.presionado,
             T::PulsadorEmergencia | T::Selector | T::Sensor => self.enclavado,
             T::ReleTermico | T::Fusible => self.disparado,
-            T::InterruptorTermomagnetico | T::Guardamotor => self.cerrado && !self.disparado,
+            T::InterruptorTermomagnetico | T::InterruptorDiferencial | T::Guardamotor => {
+                self.cerrado && !self.disparado
+            }
+            T::Conmutador => self.posicion != 0,
+            T::ConmutadorCruce => self.enclavado,
             T::MotorTrifasico3Bornes | T::MotorTrifasico6Bornes | T::MotorMonofasico => self
                 .motor
                 .is_some_and(|m| matches!(m.marcha, Marcha::Horario | Marcha::Antihorario)),
@@ -464,6 +478,8 @@ impl Aparato {
 #[derive(Debug, Clone, Copy)]
 enum Conduccion {
     Siempre,
+    /// Conduce si el conmutador está en esa posición.
+    Posicion(usize, u8),
     /// Conduce si el aparato está activo.
     Na(usize),
     /// Conduce si el aparato NO está activo.
@@ -666,6 +682,26 @@ impl Simulador {
             return Err(errores);
         }
 
+        // Conmutadores: tantas posiciones como el mayor contacto NA que dibujan o cablean.
+        for c in &esquema.componentes {
+            let ap = aparato_de_componente[c.id.as_str()];
+            if aparatos[ap].tipo != TipoComponente::Conmutador {
+                continue;
+            }
+            let dibujados = c.bornes.iter().map(String::as_str);
+            let cableados = usados[ap].iter().map(String::as_str);
+            let mayor = dibujados
+                .chain(cableados)
+                .filter_map(Contacto::leer)
+                .filter(|k| k.clase == Clase::Na)
+                .map(|k| k.numero)
+                .max()
+                .unwrap_or(0);
+            let a = &mut aparatos[ap];
+            a.posiciones = a.posiciones.max(mayor);
+            a.posicion = if a.posiciones >= 3 { 1 } else { 0 };
+        }
+
         // Elementos internos de cada aparato.
         let mut puentes = Vec::new();
         let mut cargas = Vec::new();
@@ -716,7 +752,23 @@ impl Simulador {
                         fuentes.push((borne(ap, b).expect("borne usado"), p));
                     }
                 }
-                T::InterruptorTermomagnetico => {
+                T::Conmutador => {
+                    for b in &usados[ap] {
+                        if let Some(c) = Contacto::leer(b).filter(|c| c.clase == Clase::Na) {
+                            let (x, y) = c.bornes();
+                            if b == &x {
+                                puente(ap, &x, &y, Conduccion::Posicion(ap, c.numero));
+                            }
+                        }
+                    }
+                }
+                T::ConmutadorCruce => {
+                    puente(ap, "1", "3", Conduccion::Nc(ap));
+                    puente(ap, "2", "4", Conduccion::Nc(ap));
+                    puente(ap, "1", "4", Conduccion::Na(ap));
+                    puente(ap, "2", "3", Conduccion::Na(ap));
+                }
+                T::InterruptorTermomagnetico | T::InterruptorDiferencial => {
                     for (a, b) in POLOS {
                         puente(ap, a, b, Conduccion::Na(ap));
                     }
@@ -876,7 +928,22 @@ impl Simulador {
             (Accion::Alternar { .. }, T::PulsadorEmergencia | T::Selector | T::Sensor) => {
                 a.enclavado = !a.enclavado
             }
-            (Accion::Alternar { .. }, T::InterruptorTermomagnetico | T::Guardamotor) => {
+            (Accion::Alternar { .. }, T::ConmutadorCruce) => a.enclavado = !a.enclavado,
+            (Accion::Alternar { .. }, T::Conmutador) => {
+                // I-0-II da la vuelta por 0, I-II-III no tiene 0.
+                let n = a.posiciones;
+                a.posicion = if n <= 2 {
+                    (a.posicion + 1) % (n + 1)
+                } else if a.posicion >= n {
+                    1
+                } else {
+                    a.posicion + 1
+                };
+            }
+            (
+                Accion::Alternar { .. },
+                T::InterruptorTermomagnetico | T::InterruptorDiferencial | T::Guardamotor,
+            ) => {
                 if a.disparado {
                     // Rearmar y cerrar en un solo movimiento, como en la palanca real.
                     a.disparado = false;
@@ -888,7 +955,11 @@ impl Simulador {
             }
             (
                 Accion::Disparar { .. },
-                T::ReleTermico | T::Fusible | T::Guardamotor | T::InterruptorTermomagnetico,
+                T::ReleTermico
+                | T::Fusible
+                | T::Guardamotor
+                | T::InterruptorTermomagnetico
+                | T::InterruptorDiferencial,
             ) => {
                 a.disparado = true;
                 a.motivo = None;
@@ -896,7 +967,11 @@ impl Simulador {
             }
             (
                 Accion::Rearmar { .. },
-                T::ReleTermico | T::Fusible | T::Guardamotor | T::InterruptorTermomagnetico,
+                T::ReleTermico
+                | T::Fusible
+                | T::Guardamotor
+                | T::InterruptorTermomagnetico
+                | T::InterruptorDiferencial,
             ) => {
                 a.disparado = false;
                 a.motivo = None;
@@ -980,6 +1055,7 @@ impl Simulador {
                     bloqueado: a.bloqueado,
                     progreso: self.progreso(a),
                     motor: a.motor,
+                    posicion: (a.posiciones > 0).then_some(a.posicion),
                 })
                 .collect(),
             cables: self
@@ -1418,6 +1494,7 @@ impl Simulador {
         for p in &self.puentes {
             let conduce = match p.conduccion {
                 Conduccion::Siempre => true,
+                Conduccion::Posicion(ap, n) => self.aparatos[ap].posicion == n,
                 Conduccion::Na(ap) => self.aparatos[ap].activo(),
                 Conduccion::Nc(ap) => !self.aparatos[ap].activo(),
             };
