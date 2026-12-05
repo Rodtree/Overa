@@ -463,6 +463,42 @@ function Cruce({ accionado }: { accionado: boolean }) {
   )
 }
 
+/** Trazos de tiempo (entrada arriba, salida abajo) de cada bloque funcional. */
+const TRAZOS_BLOQUE: Record<string, [string, string]> = {
+  ton: ['M14-4H22V-16H50V-4H66', 'M14 16H34V4H50V16H66'],
+  tof: ['M14-4H22V-16H40V-4H66', 'M14 16H22V4H56V16H66'],
+  tonof: ['M14-4H22V-16H40V-4H66', 'M14 16H34V4H56V16H66'],
+  tpc: ['M14-4H22V-16H50V-4H66', 'M14 16H22V4H36V16H66'],
+  tpd: ['M14-4H22V-16H40V-4H66', 'M14 16H40V4H54V16H66'],
+  tint: ['M14-4H18V-16H66', 'M14 16H18V4H28V16H38V4H48V16H58V4H66'],
+  imp: ['M14-4H18V-16H28V-4H40V-16H50V-4H66', 'M14 16H18V4H40V16H66'],
+}
+
+/** Bloque funcional: caja con el gráfico de tiempos, entrada E a la izquierda y salida S a la derecha. */
+function Bloque({ clase, estado }: { clase: string; estado?: EstadoDispositivo }) {
+  const contador = clase === 'contador'
+  const alto = contador ? 80 : 60
+  const [entrada, salida] = TRAZOS_BLOQUE[clase] ?? ['', '']
+  return (
+    <>
+      <rect x={0} y={-30} width={80} height={alto} className={estado?.activo ? 'energizada' : undefined} />
+      {contador ? (
+        <text x={40} y={-2} fontSize={12} textAnchor="middle" stroke="none" fill="currentColor">
+          {estado?.cuenta !== undefined ? `CTR ${estado.cuenta}` : 'CTR'}
+        </text>
+      ) : (
+        <>
+          <path d={entrada} strokeWidth={1.2} />
+          <path d={salida} strokeWidth={1.2} style={{ fill: 'none', stroke: estado?.activo ? 'var(--energia)' : undefined }} />
+        </>
+      )}
+      <text x={4} y={contador ? 36 : -20} fontSize={8} stroke="none" fill="currentColor">
+        {contador ? 'R' : ''}
+      </text>
+    </>
+  )
+}
+
 export function Dibujo({
   def,
   color,
@@ -481,6 +517,7 @@ export function Dibujo({
     return <Contactos nc={def.forma === 'contactos_nc'} n={def.bornes.length / 2} accionado={estado?.activo ?? false} />
   if (def.forma.startsWith('cuerpo_'))
     return <CuerpoSensor clase={def.forma.slice(7)} accionado={estado?.activo ?? false} />
+  if (def.forma.startsWith('bloque_')) return <Bloque clase={def.forma.slice(7)} estado={estado} />
   if (def.forma === 'conmutador_cruce') return <Cruce accionado={estado?.activo ?? false} />
   if (def.forma === 'enclavamiento')
     return (

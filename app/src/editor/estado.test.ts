@@ -676,3 +676,22 @@ describe('temporizadores y contador del bloque 10', () => {
     expect(e.componentes[0].parametros).toEqual({ retardoMs: 500, retardo2Ms: 300 })
   })
 })
+
+describe('bloques funcionales con entrada y salida', () => {
+  it('cada bloque tiene entrada E y salida S, y el contador además R', () => {
+    for (const id of ['bloque_ton', 'bloque_tof', 'bloque_tonof', 'bloque_tpc', 'bloque_tpd', 'bloque_tint', 'bloque_imp']) {
+      const [e] = agregar(esquemaVacio(), id, 0, 0)
+      expect(e.componentes[0].bornes, id).toEqual(['E', 'S'])
+    }
+    const [c] = agregar(esquemaVacio(), 'bloque_contador', 0, 0)
+    expect(c.componentes[0].tipo).toBe('contador')
+    expect(c.componentes[0].bornes).toEqual(['E', 'R', 'S'])
+  })
+
+  it('el bloque tiene sus bornes en los lados: E a la izquierda y S a la derecha', () => {
+    const [e, id] = agregar(esquemaVacio(), 'bloque_ton', 0, 0)
+    const pos = posicionesBornes(e.componentes.find((c) => c.id === id)!)
+    expect(pos[0].p.x).toBeLessThan(pos[1].p.x)
+    expect(pos[0].p.y).toBe(pos[1].p.y)
+  })
+})

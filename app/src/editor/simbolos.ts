@@ -41,6 +41,7 @@ export type Forma =
   | 'bobina'
   | 'bobina_temporizada'
   | 'contador'
+  | `bloque_${string}`
   | 'piloto'
   | 'motor'
   | 'enclavamiento'
@@ -467,6 +468,46 @@ export const SIMBOLOS: DefSimbolo[] = [
       posiciones: DOS,
     }),
   ),
+  // Bloques funcionales: entrada E (izquierda) y salida S (derecha), con el gráfico de tiempos adentro.
+  ...(
+    [
+      ['ton', 'temporizador_conexion', 'KT', 'Temporizador a la conexión (bloque)'],
+      ['tof', 'temporizador_desconexion', 'KT', 'Temporizador a la desconexión (bloque)'],
+      ['tonof', 'temporizador_conexion_desconexion', 'KT', 'Temporizador a la conexión-desconexión (bloque)'],
+      ['tpc', 'temporizador_pulso_conexion', 'KT', 'Temporizador de pulso a la conexión (bloque)'],
+      ['tpd', 'temporizador_pulso_desconexion', 'KT', 'Temporizador de pulso a la desconexión (bloque)'],
+      ['tint', 'temporizador_intermitente', 'KT', 'Temporizador intermitente (bloque)'],
+      ['imp', 'rele_impulso', 'KA', 'Relé de impulsos (bloque)'],
+    ] as const
+  ).map(
+    ([id, tipo, prefijo, rotulo]): DefSimbolo => ({
+      id: `bloque_${id}`,
+      rotulo,
+      categoria: 'Temporizadores',
+      tipo,
+      prefijo,
+      forma: `bloque_${id}`,
+      bornes: ['E', 'S'],
+      posiciones: [
+        { x: 0, y: 0 },
+        { x: 4, y: 0 },
+      ],
+    }),
+  ),
+  {
+    id: 'bloque_contador',
+    rotulo: 'Contador de pulsos (bloque)',
+    categoria: 'Temporizadores',
+    tipo: 'contador',
+    prefijo: 'KC',
+    forma: 'bloque_contador',
+    bornes: ['E', 'R', 'S'],
+    posiciones: [
+      { x: 0, y: 0 },
+      { x: 0, y: 2 },
+      { x: 4, y: 0 },
+    ],
+  },
   {
     id: 'contador_bobina',
     rotulo: 'Contador de pulsos',
@@ -725,6 +766,8 @@ export function caja(def: DefSimbolo) {
   if (def.forma === 'enclavamiento') return { x: -1, y: -1, w: 2, h: 2 }
   if (def.forma === 'union') return { x: -0.5, y: -0.5, w: 1, h: 1 }
   if (def.forma.startsWith('cuerpo_')) return { x: -2.5, y: 1, w: 2.5, h: 2 }
+  if (def.forma === 'bloque_contador') return { x: -0.5, y: -1.5, w: 5, h: 4 }
+  if (def.forma.startsWith('bloque_')) return { x: -0.5, y: -1.5, w: 5, h: 3 }
   const xs = def.posiciones.map((p) => p.x)
   const ys = def.posiciones.map((p) => p.y)
   const x0 = Math.min(...xs)

@@ -224,7 +224,7 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar, ayuda 
         </div>
       )}
 
-      {def.forma === 'bobina_temporizada' &&
+      {def.tipo.startsWith('temporizador_') &&
         etiquetasTiempo(def.tipo).map(({ clave, etiqueta, defecto }) => (
           <label key={clave}>
             {etiqueta}
@@ -244,7 +244,7 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar, ayuda 
           </label>
         ))}
 
-      {def.forma === 'contador' && (
+      {def.tipo === 'contador' && (
         <label>
           Cuenta (pulsos)
           <Campo
@@ -257,7 +257,7 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar, ayuda 
             }}
             inputMode="numeric"
           />
-          <small className="sub">Cuenta cada vez que A1-A2 recibe tensión; R1-R2 lo pone en cero. Sus contactos son 13-14 (NA) y 11-12 (NC).</small>
+          <small className="sub">Cuenta cada vez que la entrada (A1-A2 o E) recibe tensión; R1-R2 (o R) lo pone en cero. En la versión con bobina sus contactos son 13-14 (NA) y 11-12 (NC).</small>
         </label>
       )}
 
