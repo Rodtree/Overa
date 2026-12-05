@@ -22,7 +22,7 @@ use serde::{Deserialize, Serialize};
 use tsify::Tsify;
 
 use crate::bornes::{validez, Clase, Contacto, ContactoTemporizado, Validez, POLOS};
-use crate::esquema::{Esquema, TipoComponente};
+use crate::esquema::{Componente, Esquema, TipoComponente};
 use crate::validacion::revisar;
 
 /// Iteraciones máximas para estabilizar el circuito en un mismo instante.
@@ -239,6 +239,10 @@ pub enum Advertencia {
     FaltaDeFase {
         nombre: String,
     },
+    /// Un contacto genérico cuya designación no coincide con ningún aparato.
+    ContactoSinAparato {
+        nombre: String,
+    },
 }
 
 /// Errores del esquema que impiden simularlo.
@@ -329,6 +333,9 @@ fn mensaje_advertencia(a: &Advertencia) -> String {
         Advertencia::FaltaDeFase { nombre } => {
             format!("{nombre} está en falta de fase: zumba, no gira bien y se recalienta.")
         }
+        Advertencia::ContactoSinAparato { nombre } => format!(
+            "El contacto {nombre} no tiene aparato: ningún componente se llama así. Queda sin accionar; revisá la designación."
+        ),
     }
 }
 
@@ -421,6 +428,7 @@ impl Aparato {
             | T::Guardamotor => self.cerrado && !self.disparado,
             T::Conmutador => self.posicion != 0,
             T::ConmutadorCruce => self.enclavado,
+            T::Contacto => false,
             T::MotorTrifasico3Bornes | T::MotorTrifasico6Bornes | T::MotorMonofasico => self
                 .motor
                 .is_some_and(|m| matches!(m.marcha, Marcha::Horario | Marcha::Antihorario)),
@@ -598,10 +606,17 @@ impl Simulador {
         let mut por_nombre: HashMap<String, usize> = HashMap::new();
         let mut aparato_de_componente: HashMap<&str, usize> = HashMap::new();
         let mut vincula: Vec<(usize, Vec<String>)> = Vec::new();
-        for c in &esquema.componentes {
+        // Primero los aparatos; los contactos genéricos se enlazan después, así no importa el orden.
+        let es_contacto = |c: &&Componente| c.tipo == TipoComponente::Contacto;
+        let orden = esquema
+            .componentes
+            .iter()
+            .filter(|c| !es_contacto(c))
+            .chain(esquema.componentes.iter().filter(es_contacto));
+        for c in orden {
             let idx = match por_nombre.get(&c.nombre) {
                 Some(&i) => {
-                    if aparatos[i].tipo != c.tipo {
+                    if aparatos[i].tipo != c.tipo && c.tipo != TipoComponente::Contacto {
                         agregar_error(
                             &mut errores,
                             ErrorEsquema::NombreConVariosTipos {
@@ -617,14 +632,16 @@ impl Simulador {
                     aparatos.len() - 1
                 }
             };
-            if let Some(ms) = c.parametros.retardo_ms {
-                aparatos[idx].retardo_ms = u64::from(ms);
-            }
-            if let Some(v) = c.parametros.tension_nominal {
-                aparatos[idx].tension_nominal = v;
-            }
-            if c.tipo == TipoComponente::EnclavamientoMecanico {
-                vincula.push((idx, c.parametros.vincula.clone()));
+            if c.tipo != TipoComponente::Contacto {
+                if let Some(ms) = c.parametros.retardo_ms {
+                    aparatos[idx].retardo_ms = u64::from(ms);
+                }
+                if let Some(v) = c.parametros.tension_nominal {
+                    aparatos[idx].tension_nominal = v;
+                }
+                if c.tipo == TipoComponente::EnclavamientoMecanico {
+                    vincula.push((idx, c.parametros.vincula.clone()));
+                }
             }
             aparato_de_componente.insert(c.id.as_str(), idx);
         }
@@ -797,6 +814,23 @@ impl Simulador {
                 }
                 T::PulsadorNa | T::PulsadorNc | T::PulsadorEmergencia | T::Selector | T::Sensor => {
                     contactos_aux(&mut puente);
+                }
+                T::Contacto => {
+                    // Sin aparato dueño: contactos que nunca se accionan.
+                    for (a, b) in POLOS {
+                        puente(ap, a, b, Conduccion::Na(ap));
+                    }
+                    contactos_aux(&mut puente);
+                    let usado = |b: &str| usados[ap].contains(b);
+                    let mut hechos = BTreeSet::new();
+                    for b in &usados[ap] {
+                        if let Some(c) = ContactoTemporizado::leer(b) {
+                            if hechos.insert(c) {
+                                let (x, y) = c.bornes(usado);
+                                puente(ap, &x, &y, conduccion(c.clase, ap));
+                            }
+                        }
+                    }
                 }
                 T::Contactor | T::ReleAuxiliar => {
                     if aparato.tipo == T::Contactor {
@@ -1223,6 +1257,13 @@ impl Simulador {
                         advertencias.push(Advertencia::Disparo {
                             nombre: a.nombre.clone(),
                             motivo,
+                        });
+                    }
+                }
+                for a in &self.aparatos {
+                    if a.tipo == TipoComponente::Contacto {
+                        advertencias.push(Advertencia::ContactoSinAparato {
+                            nombre: a.nombre.clone(),
                         });
                     }
                 }

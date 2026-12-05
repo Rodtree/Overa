@@ -102,6 +102,10 @@ fn hoja_por_defecto() -> u32 {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Tsify)]
 #[serde(rename_all = "snake_case")]
 pub enum TipoComponente {
+    /// Contacto genérico (NA o NC, de 1 a 4 polos). No es un aparato: se enlaza por designación
+    /// con el aparato dueño (contactor, relé, sensor, temporizador…) y actúa según ese aparato.
+    /// Sin dueño avisa y queda sin accionar (NA abierto, NC cerrado).
+    Contacto,
     AlimentacionTrifasica,
     AlimentacionMonofasica,
     /// Fuente de continua de 24 V, bornes "+" y "-".

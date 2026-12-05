@@ -144,6 +144,10 @@ pub fn validez(tipo: TipoComponente, borne: &str) -> Validez {
         T::ReleAuxiliar => matches!(borne, "A1" | "A2") || es_aux(borne),
         T::LuzPiloto => matches!(borne, "X1" | "X2"),
         T::Borne => true,
+        // Contacto sin aparato dueño: acepta cualquier borne de contacto.
+        T::Contacto => {
+            es_polo4(borne) || es_aux(borne) || ContactoTemporizado::leer(borne).is_some()
+        }
         T::TemporizadorConexion | T::TemporizadorDesconexion => {
             matches!(borne, "A1" | "A2") || ContactoTemporizado::leer(borne).is_some()
         }

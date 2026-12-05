@@ -8,6 +8,8 @@ export type Punto = { x: number; y: number }
 /** Clases de sensor de contacto seco, cada una en versión NA y NC. */
 export const CLASES_SENSOR = ['fc', 'presion', 'vacio', 'inductivo', 'capacitivo', 'magnetico', 'termostato', 'barrera'] as const
 export type FormaSensor = `sensor_${(typeof CLASES_SENSOR)[number]}_${'na' | 'nc'}`
+/** Cuerpo de un sensor: el accionamiento solo, sin contactos (los contactos son símbolos genéricos enlazados por nombre). */
+export type FormaCuerpo = `cuerpo_${(typeof CLASES_SENSOR)[number]}`
 
 /** Forma de dibujar un símbolo. El dibujo en sí está en `Dibujo.tsx`. */
 export type Forma =
@@ -29,6 +31,9 @@ export type Forma =
   | 'emergencia'
   | 'selector'
   | FormaSensor
+  | FormaCuerpo
+  | 'contactos_na'
+  | 'contactos_nc'
   | 'termico_nc'
   | 'termico_na'
   | 'temporizado_nc'
@@ -611,6 +616,43 @@ for (const s of SENSORES) {
   }
 }
 
+// Cuerpos de sensor: el accionamiento solo. Se tocan para accionarlos; sus contactos son genéricos.
+for (const s of SENSORES) {
+  SIMBOLOS.push({
+    id: `sensor_${s.clase}`,
+    rotulo: s.rotulo,
+    categoria: 'Sensores',
+    tipo: 'sensor',
+    prefijo: s.prefijo,
+    forma: `cuerpo_${s.clase}`,
+    bornes: [],
+    posiciones: [],
+  })
+}
+
+// Contactos genéricos: NA o NC de 1 a 4 polos. Se enlazan por designación con el aparato dueño
+// (contactor, relé, sensor, temporizador, térmico…) y la numeración la decide ese aparato.
+for (const nc of [false, true]) {
+  for (const n of [1, 2, 3, 4]) {
+    SIMBOLOS.push({
+      id: `contacto_${nc ? 'nc' : 'na'}_${n}p`,
+      rotulo: `Contacto ${nc ? 'NC' : 'NA'} de ${n} ${n === 1 ? 'polo' : 'polos'}`,
+      categoria: 'Contactos',
+      tipo: 'contacto',
+      prefijo: 'K',
+      forma: nc ? 'contactos_nc' : 'contactos_na',
+      bornes: Array.from({ length: n }, (_, i) => [`${i + 1}${nc ? 1 : 3}`, `${i + 1}${nc ? 2 : 4}`]).flat(),
+      posiciones: polos(n).posiciones,
+      enlaza: true,
+      contacto: nc ? 'nc' : 'na',
+    })
+  }
+}
+
+// Los símbolos de contacto sueltos por aparato quedan para abrir esquemas viejos, pero ya no están en la paleta.
+const FORMAS_SUELTAS: Forma[] = ['contacto_na', 'contacto_nc', 'termico_na', 'termico_nc', 'temporizado_na', 'temporizado_nc']
+for (const d of SIMBOLOS) if (FORMAS_SUELTAS.includes(d.forma) || d.forma.startsWith('sensor_')) d.oculto = true
+
 const POR_ID = new Map(SIMBOLOS.map((s) => [s.id, s]))
 
 export function simbolo(id: string | undefined): DefSimbolo | undefined {
@@ -632,6 +674,7 @@ const CON_MANDO: Forma[] = ['pulsador_na', 'pulsador_nc', 'emergencia', 'selecto
 export function caja(def: DefSimbolo) {
   if (def.forma === 'enclavamiento') return { x: -1, y: -1, w: 2, h: 2 }
   if (def.forma === 'union') return { x: -0.5, y: -0.5, w: 1, h: 1 }
+  if (def.forma.startsWith('cuerpo_')) return { x: -2.5, y: 1, w: 2.5, h: 2 }
   const xs = def.posiciones.map((p) => p.x)
   const ys = def.posiciones.map((p) => p.y)
   const x0 = Math.min(...xs)

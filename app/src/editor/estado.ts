@@ -75,26 +75,47 @@ function bornesUsados(esq: Esquema, nombre: string, salvo?: string) {
  * Temporizados: NC 55-56, 65-66… y NA 67-68, 77-78…
  * Devuelve null si el aparato ya usa todos los números de ese tipo de contacto.
  */
-export function numerarContacto(def: DefSimbolo, usados: string[]): string[] | null {
-  const temporizado = def.forma === 'temporizado_na' || def.forma === 'temporizado_nc'
+export function numerarContacto(def: DefSimbolo, usados: string[], estilo: EstiloContacto = 'normal'): string[] | null {
+  const viejo = def.forma === 'temporizado_na' || def.forma === 'temporizado_nc'
   const nc = def.contacto === 'nc' || def.forma === 'temporizado_nc'
-  if (!def.contacto && !temporizado) return def.bornes
+  if (!def.contacto && !viejo) return def.bornes
   // El NA arranca en 13-14 y el NC en 11-12 (temporizados 55-56 y 67-68), sin importar qué se dibujó antes.
   // Solo si ese ya está en el aparato se pasa al siguiente número libre del mismo tipo.
+  const temporizado = viejo || (def.tipo === 'contacto' && estilo === 'temporizado')
   const desde = temporizado ? (nc ? 5 : 6) : 1
-  for (let n = desde; n <= 9; n++) {
-    const bs = conNumero(def, n)
+  const polos = Math.max(def.bornes.length / 2, 1)
+  // El relé térmico tiene un solo contacto de cada clase: 95-96 y 97-98.
+  if (def.tipo === 'contacto' && estilo === 'termico') {
+    const bs = conNumero(def, 1, estilo)
+    return bs.some((b) => usados.includes(b)) ? null : bs
+  }
+  for (let n = desde; n <= 9 - polos + 1; n++) {
+    const bs = conNumero(def, n, estilo)
     if (!bs.some((b) => usados.includes(b))) return bs
   }
   return null
 }
 
-/** Bornes de un contacto con el número de orden dado. */
-export function conNumero(def: DefSimbolo, n: number): string[] {
-  const temporizado = def.forma === 'temporizado_na' || def.forma === 'temporizado_nc'
+/** Cómo numera sus contactos el aparato dueño de una designación (los contactos genéricos lo siguen). */
+export type EstiloContacto = 'normal' | 'temporizado' | 'termico'
+
+export function estiloDeAparato(esq: Esquema, nombre: string): EstiloContacto {
+  const dueno = esq.componentes.find((c) => c.nombre === nombre && c.tipo !== 'contacto')
+  if (dueno?.tipo === 'temporizador_conexion' || dueno?.tipo === 'temporizador_desconexion') return 'temporizado'
+  if (dueno?.tipo === 'rele_termico') return 'termico'
+  return 'normal'
+}
+
+/** Bornes de un contacto (de uno o varios polos) con el número de orden dado, el primero de la serie. */
+export function conNumero(def: DefSimbolo, n: number, estilo: EstiloContacto = 'normal'): string[] {
+  const viejo = def.forma === 'temporizado_na' || def.forma === 'temporizado_nc'
   const nc = def.contacto === 'nc' || def.forma === 'temporizado_nc'
+  const generico = def.tipo === 'contacto'
+  if (generico && estilo === 'termico') return nc ? ['95', '96'] : ['97', '98']
+  const temporizado = viejo || (generico && estilo === 'temporizado')
   const [a, b] = temporizado ? (nc ? [5, 6] : [7, 8]) : nc ? [1, 2] : [3, 4]
-  return [`${n}${a}`, `${n}${b}`]
+  const polos = Math.max(def.bornes.length / 2, 1)
+  return Array.from({ length: polos }, (_, i) => [`${n + i}${a}`, `${n + i}${b}`]).flat()
 }
 
 /** ¿El número de orden de este símbolo se puede cambiar a mano? */
@@ -104,6 +125,20 @@ export const esNumerable = (def: DefSimbolo | undefined) =>
 /** Designaciones de contactores y relés auxiliares, sin repetir, en orden de aparición. */
 export const contactores = (esq: Esquema) => [
   ...new Set(esq.componentes.filter((c) => c.tipo === 'contactor' || c.tipo === 'rele_auxiliar').map((c) => c.nombre)),
+]
+
+/** Tipos que no son dueños de un contacto genérico. */
+const SIN_CONTACTOS: Componente['tipo'][] = [
+  'contacto',
+  'alimentacion_trifasica',
+  'alimentacion_monofasica',
+  'alimentacion_continua',
+  'motor_trifasico3_bornes',
+  'motor_trifasico6_bornes',
+  'motor_monofasico',
+  'luz_piloto',
+  'borne',
+  'enclavamiento_mecanico',
 ]
 
 /** Un enclavamiento nuevo vincula los dos últimos contactores dibujados. */
@@ -156,9 +191,15 @@ export function agregar(esq: Esquema, simboloId: string, x: number, y: number): 
         (c) => c.tipo === def.tipo && !esq.componentes.some((o) => o.nombre === c.nombre && esPrincipal(o.simbolo)),
       )
     : undefined
-  const ultimo = def.enlaza ? esq.componentes.findLast((c) => c.tipo === def.tipo) : sinPrincipal
+  // Un contacto genérico se enlaza con el último aparato que puede tener contactos.
+  const ultimo =
+    def.tipo === 'contacto'
+      ? esq.componentes.findLast((c) => !SIN_CONTACTOS.includes(c.tipo))
+      : def.enlaza
+        ? esq.componentes.findLast((c) => c.tipo === def.tipo)
+        : sinPrincipal
   let nombre = ultimo?.nombre ?? proximoNombre(esq, def.prefijo)
-  let bornes = numerarContacto(def, bornesUsados(esq, nombre))
+  let bornes = numerarContacto(def, bornesUsados(esq, nombre), estiloDeAparato(esq, nombre))
   if (!bornes) {
     // Ese aparato ya no tiene números libres para este contacto: va a uno nuevo.
     nombre = proximoNombre(esq, def.prefijo)
@@ -239,10 +280,14 @@ export function errorNombre(esq: Esquema, id: string, nombre: string): string | 
   const comp = esq.componentes.find((c) => c.id === id)
   if (!comp) return null
   if (!limpio) return 'La designación no puede quedar vacía.'
-  const otro = esq.componentes.find((c) => c.nombre === limpio && c.tipo !== comp.tipo)
+  // Un contacto genérico puede llevar el nombre de cualquier aparato: así se enlaza con él.
+  const otro =
+    comp.tipo === 'contacto'
+      ? undefined
+      : esq.componentes.find((c) => c.nombre === limpio && c.tipo !== comp.tipo && c.tipo !== 'contacto')
   if (otro) return `${limpio} ya es otro aparato (${simbolo(otro.simbolo)?.rotulo ?? otro.tipo}).`
   const def = simbolo(comp.simbolo)
-  if (limpio !== comp.nombre && esNumerable(def) && !numerarContacto(def!, bornesUsados(esq, limpio, id)))
+  if (limpio !== comp.nombre && esNumerable(def) && !numerarContacto(def!, bornesUsados(esq, limpio, id), estiloDeAparato(esq, limpio)))
     return `${limpio} ya no tiene números libres para otro contacto de este tipo.`
   return null
 }
@@ -257,7 +302,7 @@ export function renombrar(esq: Esquema, id: string, nombre: string): Esquema {
   if (!comp || comp.nombre === limpio || errorNombre(esq, id, limpio)) return esq
   const def = simbolo(comp.simbolo)
   let e = cambiar(esq, id, (c) => ({ ...c, nombre: limpio }))
-  if (esNumerable(def)) e = conBornes(e, id, numerarContacto(def!, bornesUsados(esq, limpio, id)) ?? comp.bornes ?? [])
+  if (esNumerable(def)) e = conBornes(e, id, numerarContacto(def!, bornesUsados(esq, limpio, id), estiloDeAparato(esq, limpio)) ?? comp.bornes ?? [])
   return seguirVinculos(e, comp.nombre, limpio)
 }
 
@@ -268,8 +313,9 @@ export function renombrar(esq: Esquema, id: string, nombre: string): Esquema {
 export function renumerar(esq: Esquema, id: string, n: number): Esquema {
   const comp = esq.componentes.find((c) => c.id === id)
   const def = simbolo(comp?.simbolo)
-  if (!comp || !esNumerable(def) || !Number.isInteger(n) || n < 1 || n > 9) return esq
-  const nuevos = conNumero(def!, n)
+  const polos = Math.max((def?.bornes.length ?? 2) / 2, 1)
+  if (!comp || !esNumerable(def) || !Number.isInteger(n) || n < 1 || n + polos - 1 > 9) return esq
+  const nuevos = conNumero(def!, n, estiloDeAparato(esq, comp.nombre))
   const usados = bornesUsados(esq, comp.nombre, id)
   if (nuevos.some((b) => usados.includes(b))) return esq
   return conBornes(esq, id, nuevos)
@@ -281,8 +327,10 @@ export function errorNumero(esq: Esquema, id: string, texto: string): string | n
   const def = simbolo(comp?.simbolo)
   const n = Number(texto)
   if (!comp || !def) return null
-  if (!Number.isInteger(n) || n < 1 || n > 9) return 'Tiene que ser un número del 1 al 9.'
-  const usado = conNumero(def, n).find((b) => bornesUsados(esq, comp.nombre, id).includes(b))
+  const polos = Math.max(def.bornes.length / 2, 1)
+  if (!Number.isInteger(n) || n < 1 || n + polos - 1 > 9)
+    return polos > 1 ? `Con ${polos} polos tiene que ser del 1 al ${10 - polos}.` : 'Tiene que ser un número del 1 al 9.'
+  const usado = conNumero(def, n, estiloDeAparato(esq, comp.nombre)).find((b) => bornesUsados(esq, comp.nombre, id).includes(b))
   return usado ? `${comp.nombre} ya tiene un contacto con el borne ${usado}.` : null
 }
 
@@ -592,7 +640,7 @@ export function pegar(esq: Esquema, r: Recorte, dx: number, dy: number): [Esquem
     // Contactos que siguen en el mismo aparato: próximo número libre.
     const bornes =
       nombre === c.nombre && esNumerable(def)
-        ? numerarContacto(def!, [...e.componentes, ...nuevos].filter((o) => o.nombre === nombre).flatMap((o) => o.bornes ?? []))
+        ? numerarContacto(def!, [...e.componentes, ...nuevos].filter((o) => o.nombre === nombre).flatMap((o) => o.bornes ?? []), estiloDeAparato(e, nombre))
         : c.bornes
     // Sin número libre en su aparato, ese contacto no se pega (y tampoco sus cables).
     if (!bornes) continue

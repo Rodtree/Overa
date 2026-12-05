@@ -156,63 +156,72 @@ function Dos({ forma, color, estado, numero }: { forma: DefSimbolo['forma']; col
 }
 
 /** Sensor de contacto seco: el contacto NA o NC con su accionamiento propio a la izquierda. */
-function Sensor({ forma, accionado }: { forma: string; accionado: boolean }) {
-  const [, clase, tipo] = forma.split('_')
-  const letra = (t: string) => (
-    <text x={-33} y={42} fontSize={9} textAnchor="middle" stroke="none" fill="currentColor">
-      {t}
-    </text>
-  )
-  let mando: ReactNode
+const letraSensor = (t: string) => (
+  <text x={-33} y={42} fontSize={9} textAnchor="middle" stroke="none" fill="currentColor">
+    {t}
+  </text>
+)
+
+/** Accionamiento de un sensor, dibujado a la izquierda de donde iría el contacto. */
+function mandoSensor(clase: string): ReactNode {
   switch (clase) {
     case 'fc': // palanca con rodillo
-      mando = <circle cx={-30} cy={39} r={4} />
-      break
+      return <circle cx={-30} cy={39} r={4} />
     case 'presion':
-      mando = (
+      return (
         <>
           <circle cx={-33} cy={39} r={7} />
-          {letra('p')}
+          {letraSensor('p')}
         </>
       )
-      break
     case 'vacio':
-      mando = (
+      return (
         <>
           <circle cx={-33} cy={39} r={7} />
-          {letra('-p')}
+          {letraSensor('-p')}
         </>
       )
-      break
     case 'termostato':
-      mando = (
+      return (
         <>
           <rect x={-40} y={32} width={14} height={14} />
-          {letra('θ')}
+          {letraSensor('θ')}
         </>
       )
-      break
     case 'barrera': // receptor: caja con la flecha de luz que le llega
-      mando = (
+      return (
         <>
           <rect x={-40} y={32} width={14} height={14} />
           <path d="M-47 29l6 5m-1-4l1 4l-4 -1" />
-          {letra('R')}
+          {letraSensor('R')}
         </>
       )
-      break
     default: // detectores: rombo con la inicial de lo que detectan
-      mando = (
+      return (
         <>
           <path d="M-40 39L-33 32L-26 39L-33 46Z" />
-          {letra(clase === 'inductivo' ? 'L' : clase === 'capacitivo' ? 'C' : 'M')}
+          {letraSensor(clase === 'inductivo' ? 'L' : clase === 'capacitivo' ? 'C' : 'M')}
         </>
       )
   }
+}
+
+function Sensor({ forma, accionado }: { forma: string; accionado: boolean }) {
+  const [, clase, tipo] = forma.split('_')
   return (
     <>
       {tipo === 'nc' ? <ContactoNC abierto={accionado} /> : <ContactoNA cerrado={accionado} />}
-      <Mando empujado={accionado}>{mando}</Mando>
+      <Mando empujado={accionado}>{mandoSensor(clase)}</Mando>
+    </>
+  )
+}
+
+/** Varios contactos del mismo aparato lado a lado, unidos por la línea de accionamiento. */
+function Contactos({ nc, n, accionado }: { nc: boolean; n: number; accionado: boolean }) {
+  return (
+    <>
+      {Array.from({ length: n }, (_, i) => (nc ? <ContactoNC key={i} x={i * 2 * G} abierto={accionado} /> : <ContactoNA key={i} x={i * 2 * G} cerrado={accionado} />))}
+      {n > 1 && <path d={`M-6 39H${(n - 1) * 2 * G - 6}`} strokeDasharray="3 3" />}
     </>
   )
 }
@@ -422,6 +431,10 @@ export function Dibujo({
   /** Número de orden del contacto (el 2 de 23-24): en qué posición de un conmutador cierra. */
   numero?: number
 }) {
+  if (def.forma === 'contactos_na' || def.forma === 'contactos_nc')
+    return <Contactos nc={def.forma === 'contactos_nc'} n={def.bornes.length / 2} accionado={estado?.activo ?? false} />
+  if (def.forma.startsWith('cuerpo_'))
+    return <g transform={estado?.activo ? 'translate(6 0)' : undefined}>{mandoSensor(def.forma.slice(7))}</g>
   if (def.forma === 'conmutador_cruce') return <Cruce accionado={estado?.activo ?? false} />
   if (def.forma === 'enclavamiento')
     return (

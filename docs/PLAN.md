@@ -337,3 +337,6 @@ Ideas que surgieron probando y que tienen un lugar en la hoja de ruta, para que 
       componente para sumar hojas separadas más adelante.
 - [x] Compilación y publicación con GitHub Actions + Pages (no hace falta instalar Rust en la PC).
 - [ ] Conseguir apuntes o esquemas de la cursada para validar símbolos y circuitos.
+
+
+**Contactos genéricos (4 dic 2026).** Los contactos NA/NC (1 a 4 polos) se enlazan por designación con el aparato dueño en lugar de tener un símbolo por aparato. Los sensores quedan como cuerpo + contactos. Los símbolos sueltos viejos se ocultan de la paleta pero siguen abriéndose. Pendiente: que el importador de `.cad` genere contactos genéricos (hoy genera los viejos, que funcionan igual).

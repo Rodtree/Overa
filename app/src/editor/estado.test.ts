@@ -34,7 +34,7 @@ import {
   bornesRepetidos,
   avisoRepetidos,
 } from './estado'
-import { G, SIMBOLOS, girar } from './simbolos'
+import { G, SIMBOLOS, girar, simbolo } from './simbolos'
 
 const armar = (...ids: string[]) => {
   let e = esquemaVacio()
@@ -562,3 +562,64 @@ describe('polos y conmutadores del bloque 9', () => {
   })
 })
 
+
+describe('contactos genéricos enlazados por nombre', () => {
+  it('un contacto nuevo se enlaza con el último aparato y toma 13-14', () => {
+    let e = esquemaVacio()
+    ;[e] = agregar(e, 'contactor_bobina', 0, 0)
+    ;[e] = agregar(e, 'contacto_na_1p', 100, 0)
+    const [bobina, contacto] = e.componentes
+    expect(contacto.tipo).toBe('contacto')
+    expect(contacto.nombre).toBe(bobina.nombre)
+    expect(contacto.bornes).toEqual(['13', '14'])
+  })
+
+  it('los de varios polos toman una serie de números libres', () => {
+    let e = esquemaVacio()
+    ;[e] = agregar(e, 'contactor_bobina', 0, 0)
+    ;[e] = agregar(e, 'contacto_na_1p', 100, 0)
+    ;[e] = agregar(e, 'contacto_nc_2p', 200, 0)
+    ;[e] = agregar(e, 'contacto_na_3p', 300, 0)
+    expect(e.componentes.map((c) => c.bornes)).toEqual([['A1', 'A2'], ['13', '14'], ['11', '12', '21', '22'], ['23', '24', '33', '34', '43', '44']])
+  })
+
+  it('sobre un relé térmico usa 95-96 y 97-98', () => {
+    let e = esquemaVacio()
+    ;[e] = agregar(e, 'termico_polos', 0, 0)
+    ;[e] = agregar(e, 'contacto_nc_1p', 100, 0)
+    ;[e] = agregar(e, 'contacto_na_1p', 200, 0)
+    expect(e.componentes.slice(1).map((c) => c.bornes)).toEqual([['95', '96'], ['97', '98']])
+  })
+
+  it('sobre un temporizador usa 55-56 y 67-68', () => {
+    let e = esquemaVacio()
+    ;[e] = agregar(e, 'tcon_bobina', 0, 0)
+    ;[e] = agregar(e, 'contacto_nc_1p', 100, 0)
+    ;[e] = agregar(e, 'contacto_na_1p', 200, 0)
+    expect(e.componentes.slice(1).map((c) => c.bornes)).toEqual([['55', '56'], ['67', '68']])
+  })
+
+  it('un contacto puede llevar el nombre de cualquier aparato y se renumera', () => {
+    let e = esquemaVacio()
+    ;[e] = agregar(e, 'sensor_presion', 0, 0)
+    const sensor = e.componentes[0]
+    ;[e] = agregar(e, 'contactor_bobina', 100, 0)
+    ;[e] = agregar(e, 'contacto_na_1p', 200, 0)
+    const contacto = e.componentes[2]
+    expect(errorNombre(e, contacto.id, sensor.nombre)).toBeNull()
+    e = renombrar(e, contacto.id, sensor.nombre)
+    expect(e.componentes[2].nombre).toBe(sensor.nombre)
+  })
+
+  it('el cuerpo de un sensor no tiene bornes', () => {
+    const [e] = agregar(esquemaVacio(), 'sensor_fc', 0, 0)
+    expect(e.componentes[0].tipo).toBe('sensor')
+    expect(e.componentes[0].bornes ?? []).toEqual([])
+  })
+
+  it('los símbolos viejos de contactos siguen existiendo pero no están en la paleta', () => {
+    expect(simbolo('sensor_fc_na')?.oculto).toBe(true)
+    expect(simbolo('contactor_na')?.oculto).toBe(true)
+    expect(simbolo('contacto_na_1p')?.oculto).toBeFalsy()
+  })
+})
