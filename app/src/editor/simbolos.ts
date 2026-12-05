@@ -6,7 +6,7 @@ export const G = 20
 export type Punto = { x: number; y: number }
 
 /** Clases de sensor de contacto seco, cada una en versión NA y NC. */
-export const CLASES_SENSOR = ['fc', 'presion', 'vacio', 'inductivo', 'capacitivo', 'magnetico'] as const
+export const CLASES_SENSOR = ['fc', 'presion', 'vacio', 'inductivo', 'capacitivo', 'magnetico', 'termostato', 'barrera'] as const
 export type FormaSensor = `sensor_${(typeof CLASES_SENSOR)[number]}_${'na' | 'nc'}`
 
 /** Forma de dibujar un símbolo. El dibujo en sí está en `Dibujo.tsx`. */
@@ -17,6 +17,8 @@ export type Forma =
   | 'polos_fusible'
   | 'polos_termico'
   | 'polos_diferencial'
+  | 'polos_dtm'
+  | 'barrera_emisor'
   | 'conmutador_na'
   | 'conmutador_cruce'
   | 'fusible'
@@ -510,6 +512,16 @@ for (const n of [1, 2, 4]) {
     })
   if (n > 1)
     SIMBOLOS.push({
+      id: `dtm_${n}p`,
+      rotulo: `Diferencial termomagnético ${NOMBRE_POLOS[n]}`,
+      categoria: 'Protecciones',
+      tipo: 'interruptor_diferencial_termomagnetico',
+      prefijo: 'Q',
+      forma: 'polos_dtm',
+      ...p,
+    })
+  if (n > 1)
+    SIMBOLOS.push({
       id: `diferencial_${n}p`,
       rotulo: `Interruptor diferencial ${NOMBRE_POLOS[n]}`,
       categoria: 'Protecciones',
@@ -561,6 +573,18 @@ SIMBOLOS.push(
   },
 )
 
+// Emisor de la barrera fotoeléctrica: una carga de dos bornes (se alimenta como un piloto).
+SIMBOLOS.push({
+  id: 'barrera_emisor',
+  rotulo: 'Barrera fotoeléctrica (emisor)',
+  categoria: 'Sensores',
+  tipo: 'luz_piloto',
+  prefijo: 'B',
+  forma: 'barrera_emisor',
+  bornes: ['X1', 'X2'],
+  posiciones: DOS,
+})
+
 // Sensores: todos son el mismo tipo del motor (contacto seco que queda accionado).
 const SENSORES: { clase: (typeof CLASES_SENSOR)[number]; rotulo: string; prefijo: string }[] = [
   { clase: 'fc', rotulo: 'Final de carrera', prefijo: 'S' },
@@ -569,6 +593,8 @@ const SENSORES: { clase: (typeof CLASES_SENSOR)[number]; rotulo: string; prefijo
   { clase: 'inductivo', rotulo: 'Detector inductivo', prefijo: 'B' },
   { clase: 'capacitivo', rotulo: 'Detector capacitivo', prefijo: 'B' },
   { clase: 'magnetico', rotulo: 'Detector magnético', prefijo: 'B' },
+  { clase: 'termostato', rotulo: 'Termostato', prefijo: 'B' },
+  { clase: 'barrera', rotulo: 'Barrera fotoeléctrica (receptor)', prefijo: 'B' },
 ]
 for (const s of SENSORES) {
   for (const nc of [false, true]) {
@@ -601,7 +627,7 @@ export function girar(p: Punto, rotacion: number): Punto {
 }
 
 /** Caja que encierra los bornes de un símbolo, en cuadros, sin girar. */
-const CON_MANDO: Forma[] = ['pulsador_na', 'pulsador_nc', 'emergencia', 'selector', 'termico_nc', 'termico_na', 'temporizado_nc', 'temporizado_na', 'polos_diferencial', 'conmutador_na', 'conmutador_cruce']
+const CON_MANDO: Forma[] = ['pulsador_na', 'pulsador_nc', 'emergencia', 'selector', 'termico_nc', 'termico_na', 'temporizado_nc', 'temporizado_na', 'polos_diferencial', 'polos_dtm', 'conmutador_na', 'conmutador_cruce']
 
 export function caja(def: DefSimbolo) {
   if (def.forma === 'enclavamiento') return { x: -1, y: -1, w: 2, h: 2 }

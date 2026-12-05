@@ -110,6 +110,9 @@ pub enum TipoComponente {
     /// Interruptor diferencial de 2 o 4 polos (1-2, 3-4, 5-6, 7-8). Se rearma a mano y se dispara con
     /// la acción `Disparar` (botón de prueba: simula una fuga a tierra). No protege contra cortocircuitos.
     InterruptorDiferencial,
+    /// Diferencial + termomagnética en un solo aparato (2 o 4 polos): dispara por sobrecorriente,
+    /// por cortocircuito (como la termomagnética) y con `Disparar` (botón de prueba de fuga).
+    InterruptorDiferencialTermomagnetico,
     Fusible,
     Guardamotor,
     ReleTermico,

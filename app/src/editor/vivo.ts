@@ -25,6 +25,7 @@ export function accionAlTocar(tipo: TipoComponente, d: EstadoDispositivo, parte?
     case 'conmutador_cruce':
       return { tocar: 'alternar' }
     case 'interruptor_diferencial':
+    case 'interruptor_diferencial_termomagnetico':
       // El botón «T» simula una fuga a tierra; el resto del aparato es la palanca.
       if (parte === 'prueba') return { tocar: 'disparar' }
       return { tocar: d.disparado ? 'rearmar' : 'alternar' }

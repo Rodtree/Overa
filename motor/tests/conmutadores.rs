@@ -226,3 +226,59 @@ fn el_conmutador_de_cruce_invierte_las_dos_conexiones() {
     alternar(&mut s, "S2");
     assert!(on(&s, "H1") && !on(&s, "H2"));
 }
+
+// Diferencial termomagnético: protege contra fuga (botón de prueba) y contra cortocircuito.
+
+fn con_dtm() -> Simulador {
+    armar(
+        vec![
+            piloto(),
+            componente("d", T::InterruptorDiferencialTermomagnetico, "Q3"),
+        ],
+        &[
+            ("r", "L", "d", "1"),
+            ("d", "2", "h", "X1"),
+            ("r", "N", "d", "3"),
+            ("d", "4", "h", "X2"),
+        ],
+    )
+    .unwrap()
+}
+
+#[test]
+fn el_diferencial_termomagnetico_conduce_y_se_dispara_con_la_prueba() {
+    let mut s = con_dtm();
+    assert!(on(&s, "H1"));
+    accionar(
+        &mut s,
+        Accion::Disparar {
+            nombre: "Q3".into(),
+        },
+    );
+    assert!(!on(&s, "H1"));
+    alternar(&mut s, "Q3");
+    assert!(on(&s, "H1"), "se rearma y cierra con la palanca");
+}
+
+#[test]
+fn el_diferencial_termomagnetico_corta_el_cortocircuito() {
+    // Fase y neutro unidos a través del aparato: la protección dispara y no queda falla.
+    let mut s = armar(
+        vec![componente(
+            "d",
+            T::InterruptorDiferencialTermomagnetico,
+            "Q3",
+        )],
+        &[
+            ("r", "L", "d", "1"),
+            ("d", "2", "d", "3"),
+            ("d", "4", "r", "N"),
+        ],
+    )
+    .unwrap();
+    s.avanzar(PAUSA);
+    assert!(
+        s.aparato("Q3").unwrap().disparado,
+        "dispara por cortocircuito"
+    );
+}

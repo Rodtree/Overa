@@ -379,6 +379,7 @@ impl Aparato {
             tipo,
             TipoComponente::InterruptorTermomagnetico
                 | TipoComponente::InterruptorDiferencial
+                | TipoComponente::InterruptorDiferencialTermomagnetico
                 | TipoComponente::Guardamotor
         );
         Aparato {
@@ -414,9 +415,10 @@ impl Aparato {
             T::PulsadorNa | T::PulsadorNc => self.presionado,
             T::PulsadorEmergencia | T::Selector | T::Sensor => self.enclavado,
             T::ReleTermico | T::Fusible => self.disparado,
-            T::InterruptorTermomagnetico | T::InterruptorDiferencial | T::Guardamotor => {
-                self.cerrado && !self.disparado
-            }
+            T::InterruptorTermomagnetico
+            | T::InterruptorDiferencial
+            | T::InterruptorDiferencialTermomagnetico
+            | T::Guardamotor => self.cerrado && !self.disparado,
             T::Conmutador => self.posicion != 0,
             T::ConmutadorCruce => self.enclavado,
             T::MotorTrifasico3Bornes | T::MotorTrifasico6Bornes | T::MotorMonofasico => self
@@ -768,7 +770,9 @@ impl Simulador {
                     puente(ap, "1", "4", Conduccion::Na(ap));
                     puente(ap, "2", "3", Conduccion::Na(ap));
                 }
-                T::InterruptorTermomagnetico | T::InterruptorDiferencial => {
+                T::InterruptorTermomagnetico
+                | T::InterruptorDiferencial
+                | T::InterruptorDiferencialTermomagnetico => {
                     for (a, b) in POLOS {
                         puente(ap, a, b, Conduccion::Na(ap));
                     }
@@ -942,7 +946,10 @@ impl Simulador {
             }
             (
                 Accion::Alternar { .. },
-                T::InterruptorTermomagnetico | T::InterruptorDiferencial | T::Guardamotor,
+                T::InterruptorTermomagnetico
+                | T::InterruptorDiferencial
+                | T::InterruptorDiferencialTermomagnetico
+                | T::Guardamotor,
             ) => {
                 if a.disparado {
                     // Rearmar y cerrar en un solo movimiento, como en la palanca real.
@@ -959,7 +966,8 @@ impl Simulador {
                 | T::Fusible
                 | T::Guardamotor
                 | T::InterruptorTermomagnetico
-                | T::InterruptorDiferencial,
+                | T::InterruptorDiferencial
+                | T::InterruptorDiferencialTermomagnetico,
             ) => {
                 a.disparado = true;
                 a.motivo = None;
@@ -971,7 +979,8 @@ impl Simulador {
                 | T::Fusible
                 | T::Guardamotor
                 | T::InterruptorTermomagnetico
-                | T::InterruptorDiferencial,
+                | T::InterruptorDiferencial
+                | T::InterruptorDiferencialTermomagnetico,
             ) => {
                 a.disparado = false;
                 a.motivo = None;
@@ -1258,7 +1267,9 @@ impl Simulador {
                 let a = &self.aparatos[i];
                 match a.tipo {
                     T::Fusible => !a.disparado,
-                    T::InterruptorTermomagnetico | T::Guardamotor => a.activo(),
+                    T::InterruptorTermomagnetico
+                    | T::InterruptorDiferencialTermomagnetico
+                    | T::Guardamotor => a.activo(),
                     _ => false,
                 }
             })

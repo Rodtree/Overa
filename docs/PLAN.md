@@ -176,7 +176,7 @@ de empezar el siguiente. Cada componente nuevo toca siempre las mismas capas, y 
 | Actuadores neumáticos | Simple y doble efecto, sin vástago (y magnético), de giro, pinza simple y doble efecto, ventosa, motor neumático (y reversible), actuador lineal eléctrico | No | Etapa 3 (electroneumática) |
 | Conexiones | Borne cuadrado y redondo (2 y 3), conexión de entrada, cable de color, espesores 1 a 4, espejo y giro | Parcial: bornes, cables y rotación | Color de cable y grosor, opcionales |
 
-**Lista completa (4 dic 2026):** se leyó la tabla de textos en español de CADe_SIMU V4.2 y salen 276 nombres de componentes (barras de alimentaciones, fusibles, automáticos, contactores, motores, potencia, accionamientos, contactos, bobinas, detectores, relés electrónicos, lógica, Grafcet, PLC, neumática y librerías 2D/3D). Overá cubre hoy 77. Faltan además el termostato NA/NC y la barrera fotoeléctrica (bloque 9), que la tabla de arriba no nombraba. El PDF con la lista completa es un documento interno y no está en el repo.
+**Lista completa (4 dic 2026):** se leyó la tabla de textos en español de CADe_SIMU V4.2 y salen 276 nombres de componentes (barras de alimentaciones, fusibles, automáticos, contactores, motores, potencia, accionamientos, contactos, bobinas, detectores, relés electrónicos, lógica, Grafcet, PLC, neumática y librerías 2D/3D). Overá cubre hoy 77. El termostato NA/NC y la barrera fotoeléctrica (receptor y emisor), que la tabla de arriba no nombraba, ya están (bloque 9, 4 dic 2026); también el diferencial termomagnético de 2 y 4 polos. El PDF con la lista completa es un documento interno y no está en el repo.
 
 **Decisiones a tomar antes de cada bloque**
 

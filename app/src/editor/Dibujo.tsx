@@ -65,6 +65,17 @@ function Dos({ forma, color, estado, numero }: { forma: DefSimbolo['forma']; col
           </Mando>
         </>
       )
+    case 'barrera_emisor':
+      return (
+        <>
+          <path d={`M0 0V32M0 ${L}V52`} />
+          <rect x={-12} y={32} width={24} height={16} />
+          <text x={0} y={44} textAnchor="middle" fontSize={9} stroke="none" fill="currentColor">
+            E
+          </text>
+          <path d="M16 36l9 -3m-9 7h9m-9 4l9 3" strokeDasharray="2 2" />
+        </>
+      )
     case 'conmutador_na': {
       // Cierra solo en la posición que le corresponde; sin simulación se dibuja abierto.
       const cierra = estado?.posicion !== undefined && estado.posicion === numero
@@ -173,6 +184,23 @@ function Sensor({ forma, accionado }: { forma: string; accionado: boolean }) {
         </>
       )
       break
+    case 'termostato':
+      mando = (
+        <>
+          <rect x={-40} y={32} width={14} height={14} />
+          {letra('θ')}
+        </>
+      )
+      break
+    case 'barrera': // receptor: caja con la flecha de luz que le llega
+      mando = (
+        <>
+          <rect x={-40} y={32} width={14} height={14} />
+          <path d="M-47 29l6 5m-1-4l1 4l-4 -1" />
+          {letra('R')}
+        </>
+      )
+      break
     default: // detectores: rombo con la inicial de lo que detectan
       mando = (
         <>
@@ -247,22 +275,30 @@ function Tripolar({ forma, tipo, estado, n }: { forma: DefSimbolo['forma']; tipo
       {n > 1 && <path d={`M-7 39H${xs[n - 1] - 7}`} strokeDasharray="3 3" />}
       {forma === 'polos_interruptor' && <Disparadores manual={tipo === 'guardamotor'} />}
       {forma === 'polos_diferencial' && <Diferencial disparado={estado?.disparado ?? false} />}
+      {forma === 'polos_dtm' && (
+        <>
+          <Disparadores manual={false} />
+          <Diferencial disparado={estado?.disparado ?? false} lado={xs[n - 1] + 24} />
+        </>
+      )}
     </>
   )
 }
 
 /** Diferencial: toroide con IΔ y botón de prueba «T» (tocarlo simula una fuga a tierra y lo dispara). */
-function Diferencial({ disparado }: { disparado: boolean }) {
+function Diferencial({ disparado, lado }: { disparado: boolean; lado?: number }) {
+  // Solo: a la izquierda. Combinado con la termomagnética (que ya ocupa la izquierda): a la derecha.
+  const x = lado ?? -29
   return (
     <>
-      <path d="M-22 39h15" strokeDasharray="3 3" />
-      <circle cx={-29} cy={31} r={7} />
-      <text x={-29} y={34} fontSize={8} textAnchor="middle" stroke="none" fill="currentColor">
+      {lado === undefined && <path d="M-22 39h15" strokeDasharray="3 3" />}
+      <circle cx={x} cy={31} r={7} />
+      <text x={x} y={34} fontSize={8} textAnchor="middle" stroke="none" fill="currentColor">
         IΔ
       </text>
       <g data-parte="prueba" className={disparado ? 'prueba disparada' : 'prueba'}>
-        <rect x={-36} y={44} width={14} height={12} />
-        <text x={-29} y={53} fontSize={9} textAnchor="middle" stroke="none" fill="currentColor">
+        <rect x={x - 7} y={44} width={14} height={12} />
+        <text x={x} y={53} fontSize={9} textAnchor="middle" stroke="none" fill="currentColor">
           T
         </text>
       </g>

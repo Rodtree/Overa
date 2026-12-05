@@ -129,7 +129,10 @@ pub fn validez(tipo: TipoComponente, borne: &str) -> Validez {
         T::AlimentacionTrifasica => matches!(borne, "L1" | "L2" | "L3" | "N" | "PE"),
         T::AlimentacionMonofasica => matches!(borne, "L" | "N" | "PE"),
         T::AlimentacionContinua => matches!(borne, "+" | "-"),
-        T::InterruptorTermomagnetico | T::InterruptorDiferencial | T::Fusible => es_polo4(borne),
+        T::InterruptorTermomagnetico
+        | T::InterruptorDiferencial
+        | T::InterruptorDiferencialTermomagnetico
+        | T::Fusible => es_polo4(borne),
         T::Guardamotor => es_polo(borne) || es_aux(borne),
         T::ReleTermico => es_polo(borne) || matches!(borne, "95" | "96" | "97" | "98"),
         T::PulsadorNa => es_aux_de(borne, Clase::Na),
