@@ -32,7 +32,7 @@ function Mando({ children, empujado = false }: { children: ReactNode; empujado?:
 
 const pulsador = <path d="M-26 31V47M-26 31h-4M-26 47h-4" />
 
-function Dos({ forma, color, estado, numero }: { forma: DefSimbolo['forma']; color?: string; estado?: EstadoDispositivo; numero?: number }) {
+function Dos({ forma, tipo, color, estado, numero }: { forma: DefSimbolo['forma']; tipo: DefSimbolo['tipo']; color?: string; estado?: EstadoDispositivo; numero?: number }) {
   // `a`: el aparato está accionado (contactor cerrado, pulsador apretado, térmico disparado…).
   const a = estado?.activo ?? false
   const energizado = estado?.energizado ?? false
@@ -127,6 +127,24 @@ function Dos({ forma, color, estado, numero }: { forma: DefSimbolo['forma']; col
           <path d={`M0 0V26M0 ${L}V54`} />
           <rect x={-16} y={26} width={32} height={28} className={energizado ? 'energizada' : undefined} />
           {forma === 'bobina_temporizada' && <path d="M-16 26h10v28h-10z" fill="currentColor" />}
+          {ROTULO_BOBINA[tipo] && (
+            <text x={21} y={44} fontSize={10} stroke="none" fill="currentColor">
+              {ROTULO_BOBINA[tipo]}
+            </text>
+          )}
+        </>
+      )
+    case 'contador':
+      return (
+        <>
+          <path d={`M0 0V26M0 ${L}V54M40 0V26M40 ${L}V54`} />
+          <rect x={-14} y={26} width={68} height={28} className={energizado ? 'energizada' : undefined} />
+          <text x={20} y={44} fontSize={11} textAnchor="middle" stroke="none" fill="currentColor">
+            {estado?.cuenta !== undefined ? `CTR ${estado.cuenta}` : 'CTR'}
+          </text>
+          <text x={46} y={22} fontSize={9} stroke="none" fill="currentColor">
+            R
+          </text>
         </>
       )
     case 'piloto':
@@ -204,6 +222,16 @@ function mandoSensor(clase: string): ReactNode {
         </>
       )
   }
+}
+
+/** Letra al costado de la bobina de los temporizadores y relés especiales. */
+const ROTULO_BOBINA: Record<string, string> = {
+  temporizador_conexion_desconexion: 'T/T',
+  temporizador_pulso_conexion: 'Pc',
+  temporizador_pulso_desconexion: 'Pd',
+  temporizador_intermitente: '↻',
+  temporizador_estrella_triangulo: 'Y-Δ',
+  rele_impulso: 'I',
 }
 
 const LETRA_SENSOR: Record<string, string> = { fc: 'FC', presion: 'P', vacio: 'V', termostato: 'T', barrera: 'R', inductivo: 'L', capacitivo: 'C', magnetico: 'M' }
@@ -464,5 +492,5 @@ export function Dibujo({
   if (def.forma === 'motor') return <Motor def={def} estado={estado} rpm={rpm} />
   if (def.forma === 'alimentacion') return <Alimentacion def={def} />
   if (def.forma.startsWith('polos_')) return <Tripolar forma={def.forma} tipo={def.tipo} estado={estado} n={def.bornes.length / 2} />
-  return <Dos forma={def.forma} color={color} estado={estado} numero={numero} />
+  return <Dos forma={def.forma} tipo={def.tipo} color={color} estado={estado} numero={numero} />
 }

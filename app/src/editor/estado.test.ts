@@ -640,3 +640,39 @@ describe('contactos genéricos enlazados por nombre', () => {
     expect(visibles.length).toBe(8)
   })
 })
+
+describe('temporizadores y contador del bloque 10', () => {
+  it('los contactos de un temporizador nuevo toman 55-56 y 67-68', () => {
+    for (const id of ['tcd_bobina', 'tpc_bobina', 'tpd_bobina', 'tint_bobina', 'tyd_bobina']) {
+      let e = esquemaVacio()
+      ;[e] = agregar(e, id, 0, 0)
+      ;[e] = agregar(e, 'contacto_nc_1p', 100, 0)
+      ;[e] = agregar(e, 'contacto_na_1p', 200, 0)
+      expect(e.componentes.slice(1).map((c) => c.bornes), id).toEqual([['55', '56'], ['67', '68']])
+    }
+  })
+
+  it('el contador tiene los bornes A1 A2 R1 R2 y sus contactos son 13-14 y 11-12', () => {
+    let e = esquemaVacio()
+    ;[e] = agregar(e, 'contador_bobina', 0, 0)
+    ;[e] = agregar(e, 'contacto_na_1p', 100, 0)
+    ;[e] = agregar(e, 'contacto_nc_1p', 200, 0)
+    expect(e.componentes[0].bornes).toEqual(['A1', 'A2', 'R1', 'R2'])
+    expect(e.componentes[0].tipo).toBe('contador')
+    expect(e.componentes.slice(1).map((c) => c.bornes)).toEqual([['13', '14'], ['11', '12']])
+  })
+
+  it('el relé de impulsos se arma como un relé común', () => {
+    let e = esquemaVacio()
+    ;[e] = agregar(e, 'rele_impulsos_bobina', 0, 0)
+    ;[e] = agregar(e, 'contacto_na_1p', 100, 0)
+    expect(e.componentes[0].tipo).toBe('rele_impulso')
+    expect(e.componentes[1].bornes).toEqual(['13', '14'])
+  })
+
+  it('los tiempos nuevos se guardan en los parámetros', () => {
+    let [e, id] = agregar(esquemaVacio(), 'tint_bobina', 0, 0)
+    e = cambiarParametros(e, id, { retardoMs: 500, retardo2Ms: 300 })
+    expect(e.componentes[0].parametros).toEqual({ retardoMs: 500, retardo2Ms: 300 })
+  })
+})

@@ -40,6 +40,7 @@ export type Forma =
   | 'temporizado_na'
   | 'bobina'
   | 'bobina_temporizada'
+  | 'contador'
   | 'piloto'
   | 'motor'
   | 'enclavamiento'
@@ -444,6 +445,52 @@ export const SIMBOLOS: DefSimbolo[] = [
     bornes: ['67', '68'],
     posiciones: DOS,
     enlaza: true,
+  },
+  // Otros temporizadores (los contactos son contactos genéricos con la misma designación)
+  ...(
+    [
+      ['tcd', 'conexion_desconexion', 'Temporizador a la conexión-desconexión: bobina'],
+      ['tpc', 'pulso_conexion', 'Temporizador de pulso a la conexión: bobina'],
+      ['tpd', 'pulso_desconexion', 'Temporizador de pulso a la desconexión: bobina'],
+      ['tint', 'intermitente', 'Temporizador intermitente: bobina'],
+      ['tyd', 'estrella_triangulo', 'Temporizador estrella-triángulo: bobina'],
+    ] as const
+  ).map(
+    ([id, tipo, rotulo]): DefSimbolo => ({
+      id: `${id}_bobina`,
+      rotulo,
+      categoria: 'Temporizadores',
+      tipo: `temporizador_${tipo}`,
+      prefijo: 'KT',
+      forma: 'bobina_temporizada',
+      bornes: ['A1', 'A2'],
+      posiciones: DOS,
+    }),
+  ),
+  {
+    id: 'contador_bobina',
+    rotulo: 'Contador de pulsos',
+    categoria: 'Temporizadores',
+    tipo: 'contador',
+    prefijo: 'KC',
+    forma: 'contador',
+    bornes: ['A1', 'A2', 'R1', 'R2'],
+    posiciones: [
+      { x: 0, y: 0 },
+      { x: 0, y: 4 },
+      { x: 2, y: 0 },
+      { x: 2, y: 4 },
+    ],
+  },
+  {
+    id: 'rele_impulsos_bobina',
+    rotulo: 'Relé de impulsos (telerruptor): bobina',
+    categoria: 'Contactores y relés',
+    tipo: 'rele_impulso',
+    prefijo: 'KA',
+    forma: 'bobina',
+    bornes: ['A1', 'A2'],
+    posiciones: DOS,
   },
   // Señalización
   {

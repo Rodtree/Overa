@@ -101,7 +101,7 @@ export type EstiloContacto = 'normal' | 'temporizado' | 'termico'
 
 export function estiloDeAparato(esq: Esquema, nombre: string): EstiloContacto {
   const dueno = esq.componentes.find((c) => c.nombre === nombre && c.tipo !== 'contacto')
-  if (dueno?.tipo === 'temporizador_conexion' || dueno?.tipo === 'temporizador_desconexion') return 'temporizado'
+  if (dueno?.tipo.startsWith('temporizador_')) return 'temporizado'
   if (dueno?.tipo === 'rele_termico') return 'termico'
   return 'normal'
 }

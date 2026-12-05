@@ -72,6 +72,26 @@ export function Campo({ valor, aplicar, validar, ...resto }: PropsCampo) {
   )
 }
 
+type ClaveTiempo = 'retardoMs' | 'retardo2Ms' | 'muertoMs'
+
+/** Campos de tiempo de cada temporizador (en segundos en pantalla). */
+function etiquetasTiempo(tipo: string): { clave: ClaveTiempo; etiqueta: string; defecto: (primero?: number) => number }[] {
+  const t1 = (etiqueta: string) => ({ clave: 'retardoMs' as const, etiqueta, defecto: () => 5000 })
+  switch (tipo) {
+    case 'temporizador_conexion_desconexion':
+      return [t1('Tiempo de conexión (s)'), { clave: 'retardo2Ms', etiqueta: 'Tiempo de desconexión (s)', defecto: (p) => p ?? 5000 }]
+    case 'temporizador_intermitente':
+      return [t1('Tiempo cerrado (s)'), { clave: 'retardo2Ms', etiqueta: 'Tiempo abierto (s)', defecto: (p) => p ?? 5000 }]
+    case 'temporizador_estrella_triangulo':
+      return [t1('Tiempo de estrella (s)'), { clave: 'muertoMs', etiqueta: 'Tiempo muerto (s)', defecto: () => 100 }]
+    case 'temporizador_pulso_conexion':
+    case 'temporizador_pulso_desconexion':
+      return [t1('Duración del pulso (s)')]
+    default:
+      return [t1('Tiempo (segundos)')]
+  }
+}
+
 export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar, ayuda }: Props) {
   if (!seleccion) {
     return (
@@ -204,26 +224,44 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar, ayuda 
         </div>
       )}
 
-      {def.forma === 'bobina_temporizada' && (
+      {def.forma === 'bobina_temporizada' &&
+        etiquetasTiempo(def.tipo).map(({ clave, etiqueta, defecto }) => (
+          <label key={clave}>
+            {etiqueta}
+            <Campo
+              key={`${clave}-${c.id}`}
+              valor={String((c.parametros?.[clave] ?? defecto(c.parametros?.retardoMs)) / 1000)}
+              aplicar={(v) => {
+                const s = Number(v.replace(',', '.'))
+                cambiar((e) => cambiarParametros(e, c.id, { ...c.parametros, [clave]: Math.round(s * 1000) }))
+              }}
+              validar={(v) => {
+                const s = Number(v.replace(',', '.'))
+                return v.trim() && Number.isFinite(s) && s >= 0 && s <= 3600 ? null : 'Poné un tiempo entre 0 y 3600 segundos.'
+              }}
+              inputMode="decimal"
+            />
+          </label>
+        ))}
+
+      {def.forma === 'contador' && (
         <label>
-          Tiempo (segundos)
+          Cuenta (pulsos)
           <Campo
-            key={`tiempo-${c.id}`}
-            valor={String((c.parametros?.retardoMs ?? 5000) / 1000)}
-            aplicar={(v) => {
-              const s = Number(v.replace(',', '.'))
-              cambiar((e) => cambiarParametros(e, c.id, { ...c.parametros, retardoMs: Math.round(s * 1000) }))
-            }}
+            key={`cuenta-${c.id}`}
+            valor={String(c.parametros?.cuenta ?? 10)}
+            aplicar={(v) => cambiar((e) => cambiarParametros(e, c.id, { ...c.parametros, cuenta: Math.round(Number(v)) }))}
             validar={(v) => {
-              const s = Number(v.replace(',', '.'))
-              return v.trim() && Number.isFinite(s) && s >= 0 && s <= 3600 ? null : 'Poné un tiempo entre 0 y 3600 segundos.'
+              const n = Number(v)
+              return v.trim() && Number.isInteger(n) && n >= 1 && n <= 9999 ? null : 'Poné una cuenta entera entre 1 y 9999.'
             }}
-            inputMode="decimal"
+            inputMode="numeric"
           />
+          <small className="sub">Cuenta cada vez que A1-A2 recibe tensión; R1-R2 lo pone en cero. Sus contactos son 13-14 (NA) y 11-12 (NC).</small>
         </label>
       )}
 
-      {(def.forma === 'bobina' || def.forma === 'bobina_temporizada' || def.forma === 'piloto') && (
+      {(def.forma === 'bobina' || def.forma === 'bobina_temporizada' || def.forma === 'contador' || def.forma === 'piloto') && (
         <label>
           Tensión nominal
           <select
