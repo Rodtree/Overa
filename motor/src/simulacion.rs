@@ -167,6 +167,12 @@ pub struct EstadoDispositivo {
     /// Pulsos contados, solo para contadores.
     #[tsify(optional)]
     pub cuenta: Option<u32>,
+    /// Temporizadores: duración del tramo de tiempo actual (ms).
+    #[tsify(optional)]
+    pub total_ms: Option<u32>,
+    /// Temporizadores: milisegundos que lleva ese tramo (el «segundo interno» del aparato).
+    #[tsify(optional)]
+    pub transcurrido_ms: Option<u32>,
 }
 
 /// Cómo está un motor.
@@ -1298,6 +1304,12 @@ impl Simulador {
                     motor: a.motor,
                     posicion: (a.posiciones > 0).then_some(a.posicion),
                     cuenta: (a.tipo == TipoComponente::Contador).then_some(a.cuenta),
+                    total_ms: self
+                        .tramo(a)
+                        .map(|(t, _)| t.min(u64::from(u32::MAX)) as u32),
+                    transcurrido_ms: self
+                        .tramo(a)
+                        .map(|(_, t)| t.min(u64::from(u32::MAX)) as u32),
                 })
                 .collect(),
             cables: self
@@ -1321,27 +1333,42 @@ impl Simulador {
         est.dispositivos.into_iter().find(|d| d.nombre == nombre)
     }
 
-    fn progreso(&self, a: &Aparato) -> Option<f32> {
+    /// Tramo de tiempo del temporizador: (duración del tramo, ms que lleva). Con un cambio agendado es el
+    /// tramo que está corriendo; sin él, el tramo que correspondería al próximo cambio (cumplido o en cero).
+    fn tramo(&self, a: &Aparato) -> Option<(u64, u64)> {
         if !a.es_temporizador() {
             return None;
         }
-        let (objetivo, fin) = a.pendiente?;
-        // Cuánto dura el tramo que está corriendo.
-        let total = match a.tipo {
-            TipoComponente::TemporizadorConexionDesconexion if !objetivo => {
-                a.retardo2_ms.unwrap_or(a.retardo_ms)
+        let segundo = a.retardo2_ms.unwrap_or(a.retardo_ms);
+        let (total, transcurrido) = match a.pendiente {
+            Some((objetivo, fin)) => {
+                // Cuánto dura el tramo que está corriendo.
+                let total = match a.tipo {
+                    TipoComponente::TemporizadorConexionDesconexion if !objetivo => segundo,
+                    TipoComponente::TemporizadorIntermitente if objetivo => segundo,
+                    TipoComponente::TemporizadorEstrellaTriangulo => a.retardo_ms + a.muerto_ms,
+                    _ => a.retardo_ms,
+                };
+                (total, total.saturating_sub(fin.saturating_sub(self.ahora)))
             }
-            TipoComponente::TemporizadorIntermitente if objetivo => {
-                a.retardo2_ms.unwrap_or(a.retardo_ms)
+            None => {
+                let total = match a.tipo {
+                    TipoComponente::TemporizadorEstrellaTriangulo => a.retardo_ms + a.muerto_ms,
+                    _ => a.retardo_ms,
+                };
+                (total, if a.temporizado { total } else { 0 })
             }
-            TipoComponente::TemporizadorEstrellaTriangulo => a.retardo_ms + a.muerto_ms,
-            _ => a.retardo_ms,
         };
+        Some((total, transcurrido))
+    }
+
+    fn progreso(&self, a: &Aparato) -> Option<f32> {
+        a.pendiente?;
+        let (total, transcurrido) = self.tramo(a)?;
         if total == 0 {
             return Some(1.0);
         }
-        let falta = fin.saturating_sub(self.ahora) as f32;
-        Some((1.0 - falta / total as f32).clamp(0.0, 1.0))
+        Some((transcurrido as f32 / total as f32).clamp(0.0, 1.0))
     }
 
     fn vinculado_cerrado(&self, ap: usize) -> bool {

@@ -4,6 +4,7 @@ import { cambiarContactoSensor, cambiarParametros, contactores, enderezar, error
 import type { Seleccion } from './seleccion'
 import { Icono } from './Paleta'
 import { COLORES, RPM_POR_DEFECTO, simbolo } from './simbolos'
+import { formatoTiempo, leerTiempo } from './tiempo'
 
 interface Props {
   esquema: Esquema
@@ -74,21 +75,21 @@ export function Campo({ valor, aplicar, validar, ...resto }: PropsCampo) {
 
 type ClaveTiempo = 'retardoMs' | 'retardo2Ms' | 'muertoMs'
 
-/** Campos de tiempo de cada temporizador (en segundos en pantalla). */
+/** Campos de tiempo de cada temporizador (se escriben en s o ms: «1,5», «250 ms»). */
 function etiquetasTiempo(tipo: string): { clave: ClaveTiempo; etiqueta: string; defecto: (primero?: number) => number }[] {
   const t1 = (etiqueta: string) => ({ clave: 'retardoMs' as const, etiqueta, defecto: () => 5000 })
   switch (tipo) {
     case 'temporizador_conexion_desconexion':
-      return [t1('Tiempo de conexión (s)'), { clave: 'retardo2Ms', etiqueta: 'Tiempo de desconexión (s)', defecto: (p) => p ?? 5000 }]
+      return [t1('Tiempo de conexión'), { clave: 'retardo2Ms', etiqueta: 'Tiempo de desconexión', defecto: (p) => p ?? 5000 }]
     case 'temporizador_intermitente':
-      return [t1('Tiempo cerrado (s)'), { clave: 'retardo2Ms', etiqueta: 'Tiempo abierto (s)', defecto: (p) => p ?? 5000 }]
+      return [t1('Tiempo cerrado'), { clave: 'retardo2Ms', etiqueta: 'Tiempo abierto', defecto: (p) => p ?? 5000 }]
     case 'temporizador_estrella_triangulo':
-      return [t1('Tiempo de estrella (s)'), { clave: 'muertoMs', etiqueta: 'Tiempo muerto (s)', defecto: () => 100 }]
+      return [t1('Tiempo de estrella'), { clave: 'muertoMs', etiqueta: 'Tiempo muerto', defecto: () => 100 }]
     case 'temporizador_pulso_conexion':
     case 'temporizador_pulso_desconexion':
-      return [t1('Duración del pulso (s)')]
+      return [t1('Duración del pulso')]
     default:
-      return [t1('Tiempo (segundos)')]
+      return [t1('Tiempo')]
   }
 }
 
@@ -230,16 +231,15 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar, ayuda 
             {etiqueta}
             <Campo
               key={`${clave}-${c.id}`}
-              valor={String((c.parametros?.[clave] ?? defecto(c.parametros?.retardoMs)) / 1000)}
+              valor={formatoTiempo(c.parametros?.[clave] ?? defecto(c.parametros?.retardoMs))}
               aplicar={(v) => {
-                const s = Number(v.replace(',', '.'))
-                cambiar((e) => cambiarParametros(e, c.id, { ...c.parametros, [clave]: Math.round(s * 1000) }))
+                const ms = leerTiempo(v)
+                if (ms !== null) cambiar((e) => cambiarParametros(e, c.id, { ...c.parametros, [clave]: ms }))
               }}
-              validar={(v) => {
-                const s = Number(v.replace(',', '.'))
-                return v.trim() && Number.isFinite(s) && s >= 0 && s <= 3600 ? null : 'Poné un tiempo entre 0 y 3600 segundos.'
-              }}
-              inputMode="decimal"
+              validar={(v) =>
+                leerTiempo(v) !== null ? null : 'Poné un tiempo entre 0 y 3600 s. Sin unidad son segundos; para milisegundos escribí «250 ms».'
+              }
+              inputMode="text"
             />
           </label>
         ))}

@@ -426,3 +426,53 @@ fn el_estrella_triangulo_no_tiene_entrada_y_salida() {
     };
     assert!(Simulador::nuevo(&esquema).is_err());
 }
+
+#[test]
+fn el_estado_informa_el_segundo_interno_del_temporizador() {
+    let mut s = circuito(T::TemporizadorConexion, ms(1000), &[("H1", "67", "68")]);
+    let e = s.aparato("KT").unwrap();
+    assert_eq!(e.total_ms, Some(1000));
+    assert_eq!(
+        e.transcurrido_ms,
+        Some(0),
+        "sin energizar el tiempo está en cero"
+    );
+    mando(&mut s);
+    s.avanzar(400);
+    let e = s.aparato("KT").unwrap();
+    assert_eq!(e.transcurrido_ms, Some(400));
+    assert_eq!(e.total_ms, Some(1000));
+    s.avanzar(700);
+    let e = s.aparato("KT").unwrap();
+    assert_eq!(
+        e.transcurrido_ms,
+        Some(1000),
+        "cumplido: transcurrido igual al total"
+    );
+}
+
+#[test]
+fn el_tiempo_interno_acepta_milisegundos() {
+    let mut s = circuito(T::TemporizadorConexion, ms(250), &[("H1", "67", "68")]);
+    mando(&mut s);
+    s.avanzar(100);
+    assert_eq!(s.aparato("KT").unwrap().transcurrido_ms, Some(100));
+    assert!(!prendido(&s, "H1"));
+    s.avanzar(200);
+    assert!(prendido(&s, "H1"), "250 ms ya vencieron");
+}
+
+#[test]
+fn el_tiempo_interno_del_bloque_intermitente_sigue_el_tramo_actual() {
+    let p = Parametros {
+        retardo_ms: Some(500),
+        retardo2_ms: Some(300),
+        ..Default::default()
+    };
+    let mut s = bloque(T::TemporizadorIntermitente, p);
+    mando(&mut s);
+    s.avanzar(600); // en el tramo abierto (300 ms), lleva 100
+    let e = s.aparato("KT").unwrap();
+    assert_eq!(e.total_ms, Some(300));
+    assert_eq!(e.transcurrido_ms, Some(100));
+}

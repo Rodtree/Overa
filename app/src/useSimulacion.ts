@@ -33,11 +33,14 @@ export function useSimulacion(esquema: Esquema, activa = true, pausada = false):
   const reloj = useRef(0)
   const claveRef = useRef('')
   const baseRef = useRef(0) // tiempo del motor en el último estado pedido
-  // Solo se redibuja cuando cambia algo que se ve (no por el paso del tiempo ni el avance de un temporizador).
+  const corriendoRef = useRef(false) // hay un temporizador contando: se avanza más seguido para que el tiempo se vea fluido
+  // Solo se redibuja cuando cambia algo que se ve (no por el paso del reloj; el tiempo interno de los
+  // temporizadores sí se ve, así que `transcurridoMs` cuenta).
   const setEstado = useCallback((e: EstadoSimulacion | null) => {
     if (e) {
       baseRef.current = e.tiempoMs
       reloj.current = e.tiempoMs
+      corriendoRef.current = e.dispositivos.some((d) => d.progreso !== undefined)
     }
     const clave = e ? JSON.stringify(e, (k, v) => (k === 'tiempoMs' || k === 'progreso' ? undefined : v)) : ''
     if (e && clave === claveRef.current) return
@@ -108,7 +111,7 @@ export function useSimulacion(esquema: Esquema, activa = true, pausada = false):
       if (enteros > 0 && s) {
         pendiente = Math.min(pendiente + enteros, 1000)
         const proximo = s.msHastaProximoEvento()
-        if ((proximo !== undefined && pendiente >= proximo) || pendiente >= 250) {
+        if ((proximo !== undefined && pendiente >= proximo) || pendiente >= (corriendoRef.current ? 100 : 250)) {
           setEstado(s.avanzar(pendiente))
           pendiente = 0
         } else reloj.current = baseRef.current + pendiente

@@ -4,6 +4,7 @@
 import type { ReactNode } from 'react'
 import type { EstadoSimulacion } from '../motor'
 import { COLORES, G, PLENO_SIN_COLOR, RPM_POR_DEFECTO, type DefSimbolo } from './simbolos'
+import { formatoTiempo } from './tiempo'
 
 export type EstadoDispositivo = EstadoSimulacion['dispositivos'][number]
 
@@ -31,6 +32,20 @@ function Mando({ children, empujado = false }: { children: ReactNode; empujado?:
 }
 
 const pulsador = <path d="M-26 31V47M-26 31h-4M-26 47h-4" />
+
+/** Contador de tiempo de un temporizador: lo que lleva, el total y lo que falta (solo si está corriendo). */
+function Tiempos({ estado, x, y, centrado }: { estado?: EstadoDispositivo; x: number; y: number; centrado?: boolean }) {
+  if (estado?.totalMs === undefined || estado.transcurridoMs === undefined) return null
+  const corriendo = estado.progreso !== undefined
+  const falta = Math.max(0, estado.totalMs - estado.transcurridoMs)
+  const ancla = centrado ? 'middle' : 'start'
+  return (
+    <g className="tiempos" fontSize={8} stroke="none" fill="currentColor" textAnchor={ancla}>
+      <text x={x} y={y}>{`${formatoTiempo(estado.transcurridoMs)} / ${formatoTiempo(estado.totalMs)}`}</text>
+      {corriendo && <text x={x} y={y + 10}>{`faltan ${formatoTiempo(falta)}`}</text>}
+    </g>
+  )
+}
 
 function Dos({ forma, tipo, color, estado, numero }: { forma: DefSimbolo['forma']; tipo: DefSimbolo['tipo']; color?: string; estado?: EstadoDispositivo; numero?: number }) {
   // `a`: el aparato está accionado (contactor cerrado, pulsador apretado, térmico disparado…).
@@ -132,6 +147,7 @@ function Dos({ forma, tipo, color, estado, numero }: { forma: DefSimbolo['forma'
               {ROTULO_BOBINA[tipo]}
             </text>
           )}
+          <Tiempos estado={estado} x={21} y={56} />
         </>
       )
     case 'contador':
@@ -495,6 +511,7 @@ function Bloque({ clase, estado }: { clase: string; estado?: EstadoDispositivo }
       <text x={4} y={contador ? 36 : -20} fontSize={8} stroke="none" fill="currentColor">
         {contador ? 'R' : ''}
       </text>
+      {!contador && <Tiempos estado={estado} x={40} y={42} centrado />}
     </>
   )
 }
