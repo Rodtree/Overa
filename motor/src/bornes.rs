@@ -141,6 +141,7 @@ pub fn validez(tipo: TipoComponente, borne: &str) -> Validez {
         T::Contactor => matches!(borne, "A1" | "A2") || es_polo4(borne) || es_aux(borne),
         T::Conmutador => es_aux_de(borne, Clase::Na),
         T::ConmutadorCruce => matches!(borne, "1" | "2" | "3" | "4"),
+        T::Contador => matches!(borne, "A1" | "A2" | "R1" | "R2") || es_aux(borne),
         T::ReleAuxiliar | T::ReleImpulso => matches!(borne, "A1" | "A2") || es_aux(borne),
         T::LuzPiloto => matches!(borne, "X1" | "X2"),
         T::Borne => true,

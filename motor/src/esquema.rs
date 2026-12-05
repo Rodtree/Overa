@@ -64,6 +64,10 @@ pub struct Parametros {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[tsify(optional)]
     pub retardo2_ms: Option<u32>,
+    /// Cantidad de pulsos a la que conmuta un contador (10 por defecto).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
+    pub cuenta: Option<u32>,
     /// Tiempo muerto del temporizador estrella-triángulo, en milisegundos (100 por defecto).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[tsify(optional)]
@@ -94,6 +98,7 @@ impl Parametros {
     pub fn es_vacio(&self) -> bool {
         self.retardo_ms.is_none()
             && self.retardo2_ms.is_none()
+            && self.cuenta.is_none()
             && self.muerto_ms.is_none()
             && self.vincula.is_empty()
             && self.tension_nominal.is_none()
@@ -157,6 +162,9 @@ pub enum TipoComponente {
     /// Un solo temporizador para estrella-triángulo: el NC (55-56, estrella) abre a `retardoMs` y el NA
     /// (67-68, triángulo) cierra `muertoMs` después.
     TemporizadorEstrellaTriangulo,
+    /// Contador de pulsos: cuenta las energizaciones de A1-A2 y se pone en cero con R1-R2.
+    /// Sus contactos (13-14 NA, 11-12 NC) conmutan al llegar a `cuenta`.
+    Contador,
     /// Relé de impulsos (telerruptor): cada pulso en la bobina alterna sus contactos.
     ReleImpulso,
     EnclavamientoMecanico,

@@ -39,6 +39,8 @@ pub const RETARDO_APERTURA_MS: u64 = 15;
 pub const RETARDO_TEMPORIZADOR_MS: u64 = 5000;
 /// Tiempo muerto entre la estrella y el triángulo, por defecto.
 pub const MUERTO_ESTRELLA_TRIANGULO_MS: u64 = 100;
+/// Cuenta de un contador, por defecto.
+pub const CUENTA_CONTADOR: u32 = 10;
 /// Si un aparato conmuta más de `MAX_CONMUTACIONES` veces en esta ventana, oscila.
 const VENTANA_OSCILACION_MS: u64 = 500;
 const MAX_CONMUTACIONES: usize = 10;
@@ -162,6 +164,9 @@ pub struct EstadoDispositivo {
     /// Posición actual de un conmutador (0 = centro).
     #[tsify(optional)]
     pub posicion: Option<u8>,
+    /// Pulsos contados, solo para contadores.
+    #[tsify(optional)]
+    pub cuenta: Option<u32>,
 }
 
 /// Cómo está un motor.
@@ -397,6 +402,10 @@ struct Aparato {
     /// Aparato oculto que cierra el triángulo de un estrella-triángulo (T + tiempo muerto).
     gemelo: Option<usize>,
     es_gemelo: bool,
+    /// Contador: pulsos contados, cuenta a la que conmuta y reset (R1-R2) con tensión.
+    cuenta: u32,
+    preseleccion: u32,
+    reseteo: bool,
 }
 
 impl Aparato {
@@ -438,6 +447,9 @@ impl Aparato {
             toggle_pendiente: false,
             gemelo: None,
             es_gemelo: false,
+            cuenta: 0,
+            preseleccion: CUENTA_CONTADOR,
+            reseteo: false,
         }
     }
 
@@ -451,6 +463,14 @@ impl Aparato {
                 self.agotado = false;
             }
             T::TemporizadorIntermitente if !self.energizado => self.fase = 0,
+            T::Contador => {
+                if self.reseteo {
+                    self.cuenta = 0;
+                } else if self.energizado && !self.previo {
+                    self.cuenta = self.cuenta.saturating_add(1);
+                }
+                self.previo = self.energizado;
+            }
             T::ReleImpulso => {
                 if self.energizado && !self.previo {
                     self.toggle_pendiente = true;
@@ -494,7 +514,7 @@ impl Aparato {
     fn activo(&self) -> bool {
         use TipoComponente as T;
         match self.tipo {
-            T::Contactor | T::ReleAuxiliar | T::ReleImpulso => self.cerrado,
+            T::Contactor | T::ReleAuxiliar | T::ReleImpulso | T::Contador => self.cerrado,
             T::TemporizadorConexion
             | T::TemporizadorDesconexion
             | T::TemporizadorConexionDesconexion
@@ -532,6 +552,7 @@ impl Aparato {
                 TipoComponente::Contactor
                     | TipoComponente::ReleAuxiliar
                     | TipoComponente::ReleImpulso
+                    | TipoComponente::Contador
             )
     }
 
@@ -592,6 +613,8 @@ struct Carga {
     a: usize,
     b: usize,
     aparato: usize,
+    /// Bobina de reset de un contador (R1-R2).
+    reset: bool,
 }
 
 /// Extremo de un devanado de motor.
@@ -722,6 +745,9 @@ impl Simulador {
                 }
                 if let Some(ms) = c.parametros.retardo2_ms {
                     aparatos[idx].retardo2_ms = Some(u64::from(ms));
+                }
+                if let Some(n) = c.parametros.cuenta {
+                    aparatos[idx].preseleccion = n;
                 }
                 if let Some(ms) = c.parametros.muerto_ms {
                     aparatos[idx].muerto_ms = u64::from(ms);
@@ -858,7 +884,12 @@ impl Simulador {
             };
             let bobina = |cargas: &mut Vec<Carga>| {
                 if let (Some(a), Some(b)) = (borne(ap, "A1"), borne(ap, "A2")) {
-                    cargas.push(Carga { a, b, aparato: ap });
+                    cargas.push(Carga {
+                        a,
+                        b,
+                        aparato: ap,
+                        reset: false,
+                    });
                 }
             };
             match aparato.tipo {
@@ -937,6 +968,18 @@ impl Simulador {
                         }
                     }
                 }
+                T::Contador => {
+                    contactos_aux(&mut puente);
+                    bobina(&mut cargas);
+                    if let (Some(a), Some(b)) = (borne(ap, "R1"), borne(ap, "R2")) {
+                        cargas.push(Carga {
+                            a,
+                            b,
+                            aparato: ap,
+                            reset: true,
+                        });
+                    }
+                }
                 T::Contactor | T::ReleAuxiliar | T::ReleImpulso => {
                     if aparato.tipo == T::Contactor {
                         for (a, b) in POLOS {
@@ -972,7 +1015,12 @@ impl Simulador {
                 }
                 T::LuzPiloto => {
                     if let (Some(a), Some(b)) = (borne(ap, "X1"), borne(ap, "X2")) {
-                        cargas.push(Carga { a, b, aparato: ap });
+                        cargas.push(Carga {
+                            a,
+                            b,
+                            aparato: ap,
+                            reset: false,
+                        });
                     }
                 }
                 T::Borne => {
@@ -1217,6 +1265,7 @@ impl Simulador {
                     progreso: self.progreso(a),
                     motor: a.motor,
                     posicion: (a.posiciones > 0).then_some(a.posicion),
+                    cuenta: (a.tipo == TipoComponente::Contador).then_some(a.cuenta),
                 })
                 .collect(),
             cables: self
@@ -1315,9 +1364,14 @@ impl Simulador {
 
             // Cargas energizadas.
             let mut energizado = vec![false; self.aparatos.len()];
+            let mut reseteo = vec![false; self.aparatos.len()];
             let mut advertencias = Vec::new();
             for c in &self.cargas {
                 let t = tension(self.potencial_borne[c.a], self.potencial_borne[c.b]);
+                if c.reset {
+                    reseteo[c.aparato] = t >= self.aparatos[c.aparato].tension_nominal;
+                    continue;
+                }
                 let nominal = self.aparatos[c.aparato].tension_nominal;
                 if t > 0 {
                     // Con menos tensión que la nominal la bobina no llega a cerrar.
@@ -1338,6 +1392,7 @@ impl Simulador {
             }
             for (i, a) in self.aparatos.iter_mut().enumerate() {
                 a.energizado = energizado[i];
+                a.reseteo = reseteo[i];
                 a.actualizar_memoria();
             }
 
@@ -1349,6 +1404,10 @@ impl Simulador {
                 }
                 use TipoComponente as T;
                 let (objetivo, retardo) = match a.tipo {
+                    T::Contador => {
+                        planes.push((i, a.cuenta >= a.preseleccion, RETARDO_CIERRE_MS, false));
+                        continue;
+                    }
                     T::ReleImpulso => {
                         let objetivo = if a.toggle_pendiente {
                             !a.cerrado
