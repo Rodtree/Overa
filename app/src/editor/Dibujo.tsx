@@ -216,6 +216,18 @@ function Sensor({ forma, accionado }: { forma: string; accionado: boolean }) {
   )
 }
 
+/** Cuerpo de un sensor: una caja con el símbolo de lo que detecta adentro (se corre al accionarlo). */
+function CuerpoSensor({ clase, accionado }: { clase: string; accionado: boolean }) {
+  return (
+    <>
+      <rect x={-48} y={20} width={44} height={40} rx={3} />
+      <g transform={`translate(${accionado ? -22 : -26} 40) scale(1.6) translate(32 -39)`} strokeWidth={1.2}>
+        {mandoSensor(clase)}
+      </g>
+    </>
+  )
+}
+
 /** Varios contactos del mismo aparato lado a lado, unidos por la línea de accionamiento. */
 function Contactos({ nc, n, accionado }: { nc: boolean; n: number; accionado: boolean }) {
   return (
@@ -434,7 +446,7 @@ export function Dibujo({
   if (def.forma === 'contactos_na' || def.forma === 'contactos_nc')
     return <Contactos nc={def.forma === 'contactos_nc'} n={def.bornes.length / 2} accionado={estado?.activo ?? false} />
   if (def.forma.startsWith('cuerpo_'))
-    return <g transform={estado?.activo ? 'translate(6 0)' : undefined}>{mandoSensor(def.forma.slice(7))}</g>
+    return <CuerpoSensor clase={def.forma.slice(7)} accionado={estado?.activo ?? false} />
   if (def.forma === 'conmutador_cruce') return <Cruce accionado={estado?.activo ?? false} />
   if (def.forma === 'enclavamiento')
     return (
