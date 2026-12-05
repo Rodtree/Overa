@@ -37,6 +37,8 @@ pub const RETARDO_CIERRE_MS: u64 = 20;
 pub const RETARDO_APERTURA_MS: u64 = 15;
 /// Tiempo de un temporizador si el esquema no indica otro.
 pub const RETARDO_TEMPORIZADOR_MS: u64 = 5000;
+/// Tiempo muerto entre la estrella y el triángulo, por defecto.
+pub const MUERTO_ESTRELLA_TRIANGULO_MS: u64 = 100;
 /// Si un aparato conmuta más de `MAX_CONMUTACIONES` veces en esta ventana, oscila.
 const VENTANA_OSCILACION_MS: u64 = 500;
 const MAX_CONMUTACIONES: usize = 10;
@@ -378,6 +380,23 @@ struct Aparato {
     /// Posición de un conmutador (0 = centro) y cuántas tiene.
     posicion: u8,
     posiciones: u8,
+    /// Segundo tiempo (desconexión, tiempo apagado). `None`: igual al primero.
+    retardo2_ms: Option<u64>,
+    /// Tiempo muerto de estrella-triángulo.
+    muerto_ms: u64,
+    /// Pulso ya cumplido en esta energización (pulso a la conexión) o desenergización (a la desconexión).
+    agotado: bool,
+    /// Se energizó alguna vez desde el último pulso (pulso a la desconexión).
+    visto: bool,
+    /// Fase del intermitente: 0 recién energizado, 1 ya conmutó.
+    fase: u8,
+    /// Bobina energizada en el cálculo anterior (relé de impulsos).
+    previo: bool,
+    /// Un pulso del relé de impulsos espera conmutar.
+    toggle_pendiente: bool,
+    /// Aparato oculto que cierra el triángulo de un estrella-triángulo (T + tiempo muerto).
+    gemelo: Option<usize>,
+    es_gemelo: bool,
 }
 
 impl Aparato {
@@ -410,15 +429,79 @@ impl Aparato {
             motor: None,
             posicion: 0,
             posiciones: 0,
+            retardo2_ms: None,
+            muerto_ms: MUERTO_ESTRELLA_TRIANGULO_MS,
+            agotado: false,
+            visto: false,
+            fase: 0,
+            previo: false,
+            toggle_pendiente: false,
+            gemelo: None,
+            es_gemelo: false,
         }
+    }
+
+    /// Memoria de los modos que dependen de los flancos de la bobina.
+    fn actualizar_memoria(&mut self) {
+        use TipoComponente as T;
+        match self.tipo {
+            T::TemporizadorPulsoConexion if !self.energizado => self.agotado = false,
+            T::TemporizadorPulsoDesconexion if self.energizado => {
+                self.visto = true;
+                self.agotado = false;
+            }
+            T::TemporizadorIntermitente if !self.energizado => self.fase = 0,
+            T::ReleImpulso => {
+                if self.energizado && !self.previo {
+                    self.toggle_pendiente = true;
+                }
+                self.previo = self.energizado;
+            }
+            _ => {}
+        }
+    }
+
+    /// Qué hace al cumplirse un cambio agendado (flags de los pulsos y del relé de impulsos).
+    fn al_cumplirse(&mut self, objetivo: bool) {
+        use TipoComponente as T;
+        match self.tipo {
+            T::TemporizadorPulsoConexion if !objetivo && self.energizado => self.agotado = true,
+            T::TemporizadorPulsoDesconexion if !objetivo && !self.energizado => {
+                self.agotado = true;
+                self.visto = false;
+            }
+            T::ReleImpulso => self.toggle_pendiente = false,
+            _ => {}
+        }
+    }
+
+    /// ¿Es un temporizador (contactos temporizados y bobina A1-A2)?
+    fn es_temporizador(&self) -> bool {
+        use TipoComponente as T;
+        matches!(
+            self.tipo,
+            T::TemporizadorConexion
+                | T::TemporizadorDesconexion
+                | T::TemporizadorConexionDesconexion
+                | T::TemporizadorPulsoConexion
+                | T::TemporizadorPulsoDesconexion
+                | T::TemporizadorIntermitente
+                | T::TemporizadorEstrellaTriangulo
+        )
     }
 
     /// Estado del que dependen los contactos: NA conduce si está activo, NC si no.
     fn activo(&self) -> bool {
         use TipoComponente as T;
         match self.tipo {
-            T::Contactor | T::ReleAuxiliar => self.cerrado,
-            T::TemporizadorConexion | T::TemporizadorDesconexion => self.temporizado,
+            T::Contactor | T::ReleAuxiliar | T::ReleImpulso => self.cerrado,
+            T::TemporizadorConexion
+            | T::TemporizadorDesconexion
+            | T::TemporizadorConexionDesconexion
+            | T::TemporizadorPulsoConexion
+            | T::TemporizadorPulsoDesconexion
+            | T::TemporizadorIntermitente
+            | T::TemporizadorEstrellaTriangulo => self.temporizado,
             T::PulsadorNa | T::PulsadorNc => self.presionado,
             T::PulsadorEmergencia | T::Selector | T::Sensor => self.enclavado,
             T::ReleTermico | T::Fusible => self.disparado,
@@ -443,31 +526,32 @@ impl Aparato {
 
     /// ¿Este aparato tiene un estado que cambia con retardo?
     fn es_temporal(&self) -> bool {
-        matches!(
-            self.tipo,
-            TipoComponente::Contactor
-                | TipoComponente::ReleAuxiliar
-                | TipoComponente::TemporizadorConexion
-                | TipoComponente::TemporizadorDesconexion
-        )
+        self.es_temporizador()
+            || matches!(
+                self.tipo,
+                TipoComponente::Contactor
+                    | TipoComponente::ReleAuxiliar
+                    | TipoComponente::ReleImpulso
+            )
     }
 
     /// Estado actual de la parte que conmuta con retardo.
     fn estado_temporal(&self) -> bool {
-        match self.tipo {
-            TipoComponente::TemporizadorConexion | TipoComponente::TemporizadorDesconexion => {
-                self.temporizado
-            }
-            _ => self.cerrado,
+        if self.es_temporizador() {
+            self.temporizado
+        } else {
+            self.cerrado
         }
     }
 
     fn fijar_estado_temporal(&mut self, valor: bool, ahora: u64) {
-        match self.tipo {
-            TipoComponente::TemporizadorConexion | TipoComponente::TemporizadorDesconexion => {
-                self.temporizado = valor
+        if self.es_temporizador() {
+            self.temporizado = valor;
+            if valor && self.tipo == TipoComponente::TemporizadorIntermitente {
+                self.fase = 1;
             }
-            _ => self.cerrado = valor,
+        } else {
+            self.cerrado = valor;
         }
         self.conmutaciones.push_back(ahora);
         while self
@@ -636,6 +720,12 @@ impl Simulador {
                 if let Some(ms) = c.parametros.retardo_ms {
                     aparatos[idx].retardo_ms = u64::from(ms);
                 }
+                if let Some(ms) = c.parametros.retardo2_ms {
+                    aparatos[idx].retardo2_ms = Some(u64::from(ms));
+                }
+                if let Some(ms) = c.parametros.muerto_ms {
+                    aparatos[idx].muerto_ms = u64::from(ms);
+                }
                 if let Some(v) = c.parametros.tension_nominal {
                     aparatos[idx].tension_nominal = v;
                 }
@@ -671,6 +761,21 @@ impl Simulador {
                     },
                 );
             }
+        }
+
+        // Cada estrella-triángulo lleva un gemelo oculto que cierra el triángulo (T + tiempo muerto).
+        for i in 0..aparatos.len() {
+            if aparatos[i].tipo != TipoComponente::TemporizadorEstrellaTriangulo {
+                continue;
+            }
+            let mut gemelo = Aparato::nuevo(
+                format!("{}·triángulo", aparatos[i].nombre),
+                TipoComponente::TemporizadorConexion,
+            );
+            gemelo.retardo_ms = aparatos[i].retardo_ms + aparatos[i].muerto_ms;
+            gemelo.es_gemelo = true;
+            aparatos.push(gemelo);
+            aparatos[i].gemelo = Some(aparatos.len() - 1);
         }
 
         // Bornes físicos usados en el cableado.
@@ -832,7 +937,7 @@ impl Simulador {
                         }
                     }
                 }
-                T::Contactor | T::ReleAuxiliar => {
+                T::Contactor | T::ReleAuxiliar | T::ReleImpulso => {
                     if aparato.tipo == T::Contactor {
                         for (a, b) in POLOS {
                             puente(ap, a, b, Conduccion::Na(ap));
@@ -841,14 +946,25 @@ impl Simulador {
                     contactos_aux(&mut puente);
                     bobina(&mut cargas);
                 }
-                T::TemporizadorConexion | T::TemporizadorDesconexion => {
+                T::TemporizadorConexion
+                | T::TemporizadorDesconexion
+                | T::TemporizadorConexionDesconexion
+                | T::TemporizadorPulsoConexion
+                | T::TemporizadorPulsoDesconexion
+                | T::TemporizadorIntermitente
+                | T::TemporizadorEstrellaTriangulo => {
                     let usado = |b: &str| usados[ap].contains(b);
                     let mut hechos = BTreeSet::new();
                     for b in &usados[ap] {
                         if let Some(c) = ContactoTemporizado::leer(b) {
                             if hechos.insert(c) {
                                 let (x, y) = c.bornes(usado);
-                                puente(ap, &x, &y, conduccion(c.clase, ap));
+                                // El triángulo (NA) de un estrella-triángulo cierra con el gemelo.
+                                let dueno = match (aparato.gemelo, c.clase) {
+                                    (Some(g), Clase::Na) => g,
+                                    _ => ap,
+                                };
+                                puente(ap, &x, &y, conduccion(c.clase, dueno));
                             }
                         }
                     }
@@ -1070,6 +1186,7 @@ impl Simulador {
                 a.bloqueado = true;
             } else {
                 a.fijar_estado_temporal(objetivo, t);
+                a.al_cumplirse(objetivo);
                 if a.oscila() {
                     self.detener_por_oscilacion();
                     break;
@@ -1089,6 +1206,7 @@ impl Simulador {
             dispositivos: self
                 .aparatos
                 .iter()
+                .filter(|a| !a.es_gemelo)
                 .map(|a| EstadoDispositivo {
                     nombre: a.nombre.clone(),
                     tipo: a.tipo,
@@ -1123,18 +1241,26 @@ impl Simulador {
     }
 
     fn progreso(&self, a: &Aparato) -> Option<f32> {
-        if !matches!(
-            a.tipo,
-            TipoComponente::TemporizadorConexion | TipoComponente::TemporizadorDesconexion
-        ) {
+        if !a.es_temporizador() {
             return None;
         }
-        let (_, fin) = a.pendiente?;
-        if a.retardo_ms == 0 {
+        let (objetivo, fin) = a.pendiente?;
+        // Cuánto dura el tramo que está corriendo.
+        let total = match a.tipo {
+            TipoComponente::TemporizadorConexionDesconexion if !objetivo => {
+                a.retardo2_ms.unwrap_or(a.retardo_ms)
+            }
+            TipoComponente::TemporizadorIntermitente if objetivo => {
+                a.retardo2_ms.unwrap_or(a.retardo_ms)
+            }
+            TipoComponente::TemporizadorEstrellaTriangulo => a.retardo_ms + a.muerto_ms,
+            _ => a.retardo_ms,
+        };
+        if total == 0 {
             return Some(1.0);
         }
         let falta = fin.saturating_sub(self.ahora) as f32;
-        Some((1.0 - falta / a.retardo_ms as f32).clamp(0.0, 1.0))
+        Some((1.0 - falta / total as f32).clamp(0.0, 1.0))
     }
 
     fn vinculado_cerrado(&self, ap: usize) -> bool {
@@ -1205,8 +1331,14 @@ impl Simulador {
                     }
                 }
             }
+            for i in 0..self.aparatos.len() {
+                if let Some(g) = self.aparatos[i].gemelo {
+                    energizado[g] = energizado[i];
+                }
+            }
             for (i, a) in self.aparatos.iter_mut().enumerate() {
                 a.energizado = energizado[i];
+                a.actualizar_memoria();
             }
 
             // Hacia dónde va cada aparato con retardo, y en cuánto tiempo.
@@ -1217,6 +1349,15 @@ impl Simulador {
                 }
                 use TipoComponente as T;
                 let (objetivo, retardo) = match a.tipo {
+                    T::ReleImpulso => {
+                        let objetivo = if a.toggle_pendiente {
+                            !a.cerrado
+                        } else {
+                            a.cerrado
+                        };
+                        planes.push((i, objetivo, RETARDO_CIERRE_MS, false));
+                        continue;
+                    }
                     T::Contactor | T::ReleAuxiliar => {
                         let bloqueado = a.energizado && !a.cerrado && self.vinculado_cerrado(i);
                         let objetivo = a.energizado && !bloqueado;
@@ -1228,8 +1369,45 @@ impl Simulador {
                         planes.push((i, objetivo, retardo, bloqueado));
                         continue;
                     }
-                    T::TemporizadorConexion => {
+                    T::TemporizadorConexion | T::TemporizadorEstrellaTriangulo => {
                         (a.energizado, if a.energizado { a.retardo_ms } else { 0 })
+                    }
+                    T::TemporizadorConexionDesconexion => (
+                        a.energizado,
+                        if a.energizado {
+                            a.retardo_ms
+                        } else {
+                            a.retardo2_ms.unwrap_or(a.retardo_ms)
+                        },
+                    ),
+                    T::TemporizadorPulsoConexion => {
+                        if !a.energizado || a.agotado {
+                            (false, 0)
+                        } else if a.temporizado {
+                            (false, a.retardo_ms)
+                        } else {
+                            (true, 0)
+                        }
+                    }
+                    T::TemporizadorPulsoDesconexion => {
+                        if a.energizado || !a.visto || a.agotado {
+                            (false, 0)
+                        } else if a.temporizado {
+                            (false, a.retardo_ms)
+                        } else {
+                            (true, 0)
+                        }
+                    }
+                    T::TemporizadorIntermitente => {
+                        if !a.energizado {
+                            (false, 0)
+                        } else if a.temporizado {
+                            (false, a.retardo_ms)
+                        } else if a.fase == 0 {
+                            (true, 0)
+                        } else {
+                            (true, a.retardo2_ms.unwrap_or(a.retardo_ms))
+                        }
                     }
                     T::TemporizadorDesconexion => {
                         (a.energizado, if a.energizado { 0 } else { a.retardo_ms })
@@ -1520,8 +1698,9 @@ impl Simulador {
             }
             return false;
         }
-        if matches!(a.pendiente, Some((o, _)) if o == objetivo) {
-            return false; // ya está en camino
+        // Ya está en camino, salvo que ahora tenga que llegar antes de lo agendado.
+        if matches!(a.pendiente, Some((o, fin)) if o == objetivo && fin <= ahora + retardo) {
+            return false;
         }
         a.generacion += 1;
         if retardo == 0 {

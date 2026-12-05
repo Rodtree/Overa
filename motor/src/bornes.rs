@@ -141,14 +141,20 @@ pub fn validez(tipo: TipoComponente, borne: &str) -> Validez {
         T::Contactor => matches!(borne, "A1" | "A2") || es_polo4(borne) || es_aux(borne),
         T::Conmutador => es_aux_de(borne, Clase::Na),
         T::ConmutadorCruce => matches!(borne, "1" | "2" | "3" | "4"),
-        T::ReleAuxiliar => matches!(borne, "A1" | "A2") || es_aux(borne),
+        T::ReleAuxiliar | T::ReleImpulso => matches!(borne, "A1" | "A2") || es_aux(borne),
         T::LuzPiloto => matches!(borne, "X1" | "X2"),
         T::Borne => true,
         // Contacto sin aparato dueño: acepta cualquier borne de contacto.
         T::Contacto => {
             es_polo4(borne) || es_aux(borne) || ContactoTemporizado::leer(borne).is_some()
         }
-        T::TemporizadorConexion | T::TemporizadorDesconexion => {
+        T::TemporizadorConexion
+        | T::TemporizadorDesconexion
+        | T::TemporizadorConexionDesconexion
+        | T::TemporizadorPulsoConexion
+        | T::TemporizadorPulsoDesconexion
+        | T::TemporizadorIntermitente
+        | T::TemporizadorEstrellaTriangulo => {
             matches!(borne, "A1" | "A2") || ContactoTemporizado::leer(borne).is_some()
         }
         // El enclavamiento mecánico no tiene bornes: vincula dos contactores.

@@ -60,6 +60,14 @@ pub struct Parametros {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[tsify(optional)]
     pub retardo_ms: Option<u32>,
+    /// Segundo tiempo de los temporizadores que tienen dos (desconexión, tiempo apagado del intermitente), en milisegundos.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
+    pub retardo2_ms: Option<u32>,
+    /// Tiempo muerto del temporizador estrella-triángulo, en milisegundos (100 por defecto).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
+    pub muerto_ms: Option<u32>,
     /// Designaciones de los dos contactores que vincula un enclavamiento mecánico.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[tsify(optional)]
@@ -85,6 +93,8 @@ pub struct Parametros {
 impl Parametros {
     pub fn es_vacio(&self) -> bool {
         self.retardo_ms.is_none()
+            && self.retardo2_ms.is_none()
+            && self.muerto_ms.is_none()
             && self.vincula.is_empty()
             && self.tension_nominal.is_none()
             && self.color.is_none()
@@ -136,6 +146,19 @@ pub enum TipoComponente {
     ReleAuxiliar,
     TemporizadorConexion,
     TemporizadorDesconexion,
+    /// Retarda tanto al energizar (`retardoMs`) como al desenergizar (`retardo2Ms`).
+    TemporizadorConexionDesconexion,
+    /// Al energizar cierra el contacto durante `retardoMs` y vuelve a abrir aunque siga energizado.
+    TemporizadorPulsoConexion,
+    /// Al desenergizar cierra el contacto durante `retardoMs` y vuelve a abrir.
+    TemporizadorPulsoDesconexion,
+    /// Con tensión alterna el contacto: cerrado `retardoMs`, abierto `retardo2Ms` (igual a `retardoMs` si falta).
+    TemporizadorIntermitente,
+    /// Un solo temporizador para estrella-triángulo: el NC (55-56, estrella) abre a `retardoMs` y el NA
+    /// (67-68, triángulo) cierra `muertoMs` después.
+    TemporizadorEstrellaTriangulo,
+    /// Relé de impulsos (telerruptor): cada pulso en la bobina alterna sus contactos.
+    ReleImpulso,
     EnclavamientoMecanico,
     LuzPiloto,
     MotorTrifasico3Bornes,
