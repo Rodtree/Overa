@@ -406,6 +406,8 @@ struct Aparato {
     cuenta: u32,
     preseleccion: u32,
     reseteo: bool,
+    /// Potenciales que traía la entrada E de un bloque funcional la última vez que tuvo tensión.
+    memoria_pot: u8,
 }
 
 impl Aparato {
@@ -450,6 +452,7 @@ impl Aparato {
             cuenta: 0,
             preseleccion: CUENTA_CONTADOR,
             reseteo: false,
+            memoria_pot: 0,
         }
     }
 
@@ -677,6 +680,11 @@ pub struct Simulador {
     puentes: Vec<Puente>,
     cargas: Vec<Carga>,
     fuentes: Vec<(usize, Potencial)>,
+    /// Bloques funcionales: (borne de entrada E, aparato), (borne R de reset, aparato) y
+    /// (borne de salida S, aparato). La salida da la tensión que traía la entrada mientras el bloque está activo.
+    entradas: Vec<(usize, usize)>,
+    resets: Vec<(usize, usize)>,
+    salidas: Vec<(usize, usize)>,
     motores: Vec<Motor>,
     /// Bornes de potencia de relés térmicos y guardamotores (protegen motores).
     polos_proteccion: Vec<(usize, Vec<usize>)>,
@@ -1058,6 +1066,27 @@ impl Simulador {
             }
         }
 
+        // Bloques funcionales con entrada E, salida S y (contador) reset R.
+        let mut entradas = Vec::new();
+        let mut resets = Vec::new();
+        let mut salidas = Vec::new();
+        for (ap, aparato) in aparatos.iter().enumerate() {
+            use TipoComponente as T;
+            if !(aparato.es_temporizador() || matches!(aparato.tipo, T::ReleImpulso | T::Contador))
+            {
+                continue;
+            }
+            if let Some(e) = borne(ap, "E") {
+                entradas.push((e, ap));
+            }
+            if let Some(r) = borne(ap, "R") {
+                resets.push((r, ap));
+            }
+            if let Some(o) = borne(ap, "S") {
+                salidas.push((o, ap));
+            }
+        }
+
         let bornes = indice.len();
         let mut sim = Simulador {
             aparatos,
@@ -1067,6 +1096,9 @@ impl Simulador {
             puentes,
             cargas,
             fuentes,
+            entradas,
+            resets,
+            salidas,
             motores,
             polos_proteccion,
             ahora: 0,
@@ -1385,6 +1417,19 @@ impl Simulador {
                     }
                 }
             }
+            // Bloques funcionales: se energizan con tensión en E; R pone en cero el contador.
+            for &(e, ap) in &self.entradas {
+                let m = self.potencial_borne[e];
+                if m != 0 {
+                    energizado[ap] = true;
+                    self.aparatos[ap].memoria_pot = m;
+                }
+            }
+            for &(r, ap) in &self.resets {
+                if self.potencial_borne[r] != 0 {
+                    reseteo[ap] = true;
+                }
+            }
             for i in 0..self.aparatos.len() {
                 if let Some(g) = self.aparatos[i].gemelo {
                     energizado[g] = energizado[i];
@@ -1528,6 +1573,12 @@ impl Simulador {
         let mut mascara: HashMap<usize, u8> = HashMap::new();
         for &(b, p) in &self.fuentes {
             *mascara.entry(raiz[b]).or_default() |= p.bit();
+        }
+        // La salida de un bloque funcional activo da la tensión que traía su entrada.
+        for &(o, ap) in &self.salidas {
+            if self.aparatos[ap].activo() {
+                *mascara.entry(raiz[o]).or_default() |= self.aparatos[ap].memoria_pot;
+            }
         }
         let potencial = raiz
             .iter()

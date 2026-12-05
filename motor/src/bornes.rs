@@ -141,21 +141,27 @@ pub fn validez(tipo: TipoComponente, borne: &str) -> Validez {
         T::Contactor => matches!(borne, "A1" | "A2") || es_polo4(borne) || es_aux(borne),
         T::Conmutador => es_aux_de(borne, Clase::Na),
         T::ConmutadorCruce => matches!(borne, "1" | "2" | "3" | "4"),
-        T::Contador => matches!(borne, "A1" | "A2" | "R1" | "R2") || es_aux(borne),
-        T::ReleAuxiliar | T::ReleImpulso => matches!(borne, "A1" | "A2") || es_aux(borne),
+        T::Contador => {
+            matches!(borne, "A1" | "A2" | "R1" | "R2" | "E" | "R" | "S") || es_aux(borne)
+        }
+        T::ReleAuxiliar => matches!(borne, "A1" | "A2") || es_aux(borne),
+        T::ReleImpulso => matches!(borne, "A1" | "A2" | "E" | "S") || es_aux(borne),
         T::LuzPiloto => matches!(borne, "X1" | "X2"),
         T::Borne => true,
         // Contacto sin aparato dueño: acepta cualquier borne de contacto.
         T::Contacto => {
             es_polo4(borne) || es_aux(borne) || ContactoTemporizado::leer(borne).is_some()
         }
+        // Bloques funcionales: entrada E y salida S (el contador, además, R para ponerlo en cero).
         T::TemporizadorConexion
         | T::TemporizadorDesconexion
         | T::TemporizadorConexionDesconexion
         | T::TemporizadorPulsoConexion
         | T::TemporizadorPulsoDesconexion
-        | T::TemporizadorIntermitente
-        | T::TemporizadorEstrellaTriangulo => {
+        | T::TemporizadorIntermitente => {
+            matches!(borne, "A1" | "A2" | "E" | "S") || ContactoTemporizado::leer(borne).is_some()
+        }
+        T::TemporizadorEstrellaTriangulo => {
             matches!(borne, "A1" | "A2") || ContactoTemporizado::leer(borne).is_some()
         }
         // El enclavamiento mecánico no tiene bornes: vincula dos contactores.

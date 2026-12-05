@@ -280,3 +280,149 @@ fn los_nuevos_temporizadores_no_aceptan_bornes_de_auxiliares() {
     };
     assert!(Simulador::nuevo(&esquema).is_err());
 }
+
+// --- Bloques funcionales: entrada E y salida S, sin bobina ni contactos aparte ---------------
+
+/// Fase → S1 → KT:E; KT:S → H1 → neutro. `reset` agrega S2 → KT:R (solo contador).
+fn bloque(tipo: TipoComponente, p: Parametros) -> Simulador {
+    let mut componentes = vec![
+        comp("RED", T::AlimentacionMonofasica, Default::default()),
+        comp("S1", T::Selector, Default::default()),
+        comp("S2", T::Selector, Default::default()),
+        comp("KT", tipo, p),
+        comp("H1", T::LuzPiloto, Default::default()),
+    ];
+    let mut cables = vec![
+        cable(1, "RED:L", "S1:13"),
+        cable(2, "S1:14", "KT:E"),
+        cable(3, "KT:S", "H1:X1"),
+        cable(4, "H1:X2", "RED:N"),
+    ];
+    if tipo == T::Contador {
+        cables.push(cable(5, "RED:L", "S2:13"));
+        cables.push(cable(6, "S2:14", "KT:R"));
+    } else {
+        componentes.retain(|c| c.id != "S2");
+    }
+    let mut s = Simulador::nuevo(&Esquema {
+        version: 1,
+        titulo: String::new(),
+        componentes,
+        cables,
+    })
+    .unwrap_or_else(|e| panic!("esquema inválido: {e:?}"));
+    s.avanzar(10);
+    s
+}
+
+#[test]
+fn bloque_a_la_conexion_deja_pasar_la_tension_tras_el_retardo() {
+    let mut s = bloque(T::TemporizadorConexion, ms(1000));
+    mando(&mut s);
+    s.avanzar(500);
+    assert!(!prendido(&s, "H1"));
+    s.avanzar(600);
+    assert!(prendido(&s, "H1"));
+    mando(&mut s);
+    s.avanzar(50);
+    assert!(!prendido(&s, "H1"), "sin entrada no hay salida");
+}
+
+#[test]
+fn bloque_a_la_desconexion_mantiene_la_salida_sin_entrada() {
+    let mut s = bloque(T::TemporizadorDesconexion, ms(1000));
+    mando(&mut s);
+    s.avanzar(100);
+    assert!(prendido(&s, "H1"), "sigue a la entrada al conectar");
+    mando(&mut s);
+    s.avanzar(500);
+    assert!(prendido(&s, "H1"), "la salida sigue 1000 ms sin entrada");
+    s.avanzar(700);
+    assert!(!prendido(&s, "H1"));
+}
+
+#[test]
+fn bloque_de_pulso_a_la_desconexion_da_el_pulso_al_soltar() {
+    let mut s = bloque(T::TemporizadorPulsoDesconexion, ms(1000));
+    mando(&mut s);
+    s.avanzar(500);
+    assert!(!prendido(&s, "H1"));
+    mando(&mut s);
+    s.avanzar(100);
+    assert!(prendido(&s, "H1"), "pulso al desenergizar");
+    s.avanzar(1000);
+    assert!(!prendido(&s, "H1"));
+}
+
+#[test]
+fn bloque_intermitente_alterna_la_salida() {
+    let p = Parametros {
+        retardo_ms: Some(500),
+        retardo2_ms: Some(300),
+        ..Default::default()
+    };
+    let mut s = bloque(T::TemporizadorIntermitente, p);
+    mando(&mut s);
+    s.avanzar(250);
+    assert!(prendido(&s, "H1"));
+    s.avanzar(350);
+    assert!(!prendido(&s, "H1"));
+    s.avanzar(300);
+    assert!(prendido(&s, "H1"));
+}
+
+#[test]
+fn bloque_de_impulsos_alterna_con_cada_pulso_de_la_entrada() {
+    let mut s = bloque(T::ReleImpulso, Parametros::default());
+    mando(&mut s);
+    s.avanzar(100);
+    mando(&mut s);
+    s.avanzar(100);
+    assert!(prendido(&s, "H1"), "el primer pulso deja la salida cerrada");
+    mando(&mut s);
+    s.avanzar(100);
+    mando(&mut s);
+    s.avanzar(100);
+    assert!(!prendido(&s, "H1"), "el segundo la abre");
+}
+
+#[test]
+fn bloque_contador_cuenta_en_e_y_se_pone_en_cero_con_r() {
+    let p = Parametros {
+        cuenta: Some(2),
+        ..Default::default()
+    };
+    let mut s = bloque(T::Contador, p);
+    for _ in 0..2 {
+        mando(&mut s);
+        s.avanzar(100);
+        mando(&mut s);
+        s.avanzar(100);
+    }
+    assert_eq!(s.aparato("KT").unwrap().cuenta, Some(2));
+    assert!(
+        prendido(&s, "H1"),
+        "llegó a la cuenta: la salida da tensión"
+    );
+    s.accionar(&Accion::Alternar {
+        nombre: "S2".into(),
+    })
+    .unwrap();
+    s.avanzar(100);
+    assert_eq!(s.aparato("KT").unwrap().cuenta, Some(0));
+    assert!(!prendido(&s, "H1"));
+}
+
+#[test]
+fn el_estrella_triangulo_no_tiene_entrada_y_salida() {
+    let esquema = Esquema {
+        version: 1,
+        titulo: String::new(),
+        componentes: vec![
+            comp("RED", T::AlimentacionMonofasica, Default::default()),
+            comp("KT", T::TemporizadorEstrellaTriangulo, Default::default()),
+        ],
+        cables: vec![cable(1, "RED:L", "KT:E")],
+    };
+    assert!(Simulador::nuevo(&esquema).is_err());
+}
