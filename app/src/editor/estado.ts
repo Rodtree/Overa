@@ -711,3 +711,15 @@ export function leerEsquema(texto: string | null): Esquema | null {
     return null
   }
 }
+
+/** Cambia un sensor de contacto NA a NC (o al revés): el símbolo y los bornes cambian y los cables los siguen. */
+export function cambiarContactoSensor(esq: Esquema, id: string, nc: boolean): Esquema {
+  const comp = esq.componentes.find((c) => c.id === id)
+  const def = simbolo(comp?.simbolo)
+  if (!comp || !def || def.tipo !== 'sensor' || !def.forma.startsWith('sensor_')) return esq
+  const nuevoId = def.id.replace(/_(na|nc)$/, nc ? '_nc' : '_na')
+  if (nuevoId === def.id) return esq
+  const n = (comp.bornes?.[0] ?? '1')[0]
+  const e = cambiar(esq, id, (c) => ({ ...c, simbolo: nuevoId }))
+  return conBornes(e, id, nc ? [`${n}1`, `${n}2`] : [`${n}3`, `${n}4`])
+}

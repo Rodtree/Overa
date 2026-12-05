@@ -206,12 +206,18 @@ function mandoSensor(clase: string): ReactNode {
   }
 }
 
+const LETRA_SENSOR: Record<string, string> = { fc: 'FC', presion: 'P', vacio: 'V', termostato: 'T', barrera: 'R', inductivo: 'L', capacitivo: 'C', magnetico: 'M' }
+
+/** Sensor: una caja con la letra de lo que detecta y su contacto adentro (bornes arriba y abajo). */
 function Sensor({ forma, accionado }: { forma: string; accionado: boolean }) {
   const [, clase, tipo] = forma.split('_')
   return (
     <>
+      <rect x={-38} y={12} width={54} height={56} rx={2} />
+      <text x={-20} y={44} fontSize={clase === 'fc' ? 10 : 12} textAnchor="middle" stroke="none" fill="currentColor">
+        {LETRA_SENSOR[clase] ?? '?'}
+      </text>
       {tipo === 'nc' ? <ContactoNC abierto={accionado} /> : <ContactoNA cerrado={accionado} />}
-      <Mando empujado={accionado}>{mandoSensor(clase)}</Mando>
     </>
   )
 }

@@ -605,7 +605,9 @@ for (const s of SENSORES) {
   for (const nc of [false, true]) {
     SIMBOLOS.push({
       id: `sensor_${s.clase}_${nc ? 'nc' : 'na'}`,
-      rotulo: `${s.rotulo} ${nc ? 'NC' : 'NA'}`,
+      rotulo: s.rotulo,
+      // El NC se elige en Propiedades; en la paleta hay uno por sensor.
+      oculto: nc,
       categoria: 'Sensores',
       tipo: 'sensor',
       prefijo: s.prefijo,
@@ -627,6 +629,7 @@ for (const s of SENSORES) {
     forma: `cuerpo_${s.clase}`,
     bornes: [],
     posiciones: [],
+    oculto: true,
   })
 }
 
@@ -651,7 +654,7 @@ for (const nc of [false, true]) {
 
 // Los símbolos de contacto sueltos por aparato quedan para abrir esquemas viejos, pero ya no están en la paleta.
 const FORMAS_SUELTAS: Forma[] = ['contacto_na', 'contacto_nc', 'termico_na', 'termico_nc', 'temporizado_na', 'temporizado_nc']
-for (const d of SIMBOLOS) if (FORMAS_SUELTAS.includes(d.forma) || d.forma.startsWith('sensor_')) d.oculto = true
+for (const d of SIMBOLOS) if (FORMAS_SUELTAS.includes(d.forma)) d.oculto = true
 
 const POR_ID = new Map(SIMBOLOS.map((s) => [s.id, s]))
 

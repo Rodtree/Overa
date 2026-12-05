@@ -26,6 +26,7 @@ import {
   errorNumero,
   moverGrupo,
   borrarGrupo,
+  cambiarContactoSensor,
   dentroDe,
   copiar,
   pegar,
@@ -618,8 +619,24 @@ describe('contactos genéricos enlazados por nombre', () => {
   })
 
   it('los símbolos viejos de contactos siguen existiendo pero no están en la paleta', () => {
-    expect(simbolo('sensor_fc_na')?.oculto).toBe(true)
+    expect(simbolo('sensor_fc_nc')?.oculto).toBe(true)
     expect(simbolo('contactor_na')?.oculto).toBe(true)
     expect(simbolo('contacto_na_1p')?.oculto).toBeFalsy()
+  })
+
+  it('un sensor se cablea solo, con su contacto adentro, y pasa de NA a NC en las propiedades', () => {
+    let [e, id] = agregar(esquemaVacio(), 'sensor_presion_na', 0, 0)
+    expect(e.componentes[0].bornes).toEqual(['13', '14'])
+    e = cambiarContactoSensor(e, id, true)
+    expect(e.componentes[0].simbolo).toBe('sensor_presion_nc')
+    expect(e.componentes[0].bornes).toEqual(['11', '12'])
+    e = cambiarContactoSensor(e, id, false)
+    expect(e.componentes[0].bornes).toEqual(['13', '14'])
+  })
+
+  it('en la paleta hay un solo símbolo por sensor', () => {
+    const visibles = SIMBOLOS.filter((d) => d.tipo === 'sensor' && !d.oculto)
+    expect(visibles.map((d) => d.rotulo)).toContain('Presostato')
+    expect(visibles.length).toBe(8)
   })
 })

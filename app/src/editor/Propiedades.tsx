@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type InputHTMLAttributes } from 'react'
 import type { Esquema } from '../motor-pkg/motor.js'
-import { cambiarParametros, contactores, enderezar, errorNombre, errorNumero, esNumerable, renombrar, renumerar } from './estado'
+import { cambiarContactoSensor, cambiarParametros, contactores, enderezar, errorNombre, errorNumero, esNumerable, renombrar, renumerar } from './estado'
 import type { Seleccion } from './seleccion'
 import { Icono } from './Paleta'
 import { COLORES, RPM_POR_DEFECTO, simbolo } from './simbolos'
@@ -165,6 +165,19 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar, ayuda 
         />
       </label>
       {def.enlaza && <small className="sub">Los símbolos con la misma designación son el mismo aparato.</small>}
+
+      {def.tipo === 'sensor' && def.forma.startsWith('sensor_') && (
+        <label>
+          Contacto
+          <select
+            value={def.forma.endsWith('_nc') ? 'nc' : 'na'}
+            onChange={(ev) => cambiar((e) => cambiarContactoSensor(e, c.id, ev.target.value === 'nc'))}
+          >
+            <option value="na">Normal abierto (NA)</option>
+            <option value="nc">Normal cerrado (NC)</option>
+          </select>
+        </label>
+      )}
 
       {esNumerable(def) && (
         <label>
