@@ -198,8 +198,7 @@ Overá es de **código disponible, gratis para uso no comercial**, bajo
 [PolyForm Noncommercial 1.0.0](LICENSE). Podés usarlo, estudiarlo, modificarlo y compartirlo para
 estudiar, enseñar, investigar, practicar o por afición (escuelas, institutos y universidades incluidos).
 **Cualquier uso comercial** (venderlo, ofrecerlo como servicio, incluirlo en un producto pago, etc.)
-necesita un permiso aparte del autor: escribí a través de un [issue](https://github.com/Rodtree/Overa/issues)
-o por el perfil de GitHub.
+necesita un permiso aparte del autor: escribile a [rodrigo.profesion60@gmail.com](mailto:rodrigo.profesion60@gmail.com).
 
 No es una licencia «open source» en el sentido estricto de la OSI, porque restringe el uso comercial.
 CADe_SIMU es un programa de sus autores; Overá no copia su código ni sus íconos, los símbolos se
