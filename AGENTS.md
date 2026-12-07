@@ -86,7 +86,7 @@ dejes por las dudas.
 | 6. Simulación visual | Hecho y confirmado por Rodrigo |
 | 7. Guardar y exportar | Hecho y confirmado por Rodrigo |
 | 8. Publicación | Hecho; Rodrigo lo da por cerrado (2 dic 2026). La prueba con un TP completo espera a los componentes de la etapa 2 |
-| Etapa 2. Componentes | En curso. Bloque 9 (sensores, polos, diferencial, conmutadores y contactos genéricos por nombre): hecho y confirmado por Rodrigo (5 dic 2026). Rutina de cierre del 9 pendiente de enviar a Codex. Bloque 10 (temporizadores y contador): hecho, esperando que Rodrigo lo pruebe en la página. Siguen 11 (potencia extra), 12 (realismo, opcional) y 13 (prueba con TP reales). Plan y decisiones abiertas en `docs/PLAN.md` |
+| Etapa 2. Componentes | En curso. Bloque 9 (sensores, polos, diferencial, conmutadores y contactos genéricos por nombre): hecho y confirmado por Rodrigo (5 dic 2026). Rutina de cierre del 9 pendiente de enviar a Codex. Bloque 10 (temporizadores y contador): hecho, esperando que Rodrigo lo pruebe en la página. Siguen 11 (potencia extra), 12 (realismo, opcional) y 13 (prueba con TP reales). Plan y decisiones abiertas en `docs/PLAN.md`. Etapas propuestas por Rodrigo (6 dic 2026, sin empezar): pantalla de inicio (la planifica ChatGPT) y organización del proyecto (README de vitrina, mapa del repo, hoja de ruta; ver `docs/PLAN.md`) |
 
 ### Paso actual
 

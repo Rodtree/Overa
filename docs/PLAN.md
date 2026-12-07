@@ -274,6 +274,17 @@ Formas de guardar:
 4. **Exportar** a PDF, SVG o PNG para entregar trabajos prácticos.
 5. **En la nube con cuentas de usuario**, solo si la interfaz se hace en Lovable con Supabase.
 
+### Etapas propuestas por Rodrigo (6 dic 2026, a ordenar con él)
+
+- **Pantalla de inicio / dashboard:** proyectos recientes y «Mis proyectos», abrir rápido (nuevo, abrir archivo, ejemplos), tutoriales guiados y lo que sugiera la planificación. La planificación la hace ChatGPT (Rodrigo le pasa un brief); Claude la revisa contra el código antes de anotarla acá.
+- **Organización del proyecto** (se puede hacer en cualquier momento entre bloques, en pasos chicos y sin tocar código del simulador):
+  1. **Mapa del repo:** `docs/` con subcarpetas (`planes/`, `informes/`, `guias/`, `arquitectura/`), un `docs/README.md` índice y un `docs/ARQUITECTURA.md` (motor ↔ interfaz, flujo de datos, dónde vive cada cosa). Al mover archivos, actualizar los enlaces de `README.md`, `AGENTS.md` y los planes.
+  2. **Hoja de ruta pública:** `ROADMAP.md` en la raíz (hecho, en curso, próximo, ideas) con lo mismo que Progreso pero escrito para usuarios; `CHANGELOG.md` por versión.
+  3. **README de vitrina:** portada con capturas y GIF, badges (licencia, estado del flujo, página), qué simula (tabla de componentes), cómo probarlo, cómo compilarlo, preguntas frecuentes, mapa del repo, enlaces a la hoja de ruta y a cómo colaborar.
+  4. **Orden interno del código:** revisar carpetas de `app/src/` (editor, shell, ejemplos) y `motor/tests/` por tema, nombres coherentes y CSS viejo sin uso; `AGENTS.md` más corto (lo histórico va a `docs/historial/`).
+  5. **Ayudas de proyecto:** `docs/guias/` para agregar un componente nuevo (motor, símbolo, prueba, documentación) y para la rutina de cierre.
+  Regla: cada paso se sube por separado y se verifica que el flujo de GitHub siga en verde y que ningún enlace quede roto.
+
 ## Hoja de ruta
 
 Nueve bloques en orden. Cada uno se sube a `main`, GitHub lo prueba y publica, y Rodrigo lo prueba en
