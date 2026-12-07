@@ -214,3 +214,7 @@ Pendientes anotados para más adelante: tabla "Pendientes anotados" en `docs/PLA
   falla que detiene la simulación.
 - API para el navegador (`motor/src/lib.rs`): `new Simulacion(esquema)`, `accionar(accion)`,
   `avanzar(ms)`, `msHastaProximoEvento()`, `estado()`.
+
+### Licencia (6 dic 2026)
+
+Rodrigo eligió **PolyForm Noncommercial 1.0.0** (gratis para uso no comercial; el uso comercial necesita su permiso, para poder cobrar un porcentaje o una licencia). Archivos: `LICENSE` (texto oficial con «Required Notice»), `CONTRIBUTING.md` (los aportes quedan bajo la misma licencia y el autor puede relicenciarlos), `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CITATION.cff`, plantillas en `.github/`, sección Licencia y badge en el README, `license` en `motor/Cargo.toml` y `app/package.json`. Todo agente: no copies código ni íconos de terceros, y avisale a Rodrigo antes de agregar dependencias con licencia que no sea compatible (GPL/AGPL). Un cambio de licencia futuro solo vale para versiones nuevas.

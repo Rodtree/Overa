@@ -3,7 +3,7 @@ name = "motor"
 version = "0.1.0"
 edition = "2021"
 description = "Motor de simulación de circuitos de mando y potencia"
-license = "MIT"
+license = "PolyForm-Noncommercial-1.0.0"
 
 [lib]
 crate-type = ["cdylib", "rlib"]

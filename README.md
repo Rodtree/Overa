@@ -1,5 +1,7 @@
 # Overá — simulador eléctrico
 
+[![Licencia: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/licencia-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE)
+
 Simulador web de circuitos de **mando y potencia** bajo norma IRAM 2010 / IEC 60617, pensado para
 estudiantes y docentes de tecnicaturas en Automatización, Robótica y Electricidad. Corre en el
 navegador de la PC o del celular, sin instalar nada.
@@ -190,6 +192,21 @@ La simulación corre en tiempo real, y la podés frenar para ver detalles:
 ### ¿Dónde encuentro la ayuda y los atajos?
 - En la compu, abrí **Ayuda y atajos** desde el riel derecho; en el celular, desde **⋯ > Ayuda y atajos**. Ahí están los pasos de uso y la lista de atajos.
 
+## Licencia
+
+Overá es de **código disponible, gratis para uso no comercial**, bajo
+[PolyForm Noncommercial 1.0.0](LICENSE). Podés usarlo, estudiarlo, modificarlo y compartirlo para
+estudiar, enseñar, investigar, practicar o por afición (escuelas, institutos y universidades incluidos).
+**Cualquier uso comercial** (venderlo, ofrecerlo como servicio, incluirlo en un producto pago, etc.)
+necesita un permiso aparte del autor: escribí a través de un [issue](https://github.com/Rodtree/Overa/issues)
+o por el perfil de GitHub.
+
+No es una licencia «open source» en el sentido estricto de la OSI, porque restringe el uso comercial.
+CADe_SIMU es un programa de sus autores; Overá no copia su código ni sus íconos, los símbolos se
+dibujan según IEC 60617 / IRAM 2010.
+
 ## Autor
 
 Rodrigo ([@Rodtree](https://github.com/Rodtree)), estudiante de la Tecnicatura Superior en Automatización y Robótica.
+
+© 2026 Rodrigo Maximiliano Galarza.
