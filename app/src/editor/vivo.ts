@@ -13,7 +13,16 @@ export function clasePotencial(potenciales: string[] | undefined): string {
  * Qué hace tocar un aparato durante la simulación, como en CADe_SIMU. `soltar` va al levantar el dedo
  * (solo los pulsadores). Devuelve null si el aparato no se acciona a mano (contactores, bobinas…).
  */
-export function accionAlTocar(tipo: TipoComponente, d: EstadoDispositivo, parte?: string): { tocar: Accion['tipo']; soltar?: Accion['tipo'] } | null {
+export type TipoAccionAparato = Exclude<Accion['tipo'], 'fijar_variable'>
+
+export function accionAlTocar(
+  tipo: TipoComponente,
+  d: EstadoDispositivo,
+  parte?: string,
+  /** Sensor que responde a una variable: no se acciona a mano. */
+  porVariable = false,
+): { tocar: TipoAccionAparato; soltar?: TipoAccionAparato } | null {
+  if (tipo === 'sensor' && porVariable) return null
   switch (tipo) {
     case 'pulsador_na':
     case 'pulsador_nc':

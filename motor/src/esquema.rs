@@ -92,6 +92,23 @@ pub struct Parametros {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[tsify(optional)]
     pub color_dibujo: Option<String>,
+    /// Sensor: variable global que mide (`temperatura`, `presion`, `vacio`, `nivel`, `luz`, `distancia`).
+    /// Con `variable` y `consigna` el sensor se acciona solo; sin ellas se acciona tocándolo.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
+    pub variable: Option<String>,
+    /// Sensor: valor de la variable al que se acciona (en la unidad de la variable).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
+    pub consigna: Option<f64>,
+    /// Sensor: cuánto tiene que volver la variable para soltarse (0 por defecto).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
+    pub histeresis: Option<f64>,
+    /// Sensor: `sube` (se acciona al llegar o pasar la consigna, por defecto) o `baja` (al llegar o bajar de ella).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[tsify(optional)]
+    pub sentido: Option<String>,
 }
 
 impl Parametros {
@@ -105,6 +122,10 @@ impl Parametros {
             && self.color.is_none()
             && self.rpm.is_none()
             && self.color_dibujo.is_none()
+            && self.variable.is_none()
+            && self.consigna.is_none()
+            && self.histeresis.is_none()
+            && self.sentido.is_none()
     }
 }
 

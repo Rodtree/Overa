@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type InputHTMLAttributes } from 'react'
-import type { Esquema } from '../motor-pkg/motor.js'
+import type { Componente, Esquema } from '../motor-pkg/motor.js'
 import { cambiarContactoSensor, cambiarParametros, contactores, enderezar, errorNombre, errorNumero, esNumerable, renombrar, renumerar } from './estado'
 import type { Seleccion } from './seleccion'
 import { Icono } from './Paleta'
 import { COLORES, RPM_POR_DEFECTO, simbolo } from './simbolos'
 import { formatoTiempo, leerTiempo } from './tiempo'
+import { infoVariable, leerNumero, medirVariable, numero, sensorManual, sensorMedido, variableSugerida, VARIABLES } from './variables'
 
 interface Props {
   esquema: Esquema
@@ -91,6 +92,74 @@ function etiquetasTiempo(tipo: string): { clave: ClaveTiempo; etiqueta: string; 
     default:
       return [t1('Tiempo')]
   }
+}
+
+/** Cómo se acciona un sensor: tocándolo o solo, según una variable global de la simulación. */
+function AjusteSensor({ c, cambiar, forma }: { c: Componente; cambiar: Props['cambiar']; forma: string }) {
+  const p = c.parametros ?? {}
+  const medido = sensorMedido(p)
+  const info = medido ? infoVariable(p.variable) : undefined
+  const poner = (nuevo: typeof p) => cambiar((e) => cambiarParametros(e, c.id, nuevo))
+  const numeroDe = (v: string) => leerNumero(v)
+  return (
+    <>
+      <label>
+        Se acciona
+        <select
+          value={medido ? p.variable : 'manual'}
+          onChange={(ev) => poner(ev.target.value === 'manual' ? sensorManual(p) : medirVariable(p, ev.target.value))}
+        >
+          <option value="manual">Tocándolo (a mano)</option>
+          {VARIABLES.map((v) => (
+            <option key={v.nombre} value={v.nombre}>
+              Según {v.rotulo.toLowerCase()}{v.nombre === variableSugerida(forma) ? ' (sugerida)' : ''}
+            </option>
+          ))}
+        </select>
+      </label>
+      {info && (
+        <>
+          <label>
+            Se acciona cuando
+            <select value={p.sentido === 'baja' ? 'baja' : 'sube'} onChange={(ev) => poner({ ...p, sentido: ev.target.value })}>
+              <option value="sube">sube hasta la consigna</option>
+              <option value="baja">baja hasta la consigna</option>
+            </select>
+          </label>
+          <label>
+            Consigna ({info.unidad})
+            <Campo
+              key={`consigna-${c.id}-${info.nombre}`}
+              valor={numero(p.consigna ?? info.consigna)}
+              aplicar={(v) => {
+                const n = numeroDe(v)
+                if (n !== null) poner({ ...p, consigna: n })
+              }}
+              validar={(v) => (numeroDe(v) !== null ? null : 'Poné un número.')}
+              inputMode="decimal"
+            />
+          </label>
+          <label>
+            Histéresis ({info.unidad})
+            <Campo
+              key={`histeresis-${c.id}-${info.nombre}`}
+              valor={numero(p.histeresis ?? 0)}
+              aplicar={(v) => {
+                const n = numeroDe(v)
+                if (n !== null) poner({ ...p, histeresis: Math.abs(n) })
+              }}
+              validar={(v) => {
+                const n = numeroDe(v)
+                return n !== null && n >= 0 ? null : 'Poné un número mayor o igual a 0.'
+              }}
+              inputMode="decimal"
+            />
+          </label>
+          <small className="sub">Con histéresis, el sensor se suelta recién cuando la variable vuelve esa cantidad por detrás de la consigna. Cambiá la variable desde la barra de simulación.</small>
+        </>
+      )}
+    </>
+  )
 }
 
 export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar, ayuda }: Props) {
@@ -199,6 +268,8 @@ export function Propiedades({ esquema, seleccion, cambiar, rotar, borrar, ayuda 
           </select>
         </label>
       )}
+
+      {def.tipo === 'sensor' && def.forma.startsWith('sensor_') && <AjusteSensor c={c} cambiar={cambiar} forma={def.forma} />}
 
       {esNumerable(def) && (
         <label>

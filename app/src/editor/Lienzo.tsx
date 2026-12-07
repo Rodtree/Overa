@@ -5,6 +5,7 @@ import { Dibujo } from './Dibujo'
 import { reacomodar } from './rutear'
 import { ESCALA_MAX, ESCALA_MIN, type Vista } from './vista'
 import { accionAlTocar, clasePotencial } from './vivo'
+import { sensorMedido } from './variables'
 import {
   cablear,
   conectados,
@@ -326,13 +327,13 @@ export function Lienzo(p: Props) {
   const dispositivoDe = new Map((estado?.dispositivos ?? []).map((d) => [d.nombre, d]))
 
   /** Tocar un aparato con la simulación en marcha: lo acciona. */
-  const accionarAlTocar = (e: PE, nombre: string, tipo: TipoComponente) => {
+  const accionarAlTocar = (e: PE, nombre: string, tipo: TipoComponente, porVariable: boolean) => {
     const d = dispositivoDe.get(nombre)
     const vivo = p.vivo
     if (!d || !vivo) return
     // Algunos aparatos tienen una parte propia que se toca aparte (el botón de prueba del diferencial).
     const parte = (e.target as Element).closest?.('[data-parte]')?.getAttribute('data-parte') ?? undefined
-    const acc = accionAlTocar(tipo, d, parte)
+    const acc = accionAlTocar(tipo, d, parte, porVariable)
     if (!acc) return
     e.stopPropagation()
     vivo.accionar({ tipo: acc.tocar, nombre })
@@ -498,7 +499,7 @@ export function Lienzo(p: Props) {
             y: bornes.reduce((s, b) => s + b.p.y, 0) / bornes.length,
           }
           const dispositivo = p.vivo ? dispositivoDe.get(c.nombre) : undefined
-          const manual = dispositivo && accionAlTocar(c.tipo, dispositivo)
+          const manual = dispositivo && accionAlTocar(c.tipo, dispositivo, undefined, sensorMedido(c.parametros))
           if (def.forma === 'union') {
             const q = bornes[0].p
             const punto = { componente: c.id, borne: '1' }
@@ -533,7 +534,7 @@ export function Lienzo(p: Props) {
             >
               <g
                 transform={`translate(${c.x} ${c.y}) rotate(${c.rotacion ?? 0})`}
-                onPointerDown={(e) => (p.vivo ? accionarAlTocar(e, c.nombre, c.tipo) : tomar(e, c.id, c.x, c.y))}
+                onPointerDown={(e) => (p.vivo ? accionarAlTocar(e, c.nombre, c.tipo, sensorMedido(c.parametros)) : tomar(e, c.id, c.x, c.y))}
               >
                 <rect className="toque" x={k.x * G} y={k.y * G} width={k.w * G} height={Math.max(k.h, 1) * G} />
                 {/* Debajo, el mismo dibujo con trazo grueso del color del fondo: tapa los cables que pasan por detrás. */}

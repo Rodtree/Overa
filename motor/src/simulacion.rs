@@ -124,6 +124,27 @@ pub enum Accion {
     Disparar { nombre: String },
     /// Rearmar una protección disparada o reponer un fusible.
     Rearmar { nombre: String },
+    /// Cambiar una variable global de la simulación (temperatura, presión…), en su unidad.
+    FijarVariable { variable: String, valor: f64 },
+}
+
+/// Variables globales de la simulación que miden los sensores: (nombre, valor inicial).
+/// Unidades: temperatura en °C, presión y vacío en bar, nivel y luz en %, distancia en mm.
+pub const VARIABLES: [(&str, f64); 6] = [
+    ("temperatura", 20.0),
+    ("presion", 0.0),
+    ("vacio", 0.0),
+    ("nivel", 0.0),
+    ("luz", 0.0),
+    ("distancia", 100.0),
+];
+
+/// Valor actual de una variable global.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Tsify)]
+#[serde(rename_all = "camelCase")]
+pub struct EstadoVariable {
+    pub nombre: String,
+    pub valor: f64,
 }
 
 /// Estado completo para que la interfaz dibuje.
@@ -140,6 +161,8 @@ pub struct EstadoSimulacion {
     pub mensajes_fallas: Vec<String>,
     /// Mensajes en castellano, en el mismo orden que `advertencias`.
     pub mensajes_advertencias: Vec<String>,
+    /// Variables globales con su valor actual.
+    pub variables: Vec<EstadoVariable>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Tsify)]
@@ -288,6 +311,13 @@ impl ErrorEsquema {
 #[derive(Debug, Clone, PartialEq)]
 pub enum ErrorAccion {
     AparatoInexistente(String),
+    /// Una variable global que no existe (o un valor que no es un número).
+    VariableInexistente(String),
+    /// Un sensor que responde a una variable no se acciona a mano.
+    ComandadoPorVariable {
+        nombre: String,
+        variable: &'static str,
+    },
     NoAdmite {
         nombre: String,
         accion: &'static str,
@@ -298,6 +328,12 @@ impl ErrorAccion {
     pub fn mensaje(&self) -> String {
         match self {
             ErrorAccion::AparatoInexistente(n) => format!("No hay ningún aparato llamado {n}."),
+            ErrorAccion::VariableInexistente(n) => {
+                format!("No hay ninguna variable «{n}» o su valor no es un número.")
+            }
+            ErrorAccion::ComandadoPorVariable { nombre, variable } => format!(
+                "{nombre} responde a la variable {variable}: cambiala desde el panel de variables."
+            ),
             ErrorAccion::NoAdmite { nombre, accion } => {
                 format!("A {nombre} no se lo puede {accion}.")
             }
@@ -414,6 +450,8 @@ struct Aparato {
     reseteo: bool,
     /// Potenciales que traía la entrada E de un bloque funcional la última vez que tuvo tensión.
     memoria_pot: u8,
+    /// Sensor que mide una variable: (índice en `VARIABLES`, consigna, histéresis, acciona al bajar).
+    medicion: Option<(usize, f64, f64, bool)>,
 }
 
 impl Aparato {
@@ -459,6 +497,7 @@ impl Aparato {
             preseleccion: CUENTA_CONTADOR,
             reseteo: false,
             memoria_pot: 0,
+            medicion: None,
         }
     }
 
@@ -694,6 +733,7 @@ pub struct Simulador {
     motores: Vec<Motor>,
     /// Bornes de potencia de relés térmicos y guardamotores (protegen motores).
     polos_proteccion: Vec<(usize, Vec<usize>)>,
+    variables: [f64; VARIABLES.len()],
     ahora: u64,
     cola: BinaryHeap<Evento>,
     orden: u64,
@@ -762,6 +802,20 @@ impl Simulador {
                 }
                 if let Some(n) = c.parametros.cuenta {
                     aparatos[idx].preseleccion = n;
+                }
+                if c.tipo == TipoComponente::Sensor {
+                    let p = &c.parametros;
+                    let var = p
+                        .variable
+                        .as_deref()
+                        .and_then(|v| VARIABLES.iter().position(|(n, _)| *n == v));
+                    if let (Some(i), Some(consigna)) = (var, p.consigna) {
+                        let hist = p.histeresis.unwrap_or(0.0).abs();
+                        let baja = p.sentido.as_deref() == Some("baja");
+                        if consigna.is_finite() && hist.is_finite() {
+                            aparatos[idx].medicion = Some((i, consigna, hist, baja));
+                        }
+                    }
                 }
                 if let Some(ms) = c.parametros.muerto_ms {
                     aparatos[idx].muerto_ms = u64::from(ms);
@@ -1107,6 +1161,7 @@ impl Simulador {
             salidas,
             motores,
             polos_proteccion,
+            variables: VARIABLES.map(|(_, v)| v),
             ahora: 0,
             cola: BinaryHeap::new(),
             orden: 0,
@@ -1116,6 +1171,7 @@ impl Simulador {
             oscilacion: None,
             advertencias: Vec::new(),
         };
+        sim.medir();
         sim.resolver();
         Ok(sim)
     }
@@ -1141,15 +1197,47 @@ impl Simulador {
             .min()
     }
 
+    /// Acciona o suelta los sensores que miden una variable, según su consigna y su histéresis.
+    fn medir(&mut self) {
+        for a in &mut self.aparatos {
+            let Some((i, consigna, hist, baja)) = a.medicion else {
+                continue;
+            };
+            let valor = self.variables[i];
+            let (llego, volvio) = if baja {
+                (valor <= consigna, valor >= consigna + hist)
+            } else {
+                (valor >= consigna, valor <= consigna - hist)
+            };
+            if !a.enclavado && llego {
+                a.enclavado = true;
+            } else if a.enclavado && volvio {
+                a.enclavado = false;
+            }
+        }
+    }
+
     /// Aplica una acción del usuario en el instante actual y recalcula.
     pub fn accionar(&mut self, accion: &Accion) -> Result<(), ErrorAccion> {
         use TipoComponente as T;
+        if let Accion::FijarVariable { variable, valor } = accion {
+            let i = VARIABLES
+                .iter()
+                .position(|(n, _)| n == variable)
+                .filter(|_| valor.is_finite())
+                .ok_or_else(|| ErrorAccion::VariableInexistente(variable.clone()))?;
+            self.variables[i] = *valor;
+            self.medir();
+            self.resolver();
+            return Ok(());
+        }
         let (nombre, verbo) = match accion {
             Accion::Presionar { nombre } => (nombre, "presionar"),
             Accion::Soltar { nombre } => (nombre, "soltar"),
             Accion::Alternar { nombre } => (nombre, "accionar"),
             Accion::Disparar { nombre } => (nombre, "disparar"),
             Accion::Rearmar { nombre } => (nombre, "rearmar"),
+            Accion::FijarVariable { .. } => unreachable!("se atendió arriba"),
         };
         let &i = self
             .por_nombre
@@ -1160,6 +1248,12 @@ impl Simulador {
             accion: verbo,
         };
         let a = &mut self.aparatos[i];
+        if let (Accion::Alternar { .. }, T::Sensor, Some((v, ..))) = (accion, a.tipo, a.medicion) {
+            return Err(ErrorAccion::ComandadoPorVariable {
+                nombre: nombre.clone(),
+                variable: VARIABLES[v].0,
+            });
+        }
         match (accion, a.tipo) {
             (Accion::Presionar { .. }, T::PulsadorNa | T::PulsadorNc) => a.presionado = true,
             (Accion::Presionar { .. }, T::PulsadorEmergencia) => a.enclavado = true,
@@ -1321,6 +1415,14 @@ impl Simulador {
                 })
                 .collect(),
             mensajes_fallas: fallas.iter().map(mensaje_falla).collect(),
+            variables: VARIABLES
+                .iter()
+                .zip(self.variables)
+                .map(|((n, _), valor)| EstadoVariable {
+                    nombre: (*n).to_string(),
+                    valor,
+                })
+                .collect(),
             mensajes_advertencias: self.advertencias.iter().map(mensaje_advertencia).collect(),
             fallas,
             advertencias: self.advertencias.clone(),

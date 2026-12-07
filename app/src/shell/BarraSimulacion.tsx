@@ -1,9 +1,10 @@
 import { avisosDe, type Aviso, type Objetivo } from './avisos'
 import { useEffect, useRef, useState } from 'react'
-import { AlertTriangle, ChevronUp, Info, OctagonAlert, Pause, Play, RotateCcw, StepForward } from 'lucide-react'
+import { AlertTriangle, ChevronUp, Info, OctagonAlert, Pause, Play, RotateCcw, SlidersHorizontal, StepForward } from 'lucide-react'
 import type { Sim } from '../useSimulacion'
 import { BotonIcono, Kbd } from './ui'
 import { cn } from './utils'
+import { infoVariable, leerNumero, numero, VARIABLES } from '../editor/variables'
 
 const VELOCIDADES = [
   { valor: 1, rotulo: 'Tiempo real' },
@@ -54,6 +55,62 @@ function Reloj({ reloj }: { reloj: { readonly current: number } }) {
   )
 }
 
+/** Una variable global: deslizador y campo numérico. Los sensores que la miden reaccionan al cambiarla. */
+function FilaVariable({ nombre, valor, onCambio }: { nombre: string; valor: number; onCambio: (n: number) => void }) {
+  const info = infoVariable(nombre)!
+  // Mientras se escribe se muestra lo escrito; si no, el valor actual (que también cambia con el deslizador).
+  const [escrito, setEscrito] = useState<string | null>(null)
+  const texto = escrito ?? numero(valor)
+  const confirmar = () => {
+    const n = leerNumero(texto)
+    if (n !== null) onCambio(n)
+    setEscrito(null)
+  }
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-3 py-2 sm:grid-cols-[150px_minmax(0,1fr)_auto]">
+      <label htmlFor={`var-${nombre}`} className="text-[13.5px]">
+        {info.rotulo}
+      </label>
+      <div className="flex items-center justify-end gap-1 sm:order-3">
+        <input
+          aria-label={`${info.rotulo} (${info.unidad})`}
+          className="h-8 w-20 rounded-[8px] border bg-background px-2 text-right font-mono text-[13.5px] tabular-nums"
+          inputMode="decimal"
+          value={texto}
+          onChange={(e) => setEscrito(e.target.value)}
+          onBlur={confirmar}
+          onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+        />
+        <span className="w-8 text-[12.5px] text-muted-foreground">{info.unidad}</span>
+      </div>
+      <input
+        id={`var-${nombre}`}
+        type="range"
+        className="col-span-2 sm:col-span-1 sm:order-2"
+        min={info.min}
+        max={info.max}
+        step={info.paso}
+        value={Math.min(info.max, Math.max(info.min, valor))}
+        onChange={(e) => onCambio(Number(e.target.value))}
+      />
+    </div>
+  )
+}
+
+function PanelVariables({ sim }: { sim: Sim }) {
+  const valores = new Map((sim.estado?.variables ?? []).map((v) => [v.nombre, v.valor]))
+  return (
+    <div className="divide-y">
+      <p className="m-0 px-3 py-2 text-[13px] text-muted-foreground">
+        Cambiá estos valores mientras simulás: los sensores configurados «según una variable» (en Propiedades) se accionan al llegar a su consigna.
+      </p>
+      {VARIABLES.map((v) => (
+        <FilaVariable key={v.nombre} nombre={v.nombre} valor={valores.get(v.nombre) ?? v.inicial} onCambio={(n) => sim.accionar({ tipo: 'fijar_variable', variable: v.nombre, valor: n })} />
+      ))}
+    </div>
+  )
+}
+
 type Props = {
   sim: Sim
   simulando: boolean
@@ -69,6 +126,7 @@ type Props = {
 /** Barra inferior de 40 px: reloj, estado, avisos y velocidad. Se expande hacia arriba con la lista de avisos. */
 export function BarraSimulacion({ sim, simulando, expandido, altura, onAlternar, onAltura, movil = false, onResaltar }: Props) {
   const arrastre = useRef<{ y: number; h: number } | null>(null)
+  const [vista, setVista] = useState<'avisos' | 'variables'>('avisos')
   const avisos = avisosDe(sim)
   const fallas = avisos.filter((a) => a.tipo === 'falla').length
   const pausado = sim.velocidad === 0
@@ -95,11 +153,21 @@ export function BarraSimulacion({ sim, simulando, expandido, altura, onAlternar,
               arrastre.current = null
             }}
           />
-          <div className="flex h-8 shrink-0 items-center border-b px-3">
-            <h2 className="titulo-panel m-0">Avisos y fallas</h2>
+          <div className="flex h-8 shrink-0 items-center gap-1 border-b px-3">
+            {(['avisos', 'variables'] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => setVista(v)}
+                aria-pressed={vista === v}
+                className={cn('rr titulo-panel m-0 h-7 rounded-[8px] px-2', vista === v ? 'bg-acento-suave text-acento' : 'hover:bg-muted')}
+              >
+                {v === 'avisos' ? 'Avisos y fallas' : 'Variables'}
+              </button>
+            ))}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto" data-testid="resultado">
-            <Lista avisos={avisos} simulando={simulando} onResaltar={onResaltar} />
+            {vista === 'avisos' ? <Lista avisos={avisos} simulando={simulando} onResaltar={onResaltar} /> : simulando ? <PanelVariables sim={sim} /> : <p className="m-0 p-3 text-[13px] text-muted-foreground">Tocá Simular para cambiar la temperatura, la presión y las demás variables.</p>}
           </div>
         </div>
       )}
@@ -111,13 +179,29 @@ export function BarraSimulacion({ sim, simulando, expandido, altura, onAlternar,
         </span>
         <button
           type="button"
-          onClick={onAlternar}
-          aria-expanded={expandido}
+          onClick={() => {
+            if (!expandido || vista !== 'avisos') setVista('avisos')
+            if (!expandido || vista === 'avisos') onAlternar()
+          }}
+          aria-expanded={expandido && vista === 'avisos'}
           className="rr flex h-9 shrink-0 items-center gap-2 rounded-[12px] px-2.5 text-[13.5px] hover:bg-muted"
         >
           <AlertTriangle className={cn('h-5 w-5', fallas ? 'text-falla' : 'text-muted-foreground')} />
           <span className="font-mono">{avisos.length}</span>
           <span className="hidden sm:inline">{avisos.length === 1 ? 'aviso' : 'avisos'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setVista('variables')
+            if (!expandido) onAlternar()
+            else if (vista === 'variables') onAlternar()
+          }}
+          aria-expanded={expandido && vista === 'variables'}
+          className="rr flex h-9 shrink-0 items-center gap-2 rounded-[12px] px-2.5 text-[13.5px] hover:bg-muted"
+        >
+          <SlidersHorizontal className="h-5 w-5 text-muted-foreground" />
+          <span className="hidden sm:inline">Variables</span>
         </button>
         <div className="ml-auto flex shrink-0 items-center gap-0.5">
           {simulando && (
