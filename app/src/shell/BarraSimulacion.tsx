@@ -1,6 +1,6 @@
 import { avisosDe, type Aviso, type Objetivo } from './avisos'
-import { useEffect, useRef, useState } from 'react'
-import { AlertTriangle, ChevronUp, Info, OctagonAlert, Pause, Play, RotateCcw, SlidersHorizontal, StepForward } from 'lucide-react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { AlertTriangle, ChevronUp, Gauge, Info, OctagonAlert, Pause, Play, RotateCcw, StepForward } from 'lucide-react'
 import type { Sim } from '../useSimulacion'
 import { BotonIcono, Kbd } from './ui'
 import { cn } from './utils'
@@ -86,7 +86,8 @@ function FilaVariable({ nombre, valor, onCambio }: { nombre: string; valor: numb
       <input
         id={`var-${nombre}`}
         type="range"
-        className="col-span-2 sm:col-span-1 sm:order-2"
+        className="var-slider col-span-2 sm:col-span-1 sm:order-2"
+        style={{ '--gradiente': info.gradiente } as CSSProperties}
         min={info.min}
         max={info.max}
         step={info.paso}
@@ -102,7 +103,7 @@ function PanelVariables({ sim }: { sim: Sim }) {
   return (
     <div className="divide-y">
       <p className="m-0 px-3 py-2 text-[13px] text-muted-foreground">
-        Cambiá estos valores mientras simulás: los sensores configurados «según una variable» (en Propiedades) se accionan al llegar a su consigna.
+        Cambiá el ambiente mientras simulás: los sensores configurados «según» una de estas magnitudes (en Propiedades) se accionan al llegar a su consigna.
       </p>
       {VARIABLES.map((v) => (
         <FilaVariable key={v.nombre} nombre={v.nombre} valor={valores.get(v.nombre) ?? v.inicial} onCambio={(n) => sim.accionar({ tipo: 'fijar_variable', variable: v.nombre, valor: n })} />
@@ -162,12 +163,12 @@ export function BarraSimulacion({ sim, simulando, expandido, altura, onAlternar,
                 aria-pressed={vista === v}
                 className={cn('rr titulo-panel m-0 h-7 rounded-[8px] px-2', vista === v ? 'bg-acento-suave text-acento' : 'hover:bg-muted')}
               >
-                {v === 'avisos' ? 'Avisos y fallas' : 'Variables'}
+                {v === 'avisos' ? 'Avisos y fallas' : 'Sensores'}
               </button>
             ))}
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto" data-testid="resultado">
-            {vista === 'avisos' ? <Lista avisos={avisos} simulando={simulando} onResaltar={onResaltar} /> : simulando ? <PanelVariables sim={sim} /> : <p className="m-0 p-3 text-[13px] text-muted-foreground">Tocá Simular para cambiar la temperatura, la presión y las demás variables.</p>}
+            {vista === 'avisos' ? <Lista avisos={avisos} simulando={simulando} onResaltar={onResaltar} /> : simulando ? <PanelVariables sim={sim} /> : <p className="m-0 p-3 text-[13px] text-muted-foreground">Tocá Simular para cambiar la temperatura, la presión y lo demás que miden los sensores.</p>}
           </div>
         </div>
       )}
@@ -200,8 +201,8 @@ export function BarraSimulacion({ sim, simulando, expandido, altura, onAlternar,
           aria-expanded={expandido && vista === 'variables'}
           className="rr flex h-9 shrink-0 items-center gap-2 rounded-[12px] px-2.5 text-[13.5px] hover:bg-muted"
         >
-          <SlidersHorizontal className="h-5 w-5 text-muted-foreground" />
-          <span className="hidden sm:inline">Variables</span>
+          <Gauge className="h-5 w-5 text-muted-foreground" />
+          <span className="hidden sm:inline">Sensores</span>
         </button>
         <div className="ml-auto flex shrink-0 items-center gap-0.5">
           {simulando && (

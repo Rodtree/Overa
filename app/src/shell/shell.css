@@ -216,3 +216,36 @@
   .anim-salir { animation-direction: reverse; }
   * { transition-property: color, background-color, border-color, opacity !important; }
 }
+
+/* Barras de las variables de los sensores: degradado propio de cada magnitud (frío→calor, vacío→presión…). */
+@layer components {
+  .var-slider {
+    appearance: none;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--gradiente);
+    cursor: pointer;
+    margin: 6px 0;
+  }
+  .var-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid var(--acento);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  }
+  .var-slider::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    border: 3px solid var(--acento);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  }
+  .var-slider:focus-visible {
+    outline: 2px solid var(--acento);
+    outline-offset: 3px;
+  }
+}

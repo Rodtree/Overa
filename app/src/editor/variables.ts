@@ -8,6 +8,8 @@ export interface InfoVariable {
   min: number
   max: number
   paso: number
+  /** Degradado de la barra: del valor mínimo al máximo (frío→calor, vacío→presión…). */
+  gradiente: string
   /** Valor con que arranca la simulación (el mismo que el motor). */
   inicial: number
   /** Consigna y sentido que se proponen al elegir esta variable en un sensor. */
@@ -17,12 +19,12 @@ export interface InfoVariable {
 }
 
 export const VARIABLES: InfoVariable[] = [
-  { nombre: 'temperatura', rotulo: 'Temperatura', unidad: '°C', min: -50, max: 300, paso: 1, inicial: 20, consigna: 60, sentido: 'sube', histeresis: 2 },
-  { nombre: 'presion', rotulo: 'Presión', unidad: 'bar', min: 0, max: 16, paso: 0.1, inicial: 0, consigna: 6, sentido: 'sube', histeresis: 0.5 },
-  { nombre: 'vacio', rotulo: 'Vacío', unidad: 'bar', min: 0, max: 1, paso: 0.01, inicial: 0, consigna: 0.6, sentido: 'sube', histeresis: 0.05 },
-  { nombre: 'nivel', rotulo: 'Nivel', unidad: '%', min: 0, max: 100, paso: 1, inicial: 0, consigna: 80, sentido: 'sube', histeresis: 5 },
-  { nombre: 'luz', rotulo: 'Luz', unidad: '%', min: 0, max: 100, paso: 1, inicial: 0, consigna: 50, sentido: 'sube', histeresis: 5 },
-  { nombre: 'distancia', rotulo: 'Distancia a la pieza', unidad: 'mm', min: 0, max: 200, paso: 1, inicial: 100, consigna: 10, sentido: 'baja', histeresis: 2 },
+  { nombre: 'temperatura', rotulo: 'Temperatura', unidad: '°C', min: -50, max: 300, paso: 1, gradiente: 'linear-gradient(90deg, #2563eb 0%, #22d3ee 28%, #facc15 62%, #ef4444 100%)', inicial: 20, consigna: 60, sentido: 'sube', histeresis: 2 },
+  { nombre: 'presion', rotulo: 'Presión', unidad: 'bar', min: 0, max: 16, paso: 0.1, gradiente: 'linear-gradient(90deg, #86efac 0%, #22c55e 35%, #f59e0b 70%, #dc2626 100%)', inicial: 0, consigna: 6, sentido: 'sube', histeresis: 0.5 },
+  { nombre: 'vacio', rotulo: 'Vacío', unidad: 'bar', min: 0, max: 1, paso: 0.01, gradiente: 'linear-gradient(90deg, #e2e8f0 0%, #a78bfa 55%, #4c1d95 100%)', inicial: 0, consigna: 0.6, sentido: 'sube', histeresis: 0.05 },
+  { nombre: 'nivel', rotulo: 'Nivel', unidad: '%', min: 0, max: 100, paso: 1, gradiente: 'linear-gradient(90deg, #bae6fd 0%, #38bdf8 50%, #1d4ed8 100%)', inicial: 0, consigna: 80, sentido: 'sube', histeresis: 5 },
+  { nombre: 'luz', rotulo: 'Luz', unidad: '%', min: 0, max: 100, paso: 1, gradiente: 'linear-gradient(90deg, #1e1b4b 0%, #a16207 45%, #fde047 100%)', inicial: 0, consigna: 50, sentido: 'sube', histeresis: 5 },
+  { nombre: 'distancia', rotulo: 'Distancia a la pieza', unidad: 'mm', min: 0, max: 200, paso: 1, gradiente: 'linear-gradient(90deg, #16a34a 0%, #84cc16 40%, #94a3b8 100%)', inicial: 100, consigna: 10, sentido: 'baja', histeresis: 2 },
 ]
 
 export const infoVariable = (nombre: string | undefined) => VARIABLES.find((v) => v.nombre === nombre)
