@@ -163,6 +163,26 @@ fn cada_sensor_mide_su_variable() {
 }
 
 #[test]
+fn vacio_nivel_y_luz_tambien_accionan_sus_sensores() {
+    for (variable, antes, consigna) in [
+        ("vacio", 0.59, 0.6),
+        ("nivel", 79.0, 80.0),
+        ("luz", 49.0, 50.0),
+    ] {
+        let p = Parametros {
+            variable: Some(variable.into()),
+            consigna: Some(consigna),
+            ..Default::default()
+        };
+        let mut s = con_sensor(p, "13", "14");
+        fijar(&mut s, variable, antes);
+        assert!(!encendido(&s), "{variable}: todavía no llegó a la consigna");
+        fijar(&mut s, variable, consigna);
+        assert!(encendido(&s), "{variable}: llegó a la consigna");
+    }
+}
+
+#[test]
 fn detector_de_proximidad_se_acciona_al_acercar_la_pieza() {
     let p = Parametros {
         variable: Some("distancia".into()),
