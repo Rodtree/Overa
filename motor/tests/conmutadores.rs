@@ -162,7 +162,10 @@ fn el_diferencial_de_dos_polos_no_corta_un_cortocircuito() {
     )
     .unwrap();
     s.avanzar(PAUSA);
-    assert!(!s.estado().fallas.is_empty(), "la falla sigue sin protección");
+    assert!(
+        !s.estado().fallas.is_empty(),
+        "la falla sigue sin protección"
+    );
     assert!(!s.aparato("Q2").unwrap().disparado);
 }
 

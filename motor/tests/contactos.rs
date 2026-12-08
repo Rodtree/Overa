@@ -257,10 +257,14 @@ fn contactos_auxiliares_genericos_siguen_al_rele_termico() {
     assert!(encendido(&nc), "el NC conduce en reposo");
     assert!(!encendido(&na), "el NA está abierto en reposo");
 
-    nc.accionar(&Accion::Disparar { nombre: "F2".into() })
-        .unwrap();
-    na.accionar(&Accion::Disparar { nombre: "F2".into() })
-        .unwrap();
+    nc.accionar(&Accion::Disparar {
+        nombre: "F2".into(),
+    })
+    .unwrap();
+    na.accionar(&Accion::Disparar {
+        nombre: "F2".into(),
+    })
+    .unwrap();
     nc.avanzar(PAUSA);
     na.avanzar(PAUSA);
     assert!(!encendido(&nc), "el NC abre al disparar");
