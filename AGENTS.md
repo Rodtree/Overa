@@ -93,7 +93,7 @@ Si el entorno no puede descargar el target de WebAssembly (pasa en la nube de Cl
 
 ### Paso actual (7 dic 2026)
 
-- **Organización del proyecto en curso** (pedida por Rodrigo): mapa del repo y `docs/` ordenado, `ROADMAP.md`, `CHANGELOG.md`, README de vitrina, `AGENTS.md` corto con historial aparte y guías. Plan en `docs/PLAN.md` (Etapas propuestas). Ya hechos: automatización de GitHub (Dependabot, CodeQL, lint en el flujo), imagen de vista previa, `docs/` con subcarpetas, índice, `ARQUITECTURA.md`, guías e historial.
+- **Organización del proyecto en curso** (pedida por Rodrigo): mapa del repo y `docs/` ordenado, `ROADMAP.md`, `CHANGELOG.md`, README de vitrina, `AGENTS.md` corto con historial aparte y guías. Plan en `docs/PLAN.md` (Etapas propuestas). Ya hechos: `ROADMAP.md`, `CHANGELOG.md`, README de vitrina (sin capturas), `docs/FAQ.md`, automatización de GitHub (Dependabot, CodeQL, lint en el flujo), imagen de vista previa, `docs/` con subcarpetas, índice, `ARQUITECTURA.md`, guías e historial. Falta: CSS viejo sin uso y capturas del README.
 - **Esperando prueba de Rodrigo:** sensores con variables y consigna (solapa «Sensores» de la barra de simulación, campos en Propiedades de cada sensor).
 - **Pendiente de enviar a Codex:** rutina de cierre de los bloques 9 y 10.
 - **Después:** bloque 11 (potencia extra: transformador de mando 220/24 V, relé de falta y secuencia de fase, motor Dahlander), 12 (realismo, opcional), 13 (prueba con TP reales). Pantalla de inicio: la planifica ChatGPT. PLC con Machine Expert: etapa 3.
