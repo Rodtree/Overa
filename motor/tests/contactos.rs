@@ -246,3 +246,23 @@ fn contacto_de_temporizador_usa_sus_bornes_temporizados() {
     s.avanzar(600);
     assert!(encendido(&s));
 }
+
+#[test]
+fn contactos_auxiliares_genericos_siguen_al_rele_termico() {
+    // 95-96 es NC y 97-98 es NA: disparar el térmico invierte ambos.
+    let mut nc = con_piloto(Some((T::ReleTermico, "F2")), "F2", "95", "96");
+    let mut na = con_piloto(Some((T::ReleTermico, "F2")), "F2", "97", "98");
+    nc.avanzar(PAUSA);
+    na.avanzar(PAUSA);
+    assert!(encendido(&nc), "el NC conduce en reposo");
+    assert!(!encendido(&na), "el NA está abierto en reposo");
+
+    nc.accionar(&Accion::Disparar { nombre: "F2".into() })
+        .unwrap();
+    na.accionar(&Accion::Disparar { nombre: "F2".into() })
+        .unwrap();
+    nc.avanzar(PAUSA);
+    na.avanzar(PAUSA);
+    assert!(!encendido(&nc), "el NC abre al disparar");
+    assert!(encendido(&na), "el NA cierra al disparar");
+}
