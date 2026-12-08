@@ -37,9 +37,9 @@ fn cable(n: usize, a: &str, b: &str) -> Cable {
 }
 
 /// S1 cuenta (A1-A2), S2 pone en cero (R1-R2), H1 por el contacto 13-14 y H2 por el 11-12.
-fn con_cuenta(cuenta: u32) -> Simulador {
+fn con_cuenta(cuenta: Option<u32>) -> Simulador {
     let p = Parametros {
-        cuenta: Some(cuenta),
+        cuenta,
         ..Default::default()
     };
     let esquema = Esquema {
@@ -94,7 +94,7 @@ fn cuenta(s: &Simulador) -> Option<u32> {
 
 #[test]
 fn cierra_al_llegar_a_la_cuenta() {
-    let mut s = con_cuenta(3);
+    let mut s = con_cuenta(Some(3));
     assert_eq!(cuenta(&s), Some(0));
     assert!(!prendido(&s, "H1") && prendido(&s, "H2"));
     pulso(&mut s);
@@ -109,7 +109,7 @@ fn cierra_al_llegar_a_la_cuenta() {
 
 #[test]
 fn una_bobina_mantenida_cuenta_un_solo_pulso() {
-    let mut s = con_cuenta(5);
+    let mut s = con_cuenta(Some(5));
     alternar(&mut s, "S1");
     s.avanzar(5000);
     assert_eq!(cuenta(&s), Some(1));
@@ -117,7 +117,7 @@ fn una_bobina_mantenida_cuenta_un_solo_pulso() {
 
 #[test]
 fn el_reset_pone_en_cero_y_abre() {
-    let mut s = con_cuenta(2);
+    let mut s = con_cuenta(Some(2));
     pulso(&mut s);
     pulso(&mut s);
     assert!(prendido(&s, "H1"));
@@ -137,9 +137,22 @@ fn el_reset_pone_en_cero_y_abre() {
 
 #[test]
 fn sigue_contando_pasada_la_cuenta() {
-    let mut s = con_cuenta(1);
+    let mut s = con_cuenta(Some(1));
     pulso(&mut s);
     pulso(&mut s);
     assert!(prendido(&s, "H1"));
     assert_eq!(cuenta(&s), Some(2));
+}
+
+#[test]
+fn sin_cuenta_configurada_usa_diez_pulsos() {
+    let mut s = con_cuenta(None);
+    for _ in 0..9 {
+        pulso(&mut s);
+    }
+    assert_eq!(cuenta(&s), Some(9));
+    assert!(!prendido(&s, "H1"), "todavía no llegó a diez");
+    pulso(&mut s);
+    assert_eq!(cuenta(&s), Some(10));
+    assert!(prendido(&s, "H1"), "conmuta al décimo pulso por defecto");
 }

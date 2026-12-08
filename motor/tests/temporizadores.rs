@@ -463,6 +463,16 @@ fn el_tiempo_interno_acepta_milisegundos() {
 }
 
 #[test]
+fn el_bloque_a_la_conexion_conmuta_justo_al_vencer_los_milisegundos() {
+    let mut s = bloque(T::TemporizadorConexion, ms(250));
+    mando(&mut s);
+    s.avanzar(249);
+    assert!(!prendido(&s, "H1"), "un milisegundo antes sigue abierto");
+    s.avanzar(1);
+    assert!(prendido(&s, "H1"), "al llegar a 250 ms cierra");
+}
+
+#[test]
 fn el_tiempo_interno_del_bloque_intermitente_sigue_el_tramo_actual() {
     let p = Parametros {
         retardo_ms: Some(500),
