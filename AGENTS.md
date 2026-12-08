@@ -83,8 +83,8 @@ Si el entorno no puede descargar el target de WebAssembly (pasa en la nube de Cl
 | 6. Simulación visual | Hecho y confirmado por Rodrigo |
 | 7. Guardar y exportar | Hecho y confirmado por Rodrigo |
 | 8. Publicación | Hecho; Rodrigo lo da por cerrado (2 dic 2026). La prueba con un TP completo espera a los componentes de la etapa 2 |
-| 9. Sensores, polos, diferencial, conmutadores, contactos genéricos | Hecho y confirmado por Rodrigo (5 dic 2026). Rutina de cierre pendiente de enviar a Codex |
-| 10. Temporizadores, bloques funcionales, contador, tiempos en ms | Hecho y confirmado por Rodrigo (6 dic 2026). Rutina de cierre pendiente. Los sensores con variables y consigna (6 dic) esperan su prueba |
+| 9. Sensores, polos, diferencial, conmutadores, contactos genéricos | Hecho y confirmado por Rodrigo (5 dic 2026). Rutina de cierre hecha por Codex y unida (7 dic 2026) |
+| 10. Temporizadores, bloques funcionales, contador, tiempos en ms | Hecho y confirmado por Rodrigo (6 dic 2026). Rutina de cierre hecha por Codex y unida (7 dic 2026). Los sensores con variables y consigna (6 dic) esperan su prueba |
 | 11. Potencia extra | Sigue: transformador de mando, relé de falta y secuencia de fase, Dahlander |
 | 12. Realismo (opcional) | Pendiente: procesos que cambian las variables solas (calefactor, bomba) |
 | 13. Prueba con TP reales | Pendiente |
@@ -93,9 +93,9 @@ Si el entorno no puede descargar el target de WebAssembly (pasa en la nube de Cl
 
 ### Paso actual (7 dic 2026)
 
-- **Organización del proyecto en curso** (pedida por Rodrigo): mapa del repo y `docs/` ordenado, `ROADMAP.md`, `CHANGELOG.md`, README de vitrina, `AGENTS.md` corto con historial aparte y guías. Plan en `docs/PLAN.md` (Etapas propuestas). Ya hechos: `ROADMAP.md`, `CHANGELOG.md`, README de vitrina (sin capturas), `docs/FAQ.md`, automatización de GitHub (Dependabot, CodeQL, lint en el flujo), imagen de vista previa, `docs/` con subcarpetas, índice, `ARQUITECTURA.md`, guías e historial. Falta: CSS viejo sin uso y capturas del README.
+- **Organización del proyecto en curso** (pedida por Rodrigo): mapa del repo y `docs/` ordenado, `ROADMAP.md`, `CHANGELOG.md`, README de vitrina, `AGENTS.md` corto con historial aparte y guías. Plan en `docs/PLAN.md` (Etapas propuestas). Ya hechos: `ROADMAP.md`, `CHANGELOG.md`, README de vitrina (sin capturas), `docs/FAQ.md`, automatización de GitHub (Dependabot, CodeQL, lint en el flujo), imagen de vista previa, `docs/` con subcarpetas, índice, `ARQUITECTURA.md`, guías e historial. Falta: capturas del README y la configuración de GitHub a mano (ver `docs/PLAN.md`).
 - **Esperando prueba de Rodrigo:** sensores con variables y consigna (solapa «Sensores» de la barra de simulación, campos en Propiedades de cada sensor).
-- **Pendiente de enviar a Codex:** rutina de cierre de los bloques 9 y 10.
+- **Hecho por Codex y unido a `main` (7 dic):** rutina de cierre de los bloques 9 y 10 (pruebas, FAQ, informes sin fallas en `docs/informes/`) y limpieza del CSS viejo.
 - **Después:** bloque 11 (potencia extra: transformador de mando 220/24 V, relé de falta y secuencia de fase, motor Dahlander), 12 (realismo, opcional), 13 (prueba con TP reales). Pantalla de inicio: la planifica ChatGPT. PLC con Machine Expert: etapa 3.
 - **Codex** puede trabajar en el repo y usa el navegador de Rodrigo con su cuenta: sirve para lo que pide la web (configuración de GitHub, capturas de la página publicada, pruebas a mano en el navegador). Va siempre en ramas `gpt/<tarea>`.
 

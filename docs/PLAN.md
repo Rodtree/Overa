@@ -282,7 +282,7 @@ Formas de guardar:
   1. **Mapa del repo** (hecho, 7 dic 2026): `docs/` con subcarpetas (`planes/`, `informes/`, `guias/`, `arquitectura/`), un `docs/README.md` índice y un `docs/ARQUITECTURA.md` (motor ↔ interfaz, flujo de datos, dónde vive cada cosa). Al mover archivos, actualizar los enlaces de `README.md`, `AGENTS.md` y los planes.
   2. **Hoja de ruta pública** (hecha, 7 dic 2026): `ROADMAP.md` en la raíz (hecho, en curso, próximo, ideas) con lo mismo que Progreso pero escrito para usuarios; `CHANGELOG.md` por versión.
   3. **README de vitrina** (hecho sin capturas, 7 dic 2026; las capturas y GIF las puede sacar Codex con el navegador de Rodrigo): portada con capturas y GIF, badges (licencia, estado del flujo, página), qué simula (tabla de componentes), cómo probarlo, cómo compilarlo, preguntas frecuentes, mapa del repo, enlaces a la hoja de ruta y a cómo colaborar.
-  4. **Orden interno del código** (`AGENTS.md` corto, hecho; falta el CSS viejo sin uso y revisar nombres): revisar carpetas de `app/src/` (editor, shell, ejemplos) y `motor/tests/` por tema, nombres coherentes y CSS viejo sin uso; `AGENTS.md` más corto (lo histórico va a `docs/historial/`).
+  4. **Orden interno del código** (`AGENTS.md` corto y CSS viejo retirado, hecho; falta revisar nombres): revisar carpetas de `app/src/` (editor, shell, ejemplos) y `motor/tests/` por tema, nombres coherentes y CSS viejo sin uso; `AGENTS.md` más corto (lo histórico va a `docs/historial/`).
   5. **Ayudas de proyecto** (hechas, 7 dic 2026): `docs/guias/` para agregar un componente nuevo (motor, símbolo, prueba, documentación) y para la rutina de cierre.
   Regla: cada paso se sube por separado y se verifica que el flujo de GitHub siga en verde y que ningún enlace quede roto.
 
