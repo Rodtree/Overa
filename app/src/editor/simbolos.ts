@@ -41,6 +41,7 @@ export type Forma =
   | 'bobina'
   | 'bobina_temporizada'
   | 'contador'
+  | 'rele_fase'
   | `bloque_${string}`
   | 'piloto'
   | 'motor'
@@ -533,6 +534,26 @@ export const SIMBOLOS: DefSimbolo[] = [
     bornes: ['A1', 'A2'],
     posiciones: DOS,
   },
+  {
+    id: 'rele_falta_fase',
+    rotulo: 'Relé de falta de fase',
+    categoria: 'Contactores y relés',
+    tipo: 'rele_falta_fase',
+    prefijo: 'KF',
+    forma: 'rele_fase',
+    bornes: ['L1', 'L2', 'L3'],
+    posiciones: fila(3),
+  },
+  {
+    id: 'rele_secuencia_fase',
+    rotulo: 'Relé de secuencia de fase',
+    categoria: 'Contactores y relés',
+    tipo: 'rele_secuencia_fase',
+    prefijo: 'KS',
+    forma: 'rele_fase',
+    bornes: ['L1', 'L2', 'L3'],
+    posiciones: fila(3),
+  },
   // Señalización
   {
     id: 'piloto',
@@ -766,6 +787,7 @@ export function caja(def: DefSimbolo) {
   if (def.forma === 'enclavamiento') return { x: -1, y: -1, w: 2, h: 2 }
   if (def.forma === 'union') return { x: -0.5, y: -0.5, w: 1, h: 1 }
   if (def.forma.startsWith('cuerpo_')) return { x: -2.5, y: 1, w: 2.5, h: 2 }
+  if (def.forma === 'rele_fase') return { x: -1, y: 0, w: 6, h: 3 }
   if (def.forma === 'bloque_contador') return { x: -0.5, y: -1.5, w: 5, h: 4 }
   if (def.forma.startsWith('bloque_')) return { x: -0.5, y: -1.5, w: 5, h: 3 }
   const xs = def.posiciones.map((p) => p.x)

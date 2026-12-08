@@ -4,6 +4,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). O
 versiones numeradas: los cambios se agrupan por fecha de publicación en la
 [página](https://rodtree.github.io/Overa/).
 
+## 8 de diciembre de 2026
+
+### Agregado
+- **Relé de falta de fase** y **relé de secuencia de fase** (bornes L1, L2, L3 y contactos auxiliares).
+
 ## 6 de diciembre de 2026
 
 ### Agregado

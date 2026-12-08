@@ -85,7 +85,7 @@ Si el entorno no puede descargar el target de WebAssembly (pasa en la nube de Cl
 | 8. Publicación | Hecho; Rodrigo lo da por cerrado (2 dic 2026). La prueba con un TP completo espera a los componentes de la etapa 2 |
 | 9. Sensores, polos, diferencial, conmutadores, contactos genéricos | Hecho y confirmado por Rodrigo (5 dic 2026). Rutina de cierre hecha por Codex y unida (7 dic 2026) |
 | 10. Temporizadores, bloques funcionales, contador, tiempos en ms | Hecho y confirmado por Rodrigo (6 dic 2026). Rutina de cierre hecha por Codex y unida (7 dic 2026). Sensores con variables y consigna probados (8 dic) |
-| 11. Potencia extra | Sigue: transformador de mando, relé de falta y secuencia de fase, Dahlander |
+| 11. Potencia extra | En curso (8 dic 2026): hechos los relés de falta de fase y de secuencia de fase (motor, símbolos y pruebas); siguen Dahlander y transformador de mando |
 | 12. Realismo (opcional) | Pendiente: procesos que cambian las variables solas (calefactor, bomba) |
 | 13. Prueba con TP reales | Pendiente |
 | Organización del proyecto | Hecha (8 dic 2026), salvo las capturas del README (Codex, rama `gpt/capturas-readme`) |

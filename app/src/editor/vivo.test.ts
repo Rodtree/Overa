@@ -70,6 +70,8 @@ describe('accionAlTocar', () => {
       'temporizador_intermitente',
       'temporizador_estrella_triangulo',
       'rele_impulso',
+      'rele_falta_fase',
+      'rele_secuencia_fase',
       'contador',
       'enclavamiento_mecanico',
       'luz_piloto',

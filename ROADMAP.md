@@ -19,11 +19,13 @@ completo, en [`docs/PLAN.md`](docs/PLAN.md). Última actualización: 7 de diciem
   Hecho y publicado; espera la prueba del autor.
 - **Organización del proyecto:** documentación ordenada, hoja de ruta, README de vitrina y guías.
 
+- **Bloque 11, potencia extra:** hechos los relés de falta de fase y de secuencia de fase; siguen el motor Dahlander y el transformador de mando.
+
 ## Próximo
 
 | Bloque | Qué incluye |
 | --- | --- |
-| **11. Potencia extra** | Transformador de mando 220/24 V, relé de falta y secuencia de fase, motor de dos velocidades (Dahlander); después resistencias, autotransformador y rotor bobinado |
+| **11. Potencia extra** | Motor de dos velocidades (Dahlander) y transformador de mando 220/24 V; después resistencias, autotransformador y rotor bobinado |
 | **12. Realismo (opcional)** | Procesos que mueven las variables solos (un calefactor que sube la temperatura, una bomba que llena un tanque) |
 | **13. Prueba con trabajos prácticos reales** | Armar TP completos de la cursada y corregir lo que falte |
 

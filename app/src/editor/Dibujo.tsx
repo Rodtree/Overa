@@ -150,6 +150,16 @@ function Dos({ forma, tipo, color, estado, numero }: { forma: DefSimbolo['forma'
           <Tiempos estado={estado} x={21} y={56} />
         </>
       )
+    case 'rele_fase':
+      return (
+        <>
+          <path d="M0 0V26M40 0V26M80 0V26" />
+          <rect x={-14} y={26} width={108} height={28} className={energizado ? 'energizada' : undefined} />
+          <text x={40} y={44} fontSize={11} textAnchor="middle" stroke="none" fill="currentColor">
+            {tipo === 'rele_secuencia_fase' ? '3Φ ↻' : '3Φ'}
+          </text>
+        </>
+      )
     case 'contador':
       return (
         <>

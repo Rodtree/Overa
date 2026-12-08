@@ -670,6 +670,24 @@ describe('temporizadores y contador del bloque 10', () => {
     expect(e.componentes[1].bornes).toEqual(['13', '14'])
   })
 
+  it('los relés de fase tienen L1, L2 y L3 y sus contactos genéricos toman su designación', () => {
+    for (const [id, tipo, prefijo] of [
+      ['rele_falta_fase', 'rele_falta_fase', 'KF'],
+      ['rele_secuencia_fase', 'rele_secuencia_fase', 'KS'],
+    ] as const) {
+      let e = esquemaVacio()
+      ;[e] = agregar(e, id, 0, 0)
+      ;[e] = agregar(e, 'contacto_na_1p', 100, 0)
+      ;[e] = agregar(e, 'contacto_nc_1p', 200, 0)
+      expect(e.componentes[0].tipo).toBe(tipo)
+      expect(e.componentes[0].bornes).toEqual(['L1', 'L2', 'L3'])
+      expect(e.componentes[0].nombre.startsWith(prefijo)).toBe(true)
+      expect(e.componentes[1].nombre).toBe(e.componentes[0].nombre)
+      expect(e.componentes[1].bornes).toEqual(['13', '14'])
+      expect(e.componentes[2].bornes).toEqual(['11', '12'])
+    }
+  })
+
   it('los tiempos nuevos se guardan en los parámetros', () => {
     let [e, id] = agregar(esquemaVacio(), 'tint_bobina', 0, 0)
     e = cambiarParametros(e, id, { retardoMs: 500, retardo2Ms: 300 })

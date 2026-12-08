@@ -37,6 +37,9 @@ La simulación corre en tiempo real, y la podés frenar para ver detalles:
 ### ¿Cómo agrego más contactos del mismo aparato?
 - Usá el símbolo de **Contacto NA** o **Contacto NC** y poné la misma **Designación** que en el aparato. Así el contacto sigue el estado de su dueño; el dueño determina la numeración. Si no existe un aparato con esa designación, Overá muestra una advertencia y el contacto queda sin accionar.
 
+### ¿Cómo uso el relé de falta de fase y el de secuencia de fase?
+- Están en **Contactores y relés**. Cada uno vigila tres bornes, **L1, L2 y L3**, que se cablean a la red (o a la salida de una protección). El de **falta de fase** se activa con las tres fases presentes en cualquier orden y cae si falta una. El de **secuencia de fase** además exige el orden directo (L1-L2-L3 o su giro cíclico): con dos fases cruzadas no se activa. Sus contactos son los **Contacto NA** y **Contacto NC** con la misma designación (KF o KS), igual que en un relé común.
+
 ### ¿Cómo se rearma?
 - **Fusible**: botón "Reponer".
 - **Relé térmico, termomagnética y guardamotor**: botón "Rearmar".
