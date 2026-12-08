@@ -37,8 +37,8 @@ El motor de simulación y la interfaz son dos piezas separadas que se comunican 
 La interfaz manda el esquema y cada acción del usuario. El motor devuelve el estado de cada nodo,
 aparato y contacto, más las fallas. Si la interfaz se hace en Lovable, Lovable nunca toca el motor.
 Una futura versión de escritorio reutilizaría el mismo motor sin cambios. La propuesta de Tauri y el
-sitio informativo/descargas están desglosados en [`PLAN-APP-ESCRITORIO.md`](PLAN-APP-ESCRITORIO.md)
-y [`PLAN-WEB-DESCARGAS.md`](PLAN-WEB-DESCARGAS.md); son planes, no trabajo implementado.
+sitio informativo/descargas están desglosados en [`planes/APP-ESCRITORIO.md`](planes/APP-ESCRITORIO.md)
+y [`planes/WEB-DESCARGAS.md`](planes/WEB-DESCARGAS.md); son planes, no trabajo implementado.
 
 ## Stack y librerías
 
