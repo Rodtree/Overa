@@ -149,6 +149,39 @@ fn el_diferencial_tambien_se_abre_a_mano() {
     assert!(on(&s, "H1"));
 }
 
+#[test]
+fn el_diferencial_de_dos_polos_no_corta_un_cortocircuito() {
+    // La falla detiene la simulación; el diferencial común no aparece como disparado.
+    let mut s = armar(
+        vec![componente("d", T::InterruptorDiferencial, "Q2")],
+        &[
+            ("r", "L", "d", "1"),
+            ("d", "2", "d", "3"),
+            ("d", "4", "r", "N"),
+        ],
+    )
+    .unwrap();
+    s.avanzar(PAUSA);
+    assert!(!s.estado().fallas.is_empty(), "la falla sigue sin protección");
+    assert!(!s.aparato("Q2").unwrap().disparado);
+}
+
+#[test]
+fn el_cuarto_polo_del_diferencial_corta_el_neutro() {
+    let mut s = armar(
+        vec![piloto(), componente("d", T::InterruptorDiferencial, "Q2")],
+        &[
+            ("r", "L", "h", "X1"),
+            ("h", "X2", "d", "7"),
+            ("d", "8", "r", "N"),
+        ],
+    )
+    .unwrap();
+    assert!(on(&s, "H1"));
+    alternar(&mut s, "Q2");
+    assert!(!on(&s, "H1"), "abrirlo corta el retorno por el neutro");
+}
+
 /// Conmutador `K` con un contacto NA por posición, cada uno a su piloto.
 fn con_conmutador(contactos: &[&str]) -> Simulador {
     let mut componentes = vec![componente("k", T::Conmutador, "S1")];
