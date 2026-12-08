@@ -5,6 +5,7 @@ Todo lo que no es código está acá. Si es tu primera vez, empezá por **Arquit
 | Quiero… | Leé |
 | --- | --- |
 | Entender cómo se arma el proyecto | [`ARQUITECTURA.md`](ARQUITECTURA.md) |
+| Resolver dudas de uso | [`FAQ.md`](FAQ.md) |
 | Ver el plan completo, el modelo de simulación y las decisiones | [`PLAN.md`](PLAN.md) |
 | Saber qué está hecho y qué sigue | [`../ROADMAP.md`](../ROADMAP.md) y [`../AGENTS.md`](../AGENTS.md) (sección Progreso) |
 | Agregar un componente nuevo | [`guias/agregar-un-componente.md`](guias/agregar-un-componente.md) |
@@ -21,6 +22,7 @@ Todo lo que no es código está acá. Si es tu primera vez, empezá por **Arquit
 docs/
 ├── README.md          ← este índice
 ├── ARQUITECTURA.md    ← motor, interfaz y cómo se hablan
+├── FAQ.md             ← preguntas frecuentes de uso
 ├── PLAN.md            ← plan maestro (alcance, modelo, componentes, hoja de ruta)
 ├── guias/             ← cómo hacer tareas repetidas
 ├── planes/            ← propuestas que todavía no se implementaron

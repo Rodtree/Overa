@@ -41,7 +41,7 @@ Plan completo: [`docs/PLAN.md`](docs/PLAN.md). Cómo se arma todo: [`docs/ARQUIT
 ## Rutina de cierre de cada bloque
 
 Cuando Rodrigo confirma un bloque, el agente externo hace tres tareas, cada una en su rama `gpt/<tarea>`:
-pruebas extra, preguntas frecuentes del README y cacería de errores de solo lectura. Todo agente pega la
+pruebas extra, preguntas frecuentes (`docs/FAQ.md`) y cacería de errores de solo lectura. Todo agente pega la
 salida completa de `cargo test` / `npm test`; sin ella la tarea no se da por hecha. Claude revisa cada rama
 antes de unirla. Detalle y plantilla del informe: [`docs/guias/rutina-de-cierre.md`](docs/guias/rutina-de-cierre.md).
 

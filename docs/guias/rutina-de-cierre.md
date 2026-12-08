@@ -6,7 +6,7 @@ tareas, **cada una en su rama `gpt/<tarea>`** y nunca en `main`. Claude revisa y
 | Tarea | Qué entrega | Rama sugerida |
 | --- | --- | --- |
 | 1. Pruebas extra | Más casos en `motor/tests/` o `app/src/editor/*.test.ts` | `gpt/pruebas-bloque-N` |
-| 2. Preguntas frecuentes | La sección del `README.md` actualizada con lo nuevo | `gpt/faq-bloque-N` |
+| 2. Preguntas frecuentes | `docs/FAQ.md` actualizado con lo nuevo | `gpt/faq-bloque-N` |
 | 3. Cacería de errores | Un informe en `docs/informes/` con pasos para reproducir; **no toca código** | `gpt/errores-bloque-N` |
 
 ## Reglas
