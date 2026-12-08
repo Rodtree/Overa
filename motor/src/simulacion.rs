@@ -562,7 +562,12 @@ impl Aparato {
     fn activo(&self) -> bool {
         use TipoComponente as T;
         match self.tipo {
-            T::Contactor | T::ReleAuxiliar | T::ReleImpulso | T::Contador => self.cerrado,
+            T::Contactor
+            | T::ReleAuxiliar
+            | T::ReleImpulso
+            | T::Contador
+            | T::ReleFaltaFase
+            | T::ReleSecuenciaFase => self.cerrado,
             T::TemporizadorConexion
             | T::TemporizadorDesconexion
             | T::TemporizadorConexionDesconexion
@@ -601,6 +606,8 @@ impl Aparato {
                     | TipoComponente::ReleAuxiliar
                     | TipoComponente::ReleImpulso
                     | TipoComponente::Contador
+                    | TipoComponente::ReleFaltaFase
+                    | TipoComponente::ReleSecuenciaFase
             )
     }
 
@@ -724,6 +731,8 @@ pub struct Simulador {
     cables: Vec<(String, usize, usize)>,
     puentes: Vec<Puente>,
     cargas: Vec<Carga>,
+    /// Relés de fase: aparato y los bornes L1, L2, L3 que vigilan (`None` si no están cableados).
+    vigilancias: Vec<(usize, [Option<usize>; 3])>,
     fuentes: Vec<(usize, Potencial)>,
     /// Bloques funcionales: (borne de entrada E, aparato), (borne R de reset, aparato) y
     /// (borne de salida S, aparato). La salida da la tensión que traía la entrada mientras el bloque está activo.
@@ -923,6 +932,7 @@ impl Simulador {
         // Elementos internos de cada aparato.
         let mut puentes = Vec::new();
         let mut cargas = Vec::new();
+        let mut vigilancias: Vec<(usize, [Option<usize>; 3])> = Vec::new();
         let mut fuentes = Vec::new();
         let mut motores = Vec::new();
         let mut polos_proteccion = Vec::new();
@@ -1097,6 +1107,11 @@ impl Simulador {
                         puente(ap, par[0], par[1], Conduccion::Siempre);
                     }
                 }
+                T::ReleFaltaFase | T::ReleSecuenciaFase => {
+                    contactos_aux(&mut puente);
+                    let fases = ["L1", "L2", "L3"].map(|b| borne(ap, b));
+                    vigilancias.push((ap, fases));
+                }
                 T::EnclavamientoMecanico => {}
                 T::MotorTrifasico3Bornes | T::MotorTrifasico6Bornes | T::MotorMonofasico => {
                     let ext = |b: &str| borne(ap, b).map_or(Extremo::Libre, Extremo::Borne);
@@ -1155,6 +1170,7 @@ impl Simulador {
             cables,
             puentes,
             cargas,
+            vigilancias,
             fuentes,
             entradas,
             resets,
@@ -1546,6 +1562,14 @@ impl Simulador {
                     }
                 }
             }
+            // Relés de fase: se activan con las tres fases presentes y, el de secuencia, en orden directo.
+            for &(ap, bornes) in &self.vigilancias {
+                let fases = bornes.map(|b| b.map_or(0, |b| self.potencial_borne[b] & 0b111));
+                energizado[ap] = match self.aparatos[ap].tipo {
+                    TipoComponente::ReleSecuenciaFase => secuencia_directa(fases),
+                    _ => tres_fases(fases),
+                };
+            }
             // Bloques funcionales: se energizan con tensión en E; R pone en cero el contador.
             for &(e, ap) in &self.entradas {
                 let m = self.potencial_borne[e];
@@ -1591,7 +1615,7 @@ impl Simulador {
                         planes.push((i, objetivo, RETARDO_CIERRE_MS, false));
                         continue;
                     }
-                    T::Contactor | T::ReleAuxiliar => {
+                    T::Contactor | T::ReleAuxiliar | T::ReleFaltaFase | T::ReleSecuenciaFase => {
                         let bloqueado = a.energizado && !a.cerrado && self.vinculado_cerrado(i);
                         let objetivo = a.energizado && !bloqueado;
                         let retardo = if objetivo {
@@ -1974,6 +1998,21 @@ impl Simulador {
         }
         nodos
     }
+}
+
+/// ¿Cada borne tiene una fase sola y las tres son distintas? (L1, L2 y L3 en cualquier orden)
+fn tres_fases(f: [u8; 3]) -> bool {
+    f.iter().all(|m| m.count_ones() == 1) && (f[0] | f[1] | f[2]) == 0b111
+}
+
+/// ¿Las tres fases llegan en orden directo? L1-L2-L3, o su giro cíclico (L2-L3-L1, L3-L1-L2).
+fn secuencia_directa(f: [u8; 3]) -> bool {
+    let (l1, l2, l3) = (
+        Potencial::L1.bit(),
+        Potencial::L2.bit(),
+        Potencial::L3.bit(),
+    );
+    f == [l1, l2, l3] || f == [l2, l3, l1] || f == [l3, l1, l2]
 }
 
 /// Tensión como fasor, con la tensión de fase como unidad.

@@ -188,6 +188,12 @@ pub enum TipoComponente {
     Contador,
     /// Relé de impulsos (telerruptor): cada pulso en la bobina alterna sus contactos.
     ReleImpulso,
+    /// Relé de falta de fase: vigila L1, L2 y L3. Con las tres fases presentes (en cualquier orden)
+    /// se activa; si falta una, se desactiva. Sus contactos son auxiliares (11-12 NC, 13-14 NA).
+    ReleFaltaFase,
+    /// Relé de secuencia de fase: vigila L1, L2 y L3. Solo se activa con las tres fases presentes y en
+    /// el orden directo (L1-L2-L3, o su giro cíclico); con la secuencia invertida o sin una fase, se desactiva.
+    ReleSecuenciaFase,
     EnclavamientoMecanico,
     LuzPiloto,
     MotorTrifasico3Bornes,

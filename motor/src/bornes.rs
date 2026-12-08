@@ -146,6 +146,9 @@ pub fn validez(tipo: TipoComponente, borne: &str) -> Validez {
         }
         T::ReleAuxiliar => matches!(borne, "A1" | "A2") || es_aux(borne),
         T::ReleImpulso => matches!(borne, "A1" | "A2" | "E" | "S") || es_aux(borne),
+        T::ReleFaltaFase | T::ReleSecuenciaFase => {
+            matches!(borne, "L1" | "L2" | "L3") || es_aux(borne)
+        }
         T::LuzPiloto => matches!(borne, "X1" | "X2"),
         T::Borne => true,
         // Contacto sin aparato dueño: acepta cualquier borne de contacto.
