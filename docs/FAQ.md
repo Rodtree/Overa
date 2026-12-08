@@ -25,6 +25,18 @@ La simulación corre en tiempo real, y la podés frenar para ver detalles:
 - **Falta de fase**: el motor no gira y zumba; a los 4 s dispara el relé térmico o el guardamotor que lo protege.
 - **Sobrecarga**: se simula con el botón "Disparar" del relé térmico. Su contacto 95-96 abre (corta el mando) y el 97-98 cierra (enciende el piloto de falla).
 
+### ¿Qué diferencia hay entre el diferencial y el diferencial termomagnético?
+- El **diferencial** de 2 o 4 polos se puede disparar con la acción **Disparar** (simula la prueba de fuga) y rearmar a mano; no corta cortocircuitos. El **diferencial termomagnético** también dispara por sobrecorriente y cortocircuito.
+
+### ¿Qué sensores hay y cómo elijo NA o NC?
+- Hay final de carrera, presostato, vacuostato, detector inductivo, capacitivo o magnético, termostato y receptor de barrera fotoeléctrica. En **Propiedades > Contacto** elegís si su contacto es **NA** o **NC**; el emisor de barrera es una carga aparte.
+
+### ¿Cómo funciona el conmutador de posiciones?
+- Con dos contactos, alterna entre **I-0-II** y arranca en el centro; con tres, alterna **I-II-III** y arranca en I. El conmutador de cruce invierte las conexiones: en reposo une 1-3 y 2-4; accionado, 1-4 y 2-3.
+
+### ¿Cómo agrego más contactos del mismo aparato?
+- Usá el símbolo de **Contacto NA** o **Contacto NC** y poné la misma **Designación** que en el aparato. Así el contacto sigue el estado de su dueño; el dueño determina la numeración. Si no existe un aparato con esa designación, Overá muestra una advertencia y el contacto queda sin accionar.
+
 ### ¿Cómo se rearma?
 - **Fusible**: botón "Reponer".
 - **Relé térmico, termomagnética y guardamotor**: botón "Rearmar".
