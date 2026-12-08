@@ -22,19 +22,29 @@ Dibujá, cableá y simulá tableros eléctricos en el navegador de la PC o del c
 
 ---
 
-## Por qué otro simulador
+## Empezá en tres pasos
 
-Overá busca superar a CADe_SIMU donde más falla:
+1. [Abrí Overá](https://rodtree.github.io/Overa/) desde la PC o el celular.
+2. Entrá a **Ejemplos** y elegí un circuito para ver cómo funciona.
+3. Tocá **Abrir en el editor** para modificarlo y probar tus cambios.
 
-- **Simulación confiable.** Cada comportamiento tiene pruebas automáticas, incluidos dos errores
-  conocidos de CADe_SIMU (el 95-96 que no conduce y el estrella-triángulo que exige un puente falso).
-- **Errores explicados.** Ante un cortocircuito actúa la protección que corresponde y se avisa en
-  castellano qué pasó, en vez de frenar todo con un cartel.
+## En esta página
+
+[Qué simula](#qué-simula-hoy) · [Ejemplos](#ejemplos-de-la-página) · [Cómo funciona](#cómo-está-hecho) ·
+[Probarlo en tu PC](#trabajar-en-tu-pc) · [Colaborar](#colaborar)
+
+## Qué aporta Overá
+
+Overá es un simulador web de circuitos de mando y potencia, con el motor eléctrico separado de la interfaz:
+
+- **Pruebas automáticas.** El motor tiene pruebas para sus comportamientos principales.
+- **Fallas explicadas.** Ante un cortocircuito actúa la protección que corresponde y aparece un aviso
+  en castellano.
 - **Tiempo real.** Los temporizadores no dependen de la velocidad de la computadora, se ve cuánto falta
   para que actúen, y todo se puede mirar en cámara lenta o paso a paso.
 - **Sensores con ambiente.** Termostatos, presostatos y detectores reaccionan a variables que movés
   con un deslizador (temperatura, presión, vacío, nivel, luz, distancia).
-- **Sin Windows ni clave.** Abre con un link y funciona en el celular.
+- **Sin instalación.** Abrilo desde el navegador, en la PC o el celular.
 
 ## Qué simula hoy
 
@@ -46,15 +56,19 @@ Overá busca superar a CADe_SIMU donde más falla:
 | Contactos | Genéricos enlazados por nombre al aparato dueño (NA y NC de 1 a 4 polos) |
 | Temporizadores | A la conexión y a la desconexión, conexión-desconexión, pulso a la conexión y a la desconexión, intermitente, estrella-triángulo y contador; con bobina o como bloque funcional con gráfico de tiempos, con tiempos en s o ms y cuenta visible |
 | Sensores | Final de carrera, presostato, vacuostato, detectores inductivo, capacitivo y magnético, termostato y barrera fotoeléctrica; a mano o según una variable con consigna e histéresis |
-| Protecciones | Fusibles, termomagnéticas de 1 a 4 polos, diferencial y diferencial-termomagnética, guardamotores y relé térmico; disparan solos ante un cortocircuito, una sobrecarga o una falta de fase |
+| Protecciones | Fusibles, termomagnéticas de 1 a 4 polos, diferencial y diferencial-termomagnética, guardamotores y relé térmico |
 | Motores | Trifásicos de 3 y 6 bornes y monofásicos: sentido de giro, estrella o triángulo, falta de fase |
 | Fallas | Cortocircuitos, circuitos oscilantes y tensión incorrecta en bobinas |
 | Archivos | Guardar `.ovc`, Mis esquemas, link para compartir, exportar PDF, PNG y SVG, importar `.cad` de CADe_SIMU |
 
+En la simulación, fusibles, termomagnéticas y guardamotores actúan ante cortocircuitos. La falta de fase
+del motor puede disparar el relé térmico o el guardamotor. La sobrecarga se prueba con la acción manual
+**Disparar** del relé térmico; no se calcula como una carga variable del motor.
+
 ### Ejemplos de la página
 
 - **Arranque directo:** marcha con S1, retención por 13-14, parada con S0 y disparo del térmico.
-- **Inversión de giro:** doble enclavamiento; quemar un solo fusible deja el motor en falta de fase y
+- **Inversión de giro:** doble enclavamiento; al fundir un solo fusible, el motor queda en falta de fase y
   a los 4 s dispara el relé térmico.
 - **Estrella-triángulo:** arranca en estrella y a los 4 s pasa a triángulo, sin pasar nunca por un corto.
 
@@ -109,9 +123,9 @@ npm run dev                                 # abre la app en http://localhost:51
 
 Overá avanza de a un bloque por vez, y cada uno lo prueba el autor en la página publicada antes de seguir.
 Hoy están hechos el motor, el editor, la simulación visual, guardar y exportar, y los componentes de
-sensores, polos, diferencial, conmutadores, temporizadores y contador. Sigue la potencia extra
-(transformador de mando, relé de falta y secuencia de fase, motor Dahlander) y la prueba con trabajos
-prácticos reales. El detalle está en [`ROADMAP.md`](ROADMAP.md) y el plan completo en
+sensores, polos, diferencial, conmutadores, temporizadores, contador y relés de falta y secuencia de fase.
+Sigue la potencia extra (transformador de mando y motor Dahlander) y la prueba con trabajos prácticos
+reales. El detalle está en [`ROADMAP.md`](ROADMAP.md) y el plan completo en
 [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Colaborar
@@ -134,6 +148,5 @@ dibujan según IEC 60617 / IRAM 2010. Para citar el proyecto, ver [`CITATION.cff
 
 ## Autor
 
-Rodrigo ([@Rodtree](https://github.com/Rodtree)), estudiante de la Tecnicatura Superior en Automatización y Robótica.
+[@Rodtree](https://github.com/Rodtree)
 
-© 2026 Rodrigo Maximiliano Galarza.
