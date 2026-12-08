@@ -81,6 +81,9 @@ La simulación corre en tiempo real, y la podés frenar para ver detalles:
 ### ¿Los tiempos aceptan milisegundos?
 - Sí. En **Propiedades**, un número solo son segundos («1,5») y con sufijo son milisegundos («250 ms»). El máximo es 3600 s.
 
+### ¿Cómo configuro la cuenta del contador?
+- En **Propiedades > Cuenta (pulsos)** elegís un entero de **1 a 9999**; si no lo cambiás, cuenta 10. Suma una vez cada vez que su entrada recibe tensión: **A1-A2** en la versión con bobina o **E** en el bloque funcional. **R1-R2** o **R**, según el símbolo, lo pone en cero.
+
 ### ¿Cómo hago que un sensor responda a la temperatura, la presión u otra variable?
 - Elegí el sensor y, en **Propiedades > Se acciona**, cambiá «Tocándolo (a mano)» por «Según temperatura» (o presión, vacío, nivel, luz, distancia). Definí la **consigna**, si se acciona al subir o al bajar y la **histéresis**. Mientras simulás, abrí **Sensores** en la barra de simulación y movés la variable con el deslizador. Un sensor configurado así no se acciona tocándolo. Las variables vuelven a su valor inicial al reiniciar la simulación.
 
