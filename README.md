@@ -149,4 +149,3 @@ dibujan según IEC 60617 / IRAM 2010. Para citar el proyecto, ver [`CITATION.cff
 ## Autor
 
 [@Rodtree](https://github.com/Rodtree)
-
