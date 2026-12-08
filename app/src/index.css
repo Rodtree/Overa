@@ -280,19 +280,6 @@ main.ancho {
   padding-top: 24px;
 }
 
-.cabecera {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.pestanas {
-  display: flex;
-  gap: 6px;
-}
-
 .separador {
   flex: 1;
 }
@@ -320,17 +307,6 @@ input.titulo {
 
 button.simular {
   font-weight: 600;
-}
-
-.area {
-  display: grid;
-  grid-template-columns: 220px 1fr 240px;
-  gap: 12px;
-  margin-top: 12px;
-}
-
-.editor.simulando .area {
-  grid-template-columns: 1fr;
 }
 
 .marco {
@@ -749,9 +725,6 @@ kbd {
 }
 
 @media (max-width: 900px) {
-  .area {
-    grid-template-columns: 1fr;
-  }
   .paleta {
     height: auto;
     min-height: 0;
@@ -1274,18 +1247,6 @@ kbd {
 
 .lienzo .cable.pot-corto path.brillo {
   stroke: var(--error);
-}
-
-.bienvenida {
-  margin: 0 0 0.75rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--sel);
-  border-radius: 8px;
-  font-size: 0.9rem;
-}
-.bienvenida ol {
-  margin: 0.4rem 0 0.6rem;
-  padding-left: 1.2rem;
 }
 
 /* Panel de color: cuadro de saturación/brillo, barra de matiz, valores y muestras. */
